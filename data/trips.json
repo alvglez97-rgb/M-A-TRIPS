@@ -1,0 +1,1057 @@
+{
+ "version": "2026-12-19.1",
+ "trips": {
+  "costa-rica-2027": {
+   "alerts": [
+    {
+     "id": "a1",
+     "l": "Web oficial del ESTA",
+     "text": "A la vuelta hacéis escala en EE. UU.: cada uno necesita su ESTA aprobado aunque no salgáis del aeropuerto. Pedidlo con semanas de margen y solo en la web oficial (unos 40 USD por persona).",
+     "title": "ESTA para la escala en Atlanta",
+     "url": "https://esta.cbp.dhs.gov/"
+    }
+   ],
+   "basemap": {
+    "asset": "f3cf68b8f2528ffb6b4278fb201df433.jpg",
+    "credit": "© OpenStreetMap contributors",
+    "h": 8,
+    "w": 13,
+    "x0": 534,
+    "y0": 960,
+    "z": 11
+   },
+   "budget": {
+    "items": [
+     {
+      "amt": 2004,
+      "c": "Secrets Papagayo, 3 noches (sin impuestos)",
+      "cur": "USD",
+      "id": "b1",
+      "paid": false
+     },
+     {
+      "amt": 31.26,
+      "c": "Conductor adicional Sixt",
+      "cur": "EUR",
+      "id": "b2",
+      "paid": false
+     },
+     {
+      "amt": 81.24,
+      "c": "ESTA, 2 personas",
+      "cur": "USD",
+      "id": "b3",
+      "paid": false
+     }
+    ],
+    "rates": {
+     "CRC": 590,
+     "USD": 1.17
+    }
+   },
+   "contacts": [
+    {
+     "id": "n1",
+     "name": "Emergencias",
+     "phone": "911",
+     "role": "Costa Rica",
+     "url": ""
+    },
+    {
+     "id": "n2",
+     "name": "Sixt Costa Rica",
+     "notes": "Reserva 736810800 (Rentalcars)",
+     "phone": "+506 4000 7498",
+     "role": "Coche de alquiler",
+     "url": ""
+    },
+    {
+     "id": "n3",
+     "name": "Fortuna Retreat",
+     "notes": "Recepción hasta las 19:00. Códigos de acceso por email el 19 de marzo.",
+     "phone": "",
+     "role": "Hotel en La Fortuna",
+     "url": ""
+    },
+    {
+     "id": "n4",
+     "name": "Secrets Papagayo",
+     "notes": "",
+     "phone": "",
+     "role": "Hotel en Papagayo",
+     "url": "https://hyattinclusivecollection.com/en/resorts-hotels/secrets/costa-rica/papagayo-costa-rica"
+    },
+    {
+     "id": "n5",
+     "name": "Embajada de España en San José",
+     "notes": "Teléfono y urgencias consulares en su web.",
+     "phone": "",
+     "role": "Embajada",
+     "url": "https://www.exteriores.gob.es/Embajadas/sanjosedecostarica/es/Embajada/Paginas/Horario,-localizaci%C3%B3n-y-contacto.aspx"
+    }
+   ],
+   "cover": "7e743ca0b554a83d4f056766fb4c534d.jpg",
+   "deco": {
+    "days": {
+     "2027-03-21": {
+      "stk": [
+       "d2cf62a658072942b75b85e852f4b7a9.png"
+      ]
+     },
+     "2027-03-22": {
+      "cap": "Mirador del volcán Arenal",
+      "scene": "7ea1c351b123468dc0fc57b8535b9862.jpg",
+      "stk": [
+       "e7478d6960ba2ec7e1f9773d25ddd417.png"
+      ]
+     },
+     "2027-03-23": {
+      "cap": "Puentes colgantes de Místico",
+      "scene": "dd15061c7f87f9595fc05bfe073fabee.jpg",
+      "stk": [
+       "36c343353f1256d0d040375ba192d5ed.png",
+       "0024070f8d7e87f8c7b7e656890c4d3d.png"
+      ]
+     },
+     "2027-03-24": {
+      "cap": "Llegada al Pacífico: Papagayo",
+      "scene": "1883a1548c572b1a8346eb66c12e09ae.jpg",
+      "stk": [
+       "ca8a9a60d15bd5ba6cc059f9b0eafdc8.png",
+       "ca8972d03f8bda546e046c55ad957819.png"
+      ]
+     },
+     "2027-03-25": {
+      "stk": [
+       "80d8b8ba002cafeaf39af69b15d0691f.png"
+      ]
+     },
+     "2027-03-26": {
+      "cap": "Snorkel en la bahía de Culebra",
+      "scene": "8e9ba9110f3d6eed99690b3f58a920dc.jpg",
+      "stk": [
+       "5b40e86e096918a23fab3c94769fe18e.png"
+      ]
+     },
+     "2027-03-27": {
+      "stk": [
+       "ae31015d940747294849b5dc02a83a84.png"
+      ]
+     }
+    },
+    "stk": {
+     "end": "5fdca4e974c782d61fc24f8f1e60f787.png",
+     "hero": "5fdca4e974c782d61fc24f8f1e60f787.png",
+     "hist": "80d8b8ba002cafeaf39af69b15d0691f.png",
+     "map": "7c2a95efa409b7a6eb8bec5c16942f33.png",
+     "pics": "ae31015d940747294849b5dc02a83a84.png",
+     "see": "060300bdbe86937e775d2c2ef8a0cfdc.png",
+     "tips": "5fdca4e974c782d61fc24f8f1e60f787.png"
+    }
+   },
+   "end": "2027-03-27",
+   "events": [
+    {
+     "date": "2027-03-21",
+     "id": "c1",
+     "kind": "traslado",
+     "notes": "Está fuera del aeropuerto: hay autobús de cortesía. SUV intermedio automático (Mitsubishi ASX o similar). Reserva 736810800 (Rentalcars). Conductor adicional: 31,26 € a pagar en la recogida. Tel. +506 4000 7498.",
+     "place": "Sixt, General Cañas Highway, San José",
+     "route": "Aeropuerto Internacional Juan Santamaría, Alajuela > Sixt Rent a Car, General Cañas Highway, Alajuela, Costa Rica",
+     "status": "reservado",
+     "time": "16:30",
+     "title": "Recogida del coche Sixt",
+     "url": ""
+    },
+    {
+     "date": "2027-03-21",
+     "id": "e2",
+     "kind": "traslado",
+     "notes": "Unas 3 h, casi todo de noche (anochece hacia las 18:00). La recepción del Fortuna Retreat cierra a las 19:00: avisadles antes de que llegaréis hacia las 20:30 y tened a mano los códigos de acceso del email. Comprad algo de cena para el camino.",
+     "place": "SJO → Fortuna Retreat",
+     "route": "Sixt Rent a Car, General Cañas Highway, Alajuela, Costa Rica > Fortuna Retreat, La Fortuna, Costa Rica",
+     "status": "sugerencia",
+     "time": "17:30",
+     "title": "Ruta a La Fortuna (Fortuna Retreat)",
+     "url": ""
+    },
+    {
+     "date": "2027-03-22",
+     "id": "e3",
+     "kind": "actividad",
+     "notes": "Pronto, antes de que llegue la gente. Bañador y calzado de agua.",
+     "place": "Catarata Río Fortuna",
+     "route": "Fortuna Retreat, La Fortuna, Costa Rica > Catarata Río Fortuna, La Fortuna, Costa Rica",
+     "status": "sugerencia",
+     "time": "08:00",
+     "title": "Catarata Río Fortuna",
+     "url": ""
+    },
+    {
+     "date": "2027-03-22",
+     "id": "e4",
+     "kind": "actividad",
+     "notes": "Coladas de lava y mirador al volcán.",
+     "place": "Parque Nacional Volcán Arenal",
+     "route": "Fortuna Retreat, La Fortuna, Costa Rica > Parque Nacional Volcán Arenal, Costa Rica",
+     "status": "sugerencia",
+     "time": "14:30",
+     "title": "Sendero del Parque Nacional Volcán Arenal",
+     "url": ""
+    },
+    {
+     "date": "2027-03-22",
+     "id": "e5",
+     "kind": "descanso",
+     "notes": "Varias opciones de termas, de lujo a populares.",
+     "place": "Aguas termales Tabacón, La Fortuna",
+     "route": "",
+     "status": "sugerencia",
+     "time": "17:30",
+     "title": "Aguas termales",
+     "url": ""
+    },
+    {
+     "date": "2027-03-23",
+     "id": "e6",
+     "kind": "actividad",
+     "notes": "Con guía para ver aves y perezosos.",
+     "place": "Místico Arenal Hanging Bridges Park",
+     "route": "Fortuna Retreat, La Fortuna, Costa Rica > Místico Arenal Hanging Bridges Park, Costa Rica",
+     "status": "sugerencia",
+     "time": "07:30",
+     "title": "Puentes colgantes de Místico",
+     "url": ""
+    },
+    {
+     "date": "2027-03-23",
+     "id": "e7",
+     "kind": "actividad",
+     "notes": "Tarde tranquila.",
+     "place": "Laguna de Arenal",
+     "route": "",
+     "status": "sugerencia",
+     "time": "15:00",
+     "title": "Kayak o paddle en la Laguna de Arenal, o tour de chocolate",
+     "url": ""
+    },
+    {
+     "date": "2027-03-24",
+     "id": "e8",
+     "kind": "traslado",
+     "notes": "Sendero del río y la catarata, unas 3 h. Entrada online en SINAC. Check-in en el Secrets desde las 15:00.",
+     "place": "La Fortuna → Bijagua → Secrets Papagayo",
+     "route": "Fortuna Retreat, La Fortuna, Costa Rica > Río Celeste, Parque Nacional Volcán Tenorio, Costa Rica > Secrets Papagayo Costa Rica, Guanacaste",
+     "status": "sugerencia",
+     "time": "07:30",
+     "title": "Ruta a Papagayo con parada en Río Celeste",
+     "url": ""
+    },
+    {
+     "date": "2027-03-24",
+     "id": "e9",
+     "kind": "descanso",
+     "notes": "Desde las piscinas o el bar de la playa del hotel.",
+     "place": "Secrets Papagayo",
+     "route": "",
+     "status": "sugerencia",
+     "time": "17:30",
+     "title": "Primera puesta de sol en el Pacífico",
+     "url": ""
+    },
+    {
+     "date": "2027-03-25",
+     "id": "e10",
+     "kind": "actividad",
+     "notes": "Jueves Santo: entrada comprada antes. Tarde de piscina en el hotel.",
+     "place": "Parque Nacional Rincón de la Vieja, Sector Las Pailas",
+     "route": "Secrets Papagayo Costa Rica, Guanacaste > Parque Nacional Rincón de la Vieja, Sector Las Pailas, Costa Rica",
+     "status": "sugerencia",
+     "time": "08:00",
+     "title": "Rincón de la Vieja: pailas de barro y fumarolas",
+     "url": ""
+    },
+    {
+     "date": "2027-03-26",
+     "id": "e11",
+     "kind": "descanso",
+     "notes": "Es el último día completo: el sábado no da tiempo a nada.",
+     "place": "Secrets Papagayo",
+     "route": "",
+     "status": "sugerencia",
+     "time": "10:00",
+     "title": "Mañana de playa y snorkel en el hotel",
+     "url": ""
+    },
+    {
+     "date": "2027-03-26",
+     "id": "e12",
+     "kind": "actividad",
+     "notes": "Suele incluir snorkel, comida y bebida. Preguntad en el hotel, que suelen organizarlo con recogida. Reservar ya por Semana Santa.",
+     "place": "Bahía de Culebra, Guanacaste",
+     "route": "",
+     "status": "sugerencia",
+     "time": "15:00",
+     "title": "Catamarán al atardecer",
+     "url": ""
+    },
+    {
+     "date": "2027-03-27",
+     "id": "e13",
+     "kind": "traslado",
+     "notes": "Unos 30–40 min. Llenad el depósito antes de devolver el coche.",
+     "place": "Secrets Papagayo → Liberia",
+     "route": "Secrets Papagayo Costa Rica, Guanacaste > Sixt Rent a Car, Plaza Futura Guanacaste, Liberia, Costa Rica",
+     "status": "sugerencia",
+     "time": "10:00",
+     "title": "Salida del hotel hacia Liberia",
+     "url": ""
+    },
+    {
+     "date": "2027-03-27",
+     "id": "c2",
+     "kind": "traslado",
+     "notes": "Está fuera del aeropuerto: autobús de cortesía hasta la terminal. Dos horas antes del vuelo es justo, así que no lleguéis tarde. Tel. +506 4000 7498.",
+     "place": "Sixt, Plaza Futura Guanacaste, Liberia",
+     "route": "Sixt Rent a Car, Plaza Futura Guanacaste, Liberia, Costa Rica > Aeropuerto Internacional Daniel Oduber Quirós, Liberia, Costa Rica",
+     "status": "reservado",
+     "time": "11:00",
+     "title": "Devolución del coche Sixt",
+     "url": ""
+    }
+   ],
+   "facts": [
+    [
+     "Sin ejército",
+     "Desde 1948 Costa Rica no tiene fuerzas armadas."
+    ],
+    [
+     "Cerca del 5 %",
+     "De la biodiversidad del planeta vive aquí, en un país más pequeño que Aragón."
+    ],
+    [
+     "Más de 900",
+     "Especies de aves, entre ellas tucanes, guacamayos y el quetzal."
+    ],
+    [
+     "Un 25 %",
+     "Del territorio, más o menos, está protegido como parque o reserva."
+    ],
+    [
+     "Casi 100 %",
+     "De la electricidad sale de fuentes renovables: agua, viento, sol y volcanes."
+    ],
+    [
+     "¿Por qué «ticos»?",
+     "Por su costumbre de usar diminutivos con -tico: chiquitico, ratico, momentico."
+    ],
+    [
+     "Río Celeste",
+     "Su color no es un tinte: donde se juntan dos ríos, unas partículas minerales dispersan la luz y el agua se ve turquesa."
+    ],
+    [
+     "Guanacaste",
+     "La provincia se llama como su árbol, el guanacaste, que también es el árbol nacional."
+    ],
+    [
+     "Zona azul",
+     "La península de Nicoya, en Guanacaste, es uno de los lugares del mundo donde más centenarios hay."
+    ],
+    [
+     "El colón",
+     "La moneda se llama así por Cristóbal Colón."
+    ]
+   ],
+   "flights": [
+    {
+     "airline": "Iberia",
+     "arr": "15:45",
+     "date": "2027-03-21",
+     "dep": "11:35",
+     "from": "MAD",
+     "id": "f1",
+     "notes": "Sale de Madrid T4S. Airbus A350, turista, tarifa Básica, 2 pasajeros. 11 h 10 min. Hay 1 invitación a sala VIP.",
+     "number": "IB0243",
+     "status": "confirmado",
+     "to": "SJO"
+    },
+    {
+     "airline": "Delta",
+     "arr": "18:50",
+     "date": "2027-03-27",
+     "dep": "13:00",
+     "from": "LIR",
+     "id": "f2",
+     "notes": "Airbus A321, 3 h 50 min. Llega a Atlanta, terminal I. Escala de 2 h 55 min.",
+     "number": "DL1820",
+     "status": "confirmado",
+     "to": "ATL"
+    },
+    {
+     "airline": "Delta",
+     "arr": "12:15 (+1)",
+     "date": "2027-03-27",
+     "dep": "21:45",
+     "from": "ATL",
+     "id": "f3",
+     "notes": "Sale de Atlanta, terminal I. Airbus A330-900neo, 8 h 30 min. Llega a Madrid T1 el domingo 28.",
+     "number": "DL108",
+     "status": "confirmado",
+     "to": "MAD"
+    }
+   ],
+   "greeting": "¡Pura vida!",
+   "history": [
+    [
+     "Antes de 1502",
+     "Vivían aquí pueblos como los chorotegas en Guanacaste, los huetares en el Valle Central y los bribris y cabécares en Talamanca. De esa época son las misteriosas esferas de piedra del Diquís, Patrimonio de la Humanidad."
+    ],
+    [
+     "1502",
+     "Cristóbal Colón llega a la costa caribeña en su cuarto viaje. Según la tradición, el oro que llevaban los indígenas le dio al país su nombre: Costa Rica."
+    ],
+    [
+     "1821",
+     "Independencia de España, junto al resto de Centroamérica. La noticia llegó a caballo semanas después."
+    ],
+    [
+     "1824",
+     "El Partido de Nicoya, la actual Guanacaste, decide unirse a Costa Rica. Cada 25 de julio se celebra con fiesta, toros y marimba."
+    ],
+    [
+     "1856",
+     "Batalla de Rivas contra el filibustero William Walker. Juan Santamaría, el soldado que quemó el mesón enemigo, es el héroe nacional: vuestro aeropuerto de llegada lleva su nombre."
+    ],
+    [
+     "Siglo XIX",
+     "El café y luego el banano hacen rico al país. Las carretas pintadas de Sarchí llevaban el café a los puertos."
+    ],
+    [
+     "1948",
+     "Tras una breve guerra civil, José Figueres abole el ejército. El dinero militar se dedica a educación y sanidad."
+    ],
+    [
+     "1968",
+     "El volcán Arenal, que parecía dormido, entra en erupción el 29 de julio y arrasa los pueblos de Tabacón y Pueblo Nuevo. Estuvo activo hasta 2010; hoy descansa."
+    ],
+    [
+     "1987",
+     "Óscar Arias gana el Nobel de la Paz por su plan para acabar con las guerras de Centroamérica."
+    ],
+    [
+     "Hoy",
+     "Uno de los países más verdes del mundo, pionero del ecoturismo y de pagar a los propietarios por conservar sus bosques."
+    ]
+   ],
+   "hotels": [
+    {
+     "address": "",
+     "blurb": "Casas de diseño con techos de madera curvos, escondidas en un jardín tropical, y el volcán Arenal como único cuadro en la pared.",
+     "checkin": "2027-03-21",
+     "checkout": "2027-03-24",
+     "city": "La Fortuna · Arenal",
+     "id": "h2",
+     "img": "7e743ca0b554a83d4f056766fb4c534d.jpg",
+     "imgs": [
+      {
+       "c": "Despertar con el Arenal enmarcado desde la cama",
+       "id": "7e743ca0b554a83d4f056766fb4c534d.jpg"
+      },
+      {
+       "c": "Terraza privada sobre el jardín",
+       "id": "da45c4a3831f0d484613ac4abeb5a4aa.jpg"
+      },
+      {
+       "c": "Los jardines, de noche",
+       "id": "6ba9bfa965940af32abd836b96662c85.jpg"
+      }
+     ],
+     "lat": "10.4728",
+     "lng": "-84.6600",
+     "name": "Fortuna Retreat",
+     "notes": "3 noches. La recepción cierra a las 19:00 y llegaréis hacia las 20:30: hay que avisarles antes de la llegada tardía. Los detalles de la habitación y los códigos de acceso llegan por email dos días antes (el 19 de marzo).",
+     "q": "Fortuna Retreat, La Fortuna, Costa Rica",
+     "status": "confirmado",
+     "url": ""
+    },
+    {
+     "address": "Península de Papagayo, Guanacaste",
+     "blurb": "Un resort solo para adultos, todo incluido, colgado sobre la bahía de Culebra: piscinas que miran al Pacífico y cócteles bajo una palapa.",
+     "board": "Todo incluido",
+     "checkin": "2027-03-24",
+     "checkout": "2027-03-27",
+     "city": "Península de Papagayo · Guanacaste",
+     "id": "h3",
+     "img": "ee7e50cdbb64183da475020984cc40a9.jpg",
+     "imgs": [
+      {
+       "c": "La bahía de Culebra desde el aire",
+       "id": "ee7e50cdbb64183da475020984cc40a9.jpg"
+      },
+      {
+       "c": "Tropical View King con terraza",
+       "id": "888f4116357c6743d57f7d871a44c537.jpg"
+      },
+      {
+       "c": "El bar bajo la palapa, frente al mar",
+       "id": "02aa490b38c7943efe8a8bcd034288c9.jpg"
+      }
+     ],
+     "lat": "10.6280",
+     "lng": "-85.6700",
+     "name": "Secrets Papagayo",
+     "notes": "Hyatt Inclusive Collection, solo adultos. Balcón o terraza privada. Check-in el miércoles a las 15:00 y check-out el sábado a las 12:00. 668 USD por noche sin impuestos (tarifa NCA Leisure 15, suma puntos). Ojo: la reserva figura para 1 adulto; hay que corregirla a 2.",
+     "q": "Secrets Papagayo Costa Rica, Guanacaste",
+     "room": "Tropical View King",
+     "status": "confirmado",
+     "url": "https://hyattinclusivecollection.com/en/resorts-hotels/secrets/costa-rica/papagayo-costa-rica"
+    }
+   ],
+   "info": [
+    [
+     "Diferencia horaria",
+     "Costa Rica va 7 horas por detrás de la España peninsular durante el viaje (allí no cambian la hora). El domingo 28, ya de vuelta, España adelanta el reloj y la diferencia pasa a 8 horas.",
+     "🕐"
+    ],
+    [
+     "Moneda",
+     "El colón (₡). Los dólares y las tarjetas se aceptan casi en todas partes. Si pagáis en dólares, el cambio suele llegar en colones. Llevad algo de efectivo para sodas, peajes y propinas.",
+     "💵"
+    ],
+    [
+     "Propinas",
+     "En los restaurantes la cuenta ya incluye un 10 % de servicio y el 13 % de IVA, así que dejar algo más es opcional. A guías y maleteros se suele dar unos pocos dólares.",
+     "🤝"
+    ],
+    [
+     "Clima en marzo",
+     "Arenal y La Fortuna: 20–30 °C, húmedo, con algún chaparrón por la tarde. Guanacaste y Papagayo: plena estación seca, 24–34 °C, mucho sol y viento algunos días.",
+     "🌦️"
+    ],
+    [
+     "Electricidad",
+     "120 V y 60 Hz, con enchufes tipo A y B (los americanos). Necesitáis adaptador; casi todos los cargadores de móvil y portátil aceptan 120 V.",
+     "🔌"
+    ],
+    [
+     "Conducir",
+     "Como turistas podéis conducir con el carnet español y el pasaporte. Navegad con Waze, evitad la noche cuando podáis, ojo con los puentes de un solo carril y las gasolineras con empleado. No dejéis nada a la vista en el coche.",
+     "🚗"
+    ],
+    [
+     "Seguridad",
+     "Es un país tranquilo para viajar. Lo de siempre: pasaportes en la caja fuerte del hotel, nada a la vista en el coche y respeto a las corrientes en playas sin socorrista.",
+     "🛡️"
+    ],
+    [
+     "Salud",
+     "El agua del grifo es potable en la mayor parte del país. Hay mosquitos y casos de dengue: repelente, sobre todo al atardecer. Revisad con tiempo vuestro seguro de viaje.",
+     "🩺"
+    ],
+    [
+     "Antes de salir",
+     "Revisad los requisitos de entrada en la web de Exteriores (pasaporte en vigor y billete de vuelta) y el ESTA para la escala en Atlanta. Inscribiros en el Registro de Viajeros de Exteriores es gratis y útil.",
+     "🧳"
+    ]
+   ],
+   "name": "Costa Rica",
+   "notes": "Es Semana Santa: el Jueves Santo (25) y el Viernes Santo (26) son festivos en Costa Rica y las playas de Guanacaste se llenan de familias ticas. Conviene reservar todo cuanto antes.\nCoche de alquiler: se recoge en San José (SJO) y se devuelve en Liberia (LIR). Las agencias suelen cobrar un suplemento por devolverlo en otra ciudad: pregúntalo al reservar. Mejor un 4x4 o SUV y navegar con Waze.\nTrayectos aproximados: San José a La Fortuna, unas 3 h; La Fortuna a Papagayo, unas 3 h (4 h 30 con la parada en Río Celeste); Papagayo al aeropuerto de Liberia, unos 30–40 min.\nLas entradas a Río Celeste (PN Tenorio) y a Rincón de la Vieja se compran online en la web del SINAC, con aforo limitado. Algunos parques cierran un día a la semana: compruébalo al comprar.\nMarzo es temporada seca: en Guanacaste sol y mucho calor, y en Arenal alguna lluvia por la tarde. Protector solar y repelente.\nSe paga en colones o dólares; las tarjetas funcionan casi en todas partes. Lleva algo de efectivo para sodas y propinas.\nEsto es un esqueleto propuesto: planes y restaurantes están marcados como sugerencia hasta que los confirméis.",
+   "outline": [
+    [
+     -82.965783,
+     8.225028
+    ],
+    [
+     -83.508437,
+     8.446927
+    ],
+    [
+     -83.711474,
+     8.656836
+    ],
+    [
+     -83.596313,
+     8.830443
+    ],
+    [
+     -83.632642,
+     9.051386
+    ],
+    [
+     -83.909886,
+     9.290803
+    ],
+    [
+     -84.303402,
+     9.487354
+    ],
+    [
+     -84.647644,
+     9.615537
+    ],
+    [
+     -84.713351,
+     9.908052
+    ],
+    [
+     -84.97566,
+     10.086723
+    ],
+    [
+     -84.911375,
+     9.795992
+    ],
+    [
+     -85.110923,
+     9.55704
+    ],
+    [
+     -85.339488,
+     9.834542
+    ],
+    [
+     -85.660787,
+     9.933347
+    ],
+    [
+     -85.797445,
+     10.134886
+    ],
+    [
+     -85.791709,
+     10.439337
+    ],
+    [
+     -85.659314,
+     10.754331
+    ],
+    [
+     -85.941725,
+     10.895278
+    ],
+    [
+     -85.71254,
+     11.088445
+    ],
+    [
+     -85.561852,
+     11.217119
+    ],
+    [
+     -84.903003,
+     10.952303
+    ],
+    [
+     -84.673069,
+     11.082657
+    ],
+    [
+     -84.355931,
+     10.999226
+    ],
+    [
+     -84.190179,
+     10.79345
+    ],
+    [
+     -83.895054,
+     10.726839
+    ],
+    [
+     -83.655612,
+     10.938764
+    ],
+    [
+     -83.40232,
+     10.395438
+    ],
+    [
+     -83.015677,
+     9.992982
+    ],
+    [
+     -82.546196,
+     9.566135
+    ],
+    [
+     -82.932891,
+     9.476812
+    ],
+    [
+     -82.927155,
+     9.07433
+    ],
+    [
+     -82.719183,
+     8.925709
+    ],
+    [
+     -82.868657,
+     8.807266
+    ],
+    [
+     -82.829771,
+     8.626295
+    ],
+    [
+     -82.913176,
+     8.423517
+    ],
+    [
+     -82.965783,
+     8.225028
+    ]
+   ],
+   "packing": [
+    {
+     "done": false,
+     "g": "Todo el viaje",
+     "id": "k1",
+     "text": "Pasaportes"
+    },
+    {
+     "done": false,
+     "g": "Todo el viaje",
+     "id": "k2",
+     "text": "Carnet de conducir y tarjeta de crédito del conductor"
+    },
+    {
+     "done": false,
+     "g": "Todo el viaje",
+     "id": "k3",
+     "text": "Adaptador de enchufe (tipo A/B americano)"
+    },
+    {
+     "done": false,
+     "g": "Todo el viaje",
+     "id": "k4",
+     "text": "Cargadores y batería externa"
+    },
+    {
+     "done": false,
+     "g": "Todo el viaje",
+     "id": "k5",
+     "text": "Protector solar y after-sun"
+    },
+    {
+     "done": false,
+     "g": "Todo el viaje",
+     "id": "k6",
+     "text": "Repelente de mosquitos"
+    },
+    {
+     "done": false,
+     "g": "Todo el viaje",
+     "id": "k7",
+     "text": "Gafas de sol y gorra"
+    },
+    {
+     "done": false,
+     "g": "Todo el viaje",
+     "id": "k8",
+     "text": "Botiquín básico"
+    },
+    {
+     "done": false,
+     "g": "Arenal",
+     "id": "k9",
+     "text": "Chubasquero o poncho"
+    },
+    {
+     "done": false,
+     "g": "Arenal",
+     "id": "k10",
+     "text": "Zapatillas de montaña"
+    },
+    {
+     "done": false,
+     "g": "Arenal",
+     "id": "k11",
+     "text": "Calzado de agua para la catarata"
+    },
+    {
+     "done": false,
+     "g": "Arenal",
+     "id": "k12",
+     "text": "Bañador para las termas"
+    },
+    {
+     "done": false,
+     "g": "Arenal",
+     "id": "k13",
+     "text": "Sudadera ligera para la noche"
+    },
+    {
+     "done": false,
+     "g": "Arenal",
+     "id": "k14",
+     "text": "Prismáticos para ver aves"
+    },
+    {
+     "done": false,
+     "g": "Papagayo",
+     "id": "k15",
+     "text": "Bañadores (varios)"
+    },
+    {
+     "done": false,
+     "g": "Papagayo",
+     "id": "k16",
+     "text": "Sandalias"
+    },
+    {
+     "done": false,
+     "g": "Papagayo",
+     "id": "k17",
+     "text": "Gafas de snorkel (opcional)"
+    },
+    {
+     "done": false,
+     "g": "Papagayo",
+     "id": "k18",
+     "text": "Ropa algo arreglada para las cenas à la carte"
+    }
+   ],
+   "photos": [],
+   "phrases": [
+    [
+     "¡Pura vida!",
+     "Hola, adiós, gracias, todo bien. Vale para todo."
+    ],
+    [
+     "Tuanis",
+     "Genial, chévere."
+    ],
+    [
+     "Mae",
+     "Tío, colega."
+    ],
+    [
+     "¡Qué chiva!",
+     "¡Qué guay!"
+    ],
+    [
+     "Con mucho gusto",
+     "La respuesta tica a «gracias»."
+    ],
+    [
+     "Soda",
+     "Restaurante sencillo de comida casera."
+    ],
+    [
+     "Casado",
+     "Plato típico: arroz, frijoles, plátano, ensalada y carne o pescado."
+    ],
+    [
+     "Gallo pinto",
+     "Arroz con frijoles del desayuno."
+    ],
+    [
+     "Diay",
+     "Pues…, bueno…, ¿y entonces?"
+    ]
+   ],
+   "places": [
+    {
+     "art": "airport",
+     "id": "p1",
+     "kind": "aeropuerto",
+     "lat": "9.9939",
+     "lng": "-84.2088",
+     "name": "Aeropuerto Juan Santamaría (SJO)",
+     "notes": "Llegada."
+    },
+    {
+     "art": "waterfall",
+     "id": "p2",
+     "kind": "naturaleza",
+     "lat": "10.4380",
+     "lng": "-84.6688",
+     "name": "Catarata Río Fortuna",
+     "notes": "Unos 500 escalones de bajada. Se puede bañar."
+    },
+    {
+     "art": "volcano",
+     "id": "p3",
+     "img": "7ea1c351b123468dc0fc57b8535b9862.jpg",
+     "kind": "naturaleza",
+     "lat": "10.4630",
+     "lng": "-84.7030",
+     "name": "Parque Nacional Volcán Arenal",
+     "notes": "Sendero de las coladas de lava de 1968 y mirador."
+    },
+    {
+     "art": "bridge",
+     "id": "p4",
+     "img": "dd15061c7f87f9595fc05bfe073fabee.jpg",
+     "kind": "naturaleza",
+     "lat": "10.5005",
+     "lng": "-84.7470",
+     "name": "Místico, puentes colgantes",
+     "notes": "Mejor a primera hora para ver aves."
+    },
+    {
+     "art": "lake",
+     "id": "p9",
+     "kind": "naturaleza",
+     "lat": "10.5300",
+     "lng": "-84.8700",
+     "name": "Laguna de Arenal",
+     "notes": "Kayak o paddle con el volcán de fondo."
+    },
+    {
+     "art": "river",
+     "id": "p5",
+     "kind": "naturaleza",
+     "lat": "10.7130",
+     "lng": "-85.0140",
+     "name": "Río Celeste (PN Tenorio)",
+     "notes": "El río turquesa y su catarata. De camino a Papagayo."
+    },
+    {
+     "art": "mud",
+     "id": "p6",
+     "kind": "naturaleza",
+     "lat": "10.7690",
+     "lng": "-85.3500",
+     "name": "PN Rincón de la Vieja",
+     "notes": "Volcán activo, pailas de barro y fumarolas."
+    },
+    {
+     "art": "beach",
+     "id": "p7",
+     "img": "1883a1548c572b1a8346eb66c12e09ae.jpg",
+     "kind": "playa",
+     "lat": "10.5800",
+     "lng": "-85.6700",
+     "name": "Playa Hermosa y Playa Panamá",
+     "notes": "Aguas tranquilas en la bahía de Culebra. Catamarán al atardecer."
+    },
+    {
+     "art": "airport",
+     "id": "p8",
+     "kind": "aeropuerto",
+     "lat": "10.5933",
+     "lng": "-85.5444",
+     "name": "Aeropuerto de Liberia (LIR)",
+     "notes": "Salida."
+    }
+   ],
+   "restaurants": [
+    {
+     "city": "La Fortuna",
+     "date": "2027-03-22",
+     "id": "r1",
+     "lat": "10.4706",
+     "lng": "-84.6449",
+     "name": "Don Rufino",
+     "notes": "Clásico de La Fortuna, cocina costarricense moderna. Se reserva por OpenTable.",
+     "status": "sugerencia",
+     "time": "20:00",
+     "url": ""
+    },
+    {
+     "city": "La Fortuna",
+     "date": "2027-03-23",
+     "id": "r2",
+     "lat": "",
+     "lng": "",
+     "name": "Una soda local",
+     "notes": "Casado típico. Barato y auténtico.",
+     "status": "sugerencia",
+     "time": "13:30",
+     "url": ""
+    },
+    {
+     "city": "Secrets Papagayo",
+     "date": "",
+     "id": "r5",
+     "lat": "",
+     "lng": "",
+     "name": "Restaurantes del Secrets (todo incluido)",
+     "notes": "Del 24 al 27 las comidas y bebidas están incluidas. Algunos restaurantes à la carte piden reservar al llegar: conviene hacerlo el primer día.",
+     "status": "sugerencia",
+     "time": "",
+     "url": ""
+    },
+    {
+     "city": "Playa Hermosa (Guanacaste)",
+     "date": "",
+     "id": "r3",
+     "lat": "",
+     "lng": "",
+     "name": "Ginger",
+     "notes": "Por si queréis salir una noche del resort: tapas de fusión en una casa entre árboles. Confirmar que sigue abierto y reservar.",
+     "status": "sugerencia",
+     "time": "",
+     "url": ""
+    }
+   ],
+   "start": "2027-03-21",
+   "subtitle": "Volcán Arenal y playas de Papagayo",
+   "todos": [
+    {
+     "done": false,
+     "id": "t1",
+     "text": "Corregir la reserva del Secrets Papagayo de 1 a 2 adultos"
+    },
+    {
+     "done": false,
+     "id": "t2",
+     "text": "Avisar al Fortuna Retreat de que llegaréis hacia las 20:30 (recepción hasta las 19:00)"
+    },
+    {
+     "done": false,
+     "id": "t3",
+     "text": "ESTA de Maria"
+    },
+    {
+     "done": false,
+     "id": "t4",
+     "text": "ESTA de Alvaro"
+    },
+    {
+     "done": false,
+     "id": "t5",
+     "text": "Revisar que los pasaportes no caducan pronto"
+    },
+    {
+     "done": false,
+     "id": "t6",
+     "text": "Entradas SINAC: Río Celeste (24 de marzo)"
+    },
+    {
+     "done": false,
+     "id": "t7",
+     "text": "Entradas SINAC: Rincón de la Vieja (25 de marzo)"
+    },
+    {
+     "done": false,
+     "id": "t8",
+     "text": "Reservar el catamarán del 26 (Semana Santa)"
+    },
+    {
+     "done": false,
+     "id": "t9",
+     "text": "Reservar mesa en Don Rufino (22 de marzo)"
+    },
+    {
+     "done": false,
+     "id": "t10",
+     "text": "Contratar seguro de viaje y apuntarlo en Contactos"
+    },
+    {
+     "done": false,
+     "id": "t11",
+     "text": "Ver si se puede devolver el coche antes de las 11:00"
+    },
+    {
+     "done": false,
+     "id": "t12",
+     "text": "Avisar al banco del viaje y llevar algo de efectivo en dólares"
+    }
+   ],
+   "travellers": "Maria y Alvaro"
+  }
+ }
+}
