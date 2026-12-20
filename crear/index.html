@@ -3,36 +3,36 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#14120f">
-<link rel="icon" href="../portal/icon.svg" type="image/svg+xml">
+<meta name="theme-color" content="#0f9b6c">
+<link rel="icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">
 <title>Crear tu carpeta · Wayfold</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#f4efe6;--ink:#14120f;--mute:#6f675b;--line:#ddd3c2;--brass:#b98b3e;--bad:#b3262d}
+:root{--paper:#fffaf3;--ink:#111;--mute:#5f5a52;--line:#eee3d3;--brass:#0f9b6c;--bad:#c62828}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
 .wrap{width:min(620px,100% - 40px);margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 0 64px}
 .back{color:var(--mute);text-decoration:none;font-size:14px}
 .k{margin:44px 0 6px;font-size:12px;letter-spacing:.2em;font-weight:700;text-transform:uppercase;color:var(--brass)}
-h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(48px,11vw,80px);line-height:.92;margin:0 0 18px}
-h1 i{color:var(--brass)}
+h1{font-weight:900;letter-spacing:-.04em;font-size:clamp(44px,10vw,72px);line-height:.95;margin:0 0 18px}
+h1 i{font-style:normal;background:linear-gradient(135deg,#0f9b6c,#22c55e 55%,#9fd82e);-webkit-background-clip:text;background-clip:text;color:transparent}
 p.lede{color:var(--mute);margin:0 0 30px;max-width:48ch}
 form{display:grid;gap:18px}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
 label small{font-weight:400;color:var(--mute)}
-input[type=text],input[type=password]{font:inherit;font-size:18px;padding:13px 14px;border:1px solid #c9bda8;background:#fffdf8;color:var(--ink);border-radius:2px;width:100%}
+input[type=text],input[type=password]{font:inherit;font-size:18px;padding:13px 14px;border:1.5px solid #d8cbb6;background:#fff;color:var(--ink);border-radius:14px;width:100%}
 input:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
 .chk input{margin-top:4px;width:18px;height:18px;flex:none}
 .meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:2px}.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s}
-.btn{font:inherit;font-weight:700;font-size:16px;min-height:50px;padding:12px 20px;border:0;border-radius:2px;background:var(--ink);color:var(--paper);cursor:pointer}
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:50px;padding:12px 22px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);cursor:pointer}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
 .btn:disabled{opacity:.6;cursor:progress}
 .msg{color:var(--bad);min-height:1.4em;margin:0}
 .done{display:none}.done.on{display:block}
-.card{background:#fffdf8;border:1px solid var(--line);padding:22px;margin:0 0 20px}
-.card h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:34px;line-height:1;margin:0 0 8px}
+.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin:0 0 20px}
+.card h2{font-weight:900;letter-spacing:-.02em;font-size:26px;line-height:1.1;margin:0 0 8px}
 .card p{margin:0 0 14px;color:var(--mute)}
 textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical;word-break:break-all}
 .row{display:flex;flex-wrap:wrap;gap:10px}
