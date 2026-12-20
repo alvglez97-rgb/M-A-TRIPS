@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14120f">
+<link rel="icon" href="../portal/icon.svg" type="image/svg+xml">
+<title>Crear tu carpeta · Wayfold</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4efe6;--ink:#14120f;--mute:#6f675b;--line:#ddd3c2;--brass:#b98b3e;--bad:#b3262d}
+*{box-sizing:border-box}html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.wrap{width:min(620px,100% - 40px);margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 0 64px}
+.back{color:var(--mute);text-decoration:none;font-size:14px}
+.k{margin:44px 0 6px;font-size:12px;letter-spacing:.2em;font-weight:700;text-transform:uppercase;color:var(--brass)}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(48px,11vw,80px);line-height:.92;margin:0 0 18px}
+h1 i{color:var(--brass)}
+p.lede{color:var(--mute);margin:0 0 30px;max-width:48ch}
+form{display:grid;gap:18px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+label small{font-weight:400;color:var(--mute)}
+input[type=text],input[type=password]{font:inherit;font-size:18px;padding:13px 14px;border:1px solid #c9bda8;background:#fffdf8;color:var(--ink);border-radius:2px;width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+.chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
+.chk input{margin-top:4px;width:18px;height:18px;flex:none}
+.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:2px}.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s}
+.btn{font:inherit;font-weight:700;font-size:16px;min-height:50px;padding:12px 20px;border:0;border-radius:2px;background:var(--ink);color:var(--paper);cursor:pointer}
+.btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
+.btn:disabled{opacity:.6;cursor:progress}
+.msg{color:var(--bad);min-height:1.4em;margin:0}
+.done{display:none}.done.on{display:block}
+.card{background:#fffdf8;border:1px solid var(--line);padding:22px;margin:0 0 20px}
+.card h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:34px;line-height:1;margin:0 0 8px}
+.card p{margin:0 0 14px;color:var(--mute)}
+textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:10px}
+ol{padding-left:20px;margin:0}ol li{margin-bottom:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <a class="back" href="../">← Wayfold</a>
+ <section id="step1">
+  <p class="k">Nueva carpeta</p>
+  <h1>Crea tu <i>llave.</i></h1>
+  <p class="lede">Elige el nombre de tu carpeta y una contraseña. Todo pasa en este navegador: la contraseña no se envía a ningún sitio y nadie más la verá.</p>
+  <form id="f" autocomplete="on">
+   <label>Nombre de la carpeta<small>Por ejemplo «VX TRIPS».</small><input type="text" name="username" required maxlength="40" autocomplete="username" placeholder="VX TRIPS"></label>
+   <label>Contraseña<small>Al menos 10 caracteres. Mejor una frase que recuerdes.</small><input type="password" name="pw" required minlength="10" autocomplete="new-password"><span class="meter" aria-hidden="true"><i id="meter"></i></span></label>
+   <label>Repite la contraseña<input type="password" name="pw2" required minlength="10" autocomplete="new-password"></label>
+   <label class="chk"><input type="checkbox" name="ok" required><span>Entiendo que si la olvido nadie puede recuperarla. Tendría que crear una llave nueva y pedir que se vuelva a publicar mi carpeta.</span></label>
+   <button class="btn" type="submit">Crear mi llave</button>
+   <p class="msg" id="msg" role="alert"></p>
+  </form>
+ </section>
+ <section class="done" id="step2" aria-live="polite">
+  <p class="k">Lista</p>
+  <h1>Tu llave de <i id="fname"></i></h1>
+  <div class="card">
+   <h2>Envíasela a Alvaro</h2>
+   <p>Con esta llave se publica tu carpeta cifrada. No contiene tu contraseña y no sirve para abrir la carpeta, así que puedes mandarla por WhatsApp o por correo sin problema.</p>
+   <textarea id="key" readonly aria-label="Tu llave"></textarea>
+   <div class="row" style="margin-top:12px"><button class="btn" type="button" id="share">Compartir</button><button class="btn ghost" type="button" id="copy">Copiar</button><button class="btn ghost" type="button" id="dl">Descargar archivo</button></div>
+  </div>
+  <div class="card">
+   <h2>Y después</h2>
+   <ol><li>Cuando tu carpeta esté publicada, aparecerá en Wayfold.</li><li>Entra y escribe tu contraseña. Puedes dejar que el dispositivo la recuerde.</li><li>En el iPhone: Safari → Compartir → «Añadir a pantalla de inicio», para tenerla como app y sin conexión.</li></ol>
+  </div>
+ </section>
+</div>
+<script type="module">
+import { makeLock } from '../shared/wf-lock.js';
+const $=s=>document.querySelector(s),f=$('#f');
+f.pw.addEventListener('input',()=>{const v=f.pw.value,s=Math.min(1,(v.length/18)*(/[^a-z]/i.test(v)||/\s/.test(v)?1.15:1));const m=$('#meter');m.style.width=s*100+'%';m.style.background=s>=.85?'#2f7a4f':s>=.55?'#b98b3e':'#b3262d'});
+let lock=null,file='';
+f.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#msg');msg.textContent='';
+ if(f.pw.value!==f.pw2.value){msg.textContent='Las dos contraseñas no coinciden.';return}
+ if(!(window.crypto&&crypto.subtle)){msg.textContent='Este navegador no puede crear llaves. Prueba con Safari o Chrome actualizados.';return}
+ const b=f.querySelector('button');b.disabled=true;b.textContent='Creando la llave…';
+ try{
+  lock=await makeLock(f.username.value,f.pw.value);
+  file=(lock.folder.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'carpeta')+'-llave.json';
+  $('#key').value=JSON.stringify(lock);$('#fname').textContent=lock.folder;
+  f.pw.value=f.pw2.value='';$('#step1').style.display='none';$('#step2').classList.add('on');window.scrollTo(0,0);
+  if(!navigator.share)$('#share').style.display='none';
+ }catch(err){msg.textContent='No se pudo crear la llave: '+(err.message||err)}
+ b.disabled=false;b.textContent='Crear mi llave'});
+const text=()=>`Llave Wayfold de ${lock.folder}:\n${JSON.stringify(lock)}`;
+$('#copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(text());e.target.textContent='Copiada'}catch(err){$('#key').select();document.execCommand('copy');e.target.textContent='Copiada'}});
+$('#share').addEventListener('click',async()=>{try{const fl=new File([JSON.stringify(lock,null,1)],file,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[fl]}))await navigator.share({files:[fl],text:`Llave Wayfold de ${lock.folder}`});else await navigator.share({text:text()})}catch(err){}});
+$('#dl').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(lock,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)});
+</script>
+</body>
+</html>
