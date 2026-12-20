@@ -340,12 +340,12 @@ h3{font-size:30px}
 .wflock{min-height:100svh;display:grid;place-items:center;background:#111;color:#f4efe6;padding:max(24px,env(safe-area-inset-top)) 20px 40px}
 .wfl-in{width:min(420px,100%)}.wfl-back{color:#c9c2b4;text-decoration:none;font-size:14px}.wfl-k{margin:48px 0 6px;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#d9b77a}
 .wflock h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(48px,14vw,76px);line-height:.95;margin:0 0 28px;color:#fff}
-.wflock form{display:grid;gap:14px}.wflock label{display:grid;gap:6px;font-size:14px;color:#c9c2b4}.wflock input[type=password]{font:inherit;font-size:18px;padding:12px 14px;background:#1c1c1c;color:#fff;border:1px solid #ffffff30;border-radius:2px}
+.wflock form{display:grid;gap:14px}.wflock label{display:grid;gap:6px;font-size:14px;color:#c9c2b4}.wflock input[type=password],.wflock input[type=text]{font:inherit;font-size:18px;padding:12px 14px;background:#1c1c1c;color:#fff;border:1px solid #ffffff30;border-radius:2px}
 .wflock .wfl-rem{display:flex;align-items:center;gap:8px}.wflock .btn{background:#d9b77a;color:#111;border:0;font-weight:700;min-height:48px}.wfl-msg{color:#ff8a7a;min-height:1.4em;margin:0}.wfl-note{font-size:13px;color:#8f887c;margin-top:24px}
 </style>
 </head>
 <body>
-<header class="top" id="top"><span class="brand" data-home role="link" tabindex="0" style="cursor:pointer"><span class="faces"><img data-av="mf" alt="Maria"><img data-av="af" alt="Alvaro"></span>Los Viajes de Maria y Alvaro</span><span id="tlist" style="display:contents"></span><button class="tchip" id="newTrip" type="button">+ Nuevo viaje</button><span class="wfnav"><a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a><button class="tchip" id="wfLock" type="button" hidden title="Cerrar la carpeta en este dispositivo">🔒 Cerrar</button></span></header>
+<header class="top" id="top"><span class="brand" data-home role="link" tabindex="0" style="cursor:pointer"><span class="faces"><img data-av="mf" alt="Maria"><img data-av="af" alt="Alvaro"></span>Los Viajes de Maria y Alvaro</span><span id="tlist" style="display:contents"></span><button class="tchip" id="newTrip" type="button">+ Nuevo viaje</button><span class="wfnav"><a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a><button class="tchip" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo">Salir</button></span></header>
 <div class="status" id="status">Cargando tus viajes…</div>
 <main id="app"></main>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
@@ -933,29 +933,29 @@ render();
 function paintFaces(){document.querySelectorAll('[data-av]').forEach(i=>i.src=AV[i.dataset.av])}
 if(!SEALED)paintFaces();
 const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',webp:'image/webp',gif:'image/gif',svg:'image/svg+xml'};
-function askPw(lock,L){return new Promise(done=>{
+function askLogin(L,msg){return new Promise(done=>{
  $('#top').hidden=true;status('');
- $('#app').innerHTML=`<section class="wflock"><div class="wfl-in"><a class="wfl-back" href="../">← Wayfold</a><p class="wfl-k">Carpeta privada</p><h1>${esc(lock.folder||FOLDER_NAME)}</h1><form id="wfForm" autocomplete="on"><input type="text" name="username" value="${esc(lock.folder||FOLDER_NAME)}" autocomplete="username" hidden><label>Contraseña<input type="password" name="pw" required autocomplete="current-password" autofocus></label><label class="wfl-rem"><input type="checkbox" name="rem" checked> Recordarla en este dispositivo</label><button class="btn" type="submit">Abrir carpeta</button><p class="wfl-msg" id="wfMsg" role="alert"></p></form><p class="wfl-note">Todo lo de esta carpeta está cifrado. Solo se abre con la contraseña que eligió quien la creó.</p></div></section>`;
- $('#wfForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;b.textContent='Abriendo…';$('#wfMsg').textContent='';
-  try{const priv=await L.unlock(lock,f.pw.value);if(f.rem.checked)await L.remember(FOLDER,lock.pub,priv);$('#top').hidden=false;done(priv)}
-  catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'Esa contraseña no abre esta carpeta.':'No se pudo abrir: '+(err.message||err);b.disabled=false;b.textContent='Abrir carpeta';f.pw.select()}})})}
+ $('#app').innerHTML=`<section class="wflock"><div class="wfl-in"><a class="wfl-back" href="../">← Wayfold</a><p class="wfl-k">Carpeta privada</p><h1>${esc(FOLDER_NAME)}</h1><form id="wfForm" autocomplete="on"><label>Usuario<input type="text" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Contraseña<input type="password" name="pw" required autocomplete="current-password"></label><label class="wfl-rem"><input type="checkbox" name="rem" checked> Recordarme en este dispositivo</label><button class="btn" type="submit">Entrar</button><p class="wfl-msg" id="wfMsg" role="alert">${esc(msg||'')}</p></form><p class="wfl-note">Entra con tu usuario de Wayfold. Solo los miembros de esta carpeta pueden abrirla.</p></div></section>`;
+ $('#wfForm').addEventListener('submit',async e=>{e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;b.textContent='Entrando…';$('#wfMsg').textContent='';
+  try{const s=await L.login(f.user.value,f.pw.value,f.rem.checked,'../');$('#top').hidden=false;done(s)}
+  catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}})})}
 async function openVault(){
  if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador no puede abrir carpetas cifradas.');
  const L=await import('../shared/wf-lock.js');
- const get=async u=>{const r=await fetch(u,{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');return r};
- const lock=await (await get('data/lock.json')).json();
- const v=await (await get('data/vault.json')).json();
- if(v.pub!==lock.pub)throw new Error('La carpeta se está actualizando. Vuelve a abrirla en un minuto.');
- let priv=await L.recall(FOLDER,lock.pub),o=null;
- if(priv)try{o=await L.opener(priv,v);await o.json(v.data)}catch(e){o=null;await L.forget(FOLDER)}
- if(!o){status('');o=await L.opener(await askPw(lock,L),v)}
+ const r=await fetch('data/vault.json',{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');
+ const v=await r.json();
+ let s=await L.session(),o=null,msg='';
+ for(;;){
+  if(s)try{o=await L.opener(s.priv,s,v);break}catch(e){msg=e.code==='not-member'?`El usuario «${s.name}» no está en esta carpeta.`:'No se pudo abrir la carpeta con esta sesión.';await L.logout()}
+  s=await askLogin(L,msg);
+ }
  status('Abriendo la carpeta…');
  const trips=await o.json(v.data);BLOBS={};
  await Promise.all((v.imgs||[]).map(async a=>{try{const r=await fetch('img/'+a+'.bin');BLOBS[a]=URL.createObjectURL(new Blob([await o.bytes(await r.arrayBuffer())],{type:MIME[a.split('.').pop().toLowerCase()]||'application/octet-stream'}))}catch(e){}}));
  $('#wfLock').hidden=false;
  return{version:v.version,trips};
 }
-document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock'))return;const L=await import('../shared/wf-lock.js');await L.forget(FOLDER);location.reload()});
+document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock'))return;const L=await import('../shared/wf-lock.js');await L.logout();location.href='../'});
 function persist(){try{localStorage.setItem(FOLDER+'.local.v1',JSON.stringify({base:window.__base,trips}))}catch(e){}}
 /* Cuando publicamos una versión nueva del viaje, se conserva lo que habéis marcado o escrito en el móvil */
 function mergeLocal(R,L){for(const id in R){const r=R[id],l=L[id];if(!l)continue;

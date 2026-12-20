@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0f9b6c">
 <link rel="icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">
-<title>Crear tu carpeta · Wayfold</title>
+<title>Crear tu usuario · Wayfold</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
 <style>
@@ -43,15 +43,15 @@ ol{padding-left:20px;margin:0}ol li{margin-bottom:8px}
 <div class="wrap">
  <a class="back" href="../">← Wayfold</a>
  <section id="step1">
-  <p class="k">Nueva carpeta</p>
+  <p class="k">Nuevo usuario</p>
   <h1>Crea tu <i>llave.</i></h1>
-  <p class="lede">Elige el nombre de tu carpeta y una contraseña. Todo pasa en este navegador: la contraseña no se envía a ningún sitio y nadie más la verá.</p>
+  <p class="lede">Elige tu nombre de usuario y una contraseña. Todo pasa en este navegador: la contraseña no se envía a ningún sitio y nadie más la verá.</p>
   <form id="f" autocomplete="on">
-   <label>Nombre de la carpeta<small>Por ejemplo «VX TRIPS».</small><input type="text" name="username" required maxlength="40" autocomplete="username" placeholder="VX TRIPS"></label>
+   <label>Nombre de usuario<small>Por ejemplo tu nombre. Da igual mayúsculas o minúsculas.</small><input type="text" name="username" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="alvaro"></label>
    <label>Contraseña<small>Al menos 10 caracteres. Mejor una frase que recuerdes.</small><input type="password" name="pw" required minlength="10" autocomplete="new-password"><span class="meter" aria-hidden="true"><i id="meter"></i></span></label>
    <label>Repite la contraseña<input type="password" name="pw2" required minlength="10" autocomplete="new-password"></label>
-   <label class="chk"><input type="checkbox" name="ok" required><span>Entiendo que si la olvido nadie puede recuperarla. Tendría que crear una llave nueva y pedir que se vuelva a publicar mi carpeta.</span></label>
-   <button class="btn" type="submit">Crear mi llave</button>
+   <label class="chk"><input type="checkbox" name="ok" required><span>Entiendo que si la olvido nadie puede recuperarla. Tendría que crear un usuario nuevo y pedir que me vuelvan a añadir a mis carpetas.</span></label>
+   <button class="btn" type="submit">Crear mi usuario</button>
    <p class="msg" id="msg" role="alert"></p>
   </form>
  </section>
@@ -60,18 +60,18 @@ ol{padding-left:20px;margin:0}ol li{margin-bottom:8px}
   <h1>Tu llave de <i id="fname"></i></h1>
   <div class="card">
    <h2>Envíasela a Alvaro</h2>
-   <p>Con esta llave se publica tu carpeta cifrada. No contiene tu contraseña y no sirve para abrir la carpeta, así que puedes mandarla por WhatsApp o por correo sin problema.</p>
+   <p>Con esta llave te da de alta en Wayfold y te añade a tus carpetas. No contiene tu contraseña y sin ella no abre nada, así que puedes mandarla por WhatsApp o por correo sin problema.</p>
    <textarea id="key" readonly aria-label="Tu llave"></textarea>
    <div class="row" style="margin-top:12px"><button class="btn" type="button" id="share">Compartir</button><button class="btn ghost" type="button" id="copy">Copiar</button><button class="btn ghost" type="button" id="dl">Descargar archivo</button></div>
   </div>
   <div class="card">
    <h2>Y después</h2>
-   <ol><li>Cuando tu carpeta esté publicada, aparecerá en Wayfold.</li><li>Entra y escribe tu contraseña. Puedes dejar que el dispositivo la recuerde.</li><li>En el iPhone: Safari → Compartir → «Añadir a pantalla de inicio», para tenerla como app y sin conexión.</li></ol>
+   <ol><li>Cuando Alvaro te dé de alta, entra en Wayfold con tu usuario y contraseña.</li><li>Verás las carpetas en las que estás. Puedes dejar que el dispositivo te recuerde.</li><li>En el iPhone: Safari → Compartir → «Añadir a pantalla de inicio», para tenerla como app y sin conexión.</li></ol>
   </div>
  </section>
 </div>
 <script type="module">
-import { makeLock } from '../shared/wf-lock.js';
+import { makeUser } from '../shared/wf-lock.js';
 const $=s=>document.querySelector(s),f=$('#f');
 f.pw.addEventListener('input',()=>{const v=f.pw.value,s=Math.min(1,(v.length/18)*(/[^a-z]/i.test(v)||/\s/.test(v)?1.15:1));const m=$('#meter');m.style.width=s*100+'%';m.style.background=s>=.85?'#2f7a4f':s>=.55?'#b98b3e':'#b3262d'});
 let lock=null,file='';
@@ -80,16 +80,16 @@ f.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#msg');msg
  if(!(window.crypto&&crypto.subtle)){msg.textContent='Este navegador no puede crear llaves. Prueba con Safari o Chrome actualizados.';return}
  const b=f.querySelector('button');b.disabled=true;b.textContent='Creando la llave…';
  try{
-  lock=await makeLock(f.username.value,f.pw.value);
-  file=(lock.folder.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'carpeta')+'-llave.json';
-  $('#key').value=JSON.stringify(lock);$('#fname').textContent=lock.folder;
+  lock=await makeUser(f.username.value,f.pw.value);
+  file=(lock.user.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'usuario')+'-llave-wayfold.json';
+  $('#key').value=JSON.stringify(lock);$('#fname').textContent=lock.user;
   f.pw.value=f.pw2.value='';$('#step1').style.display='none';$('#step2').classList.add('on');window.scrollTo(0,0);
   if(!navigator.share)$('#share').style.display='none';
  }catch(err){msg.textContent='No se pudo crear la llave: '+(err.message||err)}
- b.disabled=false;b.textContent='Crear mi llave'});
-const text=()=>`Llave Wayfold de ${lock.folder}:\n${JSON.stringify(lock)}`;
+ b.disabled=false;b.textContent='Crear mi usuario'});
+const text=()=>`Llave Wayfold de ${lock.user}:\n${JSON.stringify(lock)}`;
 $('#copy').addEventListener('click',async e=>{try{await navigator.clipboard.writeText(text());e.target.textContent='Copiada'}catch(err){$('#key').select();document.execCommand('copy');e.target.textContent='Copiada'}});
-$('#share').addEventListener('click',async()=>{try{const fl=new File([JSON.stringify(lock,null,1)],file,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[fl]}))await navigator.share({files:[fl],text:`Llave Wayfold de ${lock.folder}`});else await navigator.share({text:text()})}catch(err){}});
+$('#share').addEventListener('click',async()=>{try{const fl=new File([JSON.stringify(lock,null,1)],file,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[fl]}))await navigator.share({files:[fl],text:`Llave Wayfold de ${lock.user}`});else await navigator.share({text:text()})}catch(err){}});
 $('#dl').addEventListener('click',()=>{const u=URL.createObjectURL(new Blob([JSON.stringify(lock,null,1)],{type:'application/json'})),a=document.createElement('a');a.href=u;a.download=file;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),30000)});
 </script>
 </body>
