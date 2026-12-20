@@ -101,24 +101,40 @@ export async function updateFolder(id, meta) {
   if (error) throw err('No se pudo guardar la carpeta: ' + error.message, 'net');
 }
 export async function deleteFolder(id) { const { error } = await sb.from('folders').delete().eq('id', id); if (error) throw err('No se pudo borrar: ' + error.message, 'net') }
-/* Añadir a alguien por su nombre de usuario (tiene que haberse creado el usuario antes) */
-export async function addMember(id, name) {
+/* Añadir a alguien por su nombre de usuario (tiene que haberse creado el usuario antes).
+   alias: el nombre con el que sale en los viajes (si no se pone, el de usuario) */
+export async function addMember(id, name, alias) {
   const f = await folder(id); const k = keys.get(id);
-  const uid = await userId(name);
+  const user = String(name).trim(), uid = await userId(user);
   const { data: p } = await sb.from('profiles').select('id,uid,pub').eq('uid', uid).maybeSingle();
-  if (!p) throw err(`No existe el usuario «${name}».`, 'no-user');
+  if (!p) throw err(`No existe el usuario «${user}».`, 'no-user');
   const { error } = await sb.from('members').insert(await memberRow(k.raw, id, p));
   if (error && error.code !== '23505') throw err('No se pudo añadir: ' + error.message, 'net');
+  const nm = String(alias || '').trim() || user;
   const ps = (f.people || []).filter(x => x.uid !== uid);
-  const same = ps.find(x => !x.uid && normUser(x.name) === normUser(name).replace(/\d+$/, ''));
-  const people = same ? ps.map(x => x === same ? { ...x, uid } : x) : ps.concat({ name: String(name).trim(), uid });
+  const same = ps.find(x => !x.uid && [normUser(nm), normUser(user)].includes(normUser(x.name)));
+  const people = same ? ps.map(x => x === same ? { name: nm, user, uid } : x) : ps.concat({ name: nm, user, uid });
   const { id: _i, owner: _o, ...meta } = f; await updateFolder(id, { ...meta, people });
 }
-export async function removeMember(id, uid) {
-  const f = await folder(id);
-  const { data: p } = uid ? await sb.from('profiles').select('id').eq('uid', uid).maybeSingle() : { data: null };
-  if (p) { const { error } = await sb.from('members').delete().eq('folder_id', id).eq('user_id', p.id); if (error) throw err('No se pudo quitar: ' + error.message, 'net') }
-  const { id: _i, owner: _o, ...meta } = f; await updateFolder(id, { ...meta, people: (f.people || []).filter(x => x.uid !== uid) });
+/* Quitar a alguien: por su posición en la lista (sirve también para nombres sin usuario) */
+export async function removeMember(id, idx) {
+  const f = await folder(id), ps = (f.people || []).slice(), x = ps[idx];
+  if (!x) return;
+  const s = await session();
+  if (x.uid && s && x.uid === s.uid) throw err('No puedes quitarte a ti mismo de tu carpeta.', 'self');
+  if (x.uid) {
+    const { data: p } = await sb.from('profiles').select('id').eq('uid', x.uid).maybeSingle();
+    if (p) { const { error } = await sb.from('members').delete().eq('folder_id', id).eq('user_id', p.id); if (error) throw err('No se pudo quitar: ' + error.message, 'net') }
+  }
+  ps.splice(idx, 1);
+  const { id: _i, owner: _o, ...meta } = f; await updateFolder(id, { ...meta, people: ps });
+}
+/* Cambiar el alias (el nombre que sale en los viajes) */
+export async function renameMember(id, idx, alias) {
+  const f = await folder(id), ps = (f.people || []).slice();
+  if (!ps[idx]) return; const nm = String(alias || '').trim(); if (!nm) return;
+  ps[idx] = { ...ps[idx], user: ps[idx].user || (ps[idx].uid ? ps[idx].name : undefined), name: nm };
+  const { id: _i, owner: _o, ...meta } = f; await updateFolder(id, { ...meta, people: ps });
 }
 
 /* ---------- viajes y fotos de una carpeta ---------- */
