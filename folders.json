@@ -1,6 +1,24 @@
 {
  "folders": [
-  {"id": "ma-trips", "name": "M&A TRIPS", "who": "Maria y Alvaro", "icon": "portal/ma.png", "state": "open", "members": []},
-  {"id": "vx-trips", "name": "VX TRIPS", "who": "Carpeta privada", "icon": "portal/vx.png", "state": "soon", "members": []}
+  {
+   "id": "ma-trips",
+   "name": "M&A TRIPS",
+   "who": "Maria y Alvaro",
+   "icon": "portal/ma.png",
+   "state": "open",
+   "members": [
+    "fe775eba04a6b5ca9ecc"
+   ]
+  },
+  {
+   "id": "vx-trips",
+   "name": "VX TRIPS",
+   "who": "Carpeta privada",
+   "icon": "portal/vx.png",
+   "state": "soon",
+   "members": [
+    "fe775eba04a6b5ca9ecc"
+   ]
+  }
  ]
 }
