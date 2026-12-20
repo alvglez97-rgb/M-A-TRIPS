@@ -91,7 +91,7 @@ s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No 
  db={doc:p=>{const[c,i]=p.split('/'),tid=c==='vault'?'__vault':i;return{set:async o=>{RAW[tid]=o;await W.saveTrip(FID,tid,o)},get:async()=>RAW[tid]||null}}};
  assets={upload:async b=>{const id=await W.uploadImg(FID,b);BLOBS[id]=URL.createObjectURL(b);return{id}},delete:a=>W.deleteImg(FID,a),get:a=>W.img(FID,a)};
  ME=await W.session();trips={};SH={};for(const k in RAW){if(/^__[pvx]\./.test(k))SH[k]=RAW[k];else if(!k.startsWith('__')){trips[k]=RAW[k];trips[k].id=k}}
- BLOBS={};const want=new Set();JSON.stringify([trips,FMETA.people||[]]).replace(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g,m=>{want.add(m)});
+ BLOBS={};const want=new Set();JSON.stringify([trips,FMETA]).replace(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g,m=>{want.add(m)});
  if(want.size)status('Cargando fotos…');
  await Promise.all([...want].map(async a=>{try{BLOBS[a]=URL.createObjectURL(await W.img(FID,a))}catch(e){}}));
  try{vKey=await W.docKey(FID);vDoc=RAW.__vault&&RAW.__vault.items?RAW.__vault:{v:2,items:[]};vItems=[];for(const it of vDoc.items){try{vItems.push({id:it.id,m:await vDecJ(vKey,it)})}catch(e){}}}catch(e){vDoc=null}

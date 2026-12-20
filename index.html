@@ -172,6 +172,20 @@ async function importMA(){const s=await W.session();if(!s)return;const box=$('#m
   for(const k in trips){say('Guardando el viaje…');await W.saveTrip(id,k,trips[k])}
   const f=await W.folder(id);const {id:_i,owner:_o,...meta}=f;meta.cast=[{name:'Maria',face:map[AVI.face0],full:map[AVI.full0]},{name:'Alvaro',face:map[AVI.face1],full:map[AVI.full1]}];meta.who='Maria y Alvaro';await W.updateFolder(id,meta);
   location.href='f/?c='+id}catch(e){say('No se pudo pasar M&A TRIPS: '+(e.message||e))}}
+/* Volver a poner las caras de Maria y Alvaro en M&A TRIPS: ?importar=caras */
+async function fixFaces(){const s=await W.session();if(!s)return;const box=$('#me'),say=t=>box.innerHTML=`<p class="note">${esc(t)}</p>`;
+ try{say('Buscando M&A TRIPS…');LIST=await W.folders();const f=LIST.find(x=>x.owner&&(x.mono==='M&A'||/^m&a/i.test(x.name||'')));if(!f)throw new Error('No encuentro tu carpeta M&A TRIPS.');
+  const up=async a=>{const r=await fetch('ma-trips/img/'+a);if(!r.ok)throw new Error('Falta una imagen');return W.uploadImg(f.id,await r.blob())};
+  const ppl=f.people||[],cast=f.cast||[],isM=x=>/mar[ií]a/i.test((x.user||'')+' '+(x.name||'')),isA=x=>/[aá]lvaro/i.test((x.user||'')+' '+(x.name||''));
+  const pm=ppl.find(x=>x.uid!==s.uid&&isM(x)),pa=ppl.find(x=>x.uid===s.uid);
+  say('Subiendo las caras cifradas…');
+  const oldA=cast.find(isA);
+  const m={name:pm?pm.name:'Maria',face:await up('a69d6c15d44cdb1682bea00bba50e1e7.png'),full:await up('806f674d3e21df0fcbf6ce9bcd5ffacf.png')};
+  const a=oldA&&oldA.face?{...oldA}:{name:'Alvaro',face:await up('b24760dc3d21c817f8d39f315fdd338f.png'),full:await up('84add242ea2da5274e07aff59f2e27c1.png')};
+  if(!oldA&&pa&&!/^alvarogp$/i.test(pa.name))a.name=pa.name;
+  const{id:_i,owner:_o,created:_c,...meta}=f;meta.cast=[m,a,...cast.filter(x=>!isM(x)&&!isA(x))];
+  await W.updateFolder(f.id,meta);location.href='f/?c='+f.id}
+ catch(e){say('No se pudieron poner las caras: '+(e.message||e))}}
 /* Importar un viaje preparado por Claude: ?imp=<nombre>#k=<clave>. El archivo va cifrado y la clave
    solo viaja en el enlace (la parte tras # nunca llega al servidor). */
 async function importTrip(name,k){const box=$('#me'),say=t=>box.innerHTML=`<p class="note">${esc(t)}</p>`;
@@ -187,6 +201,7 @@ async function importTrip(name,k){const box=$('#me'),say=t=>box.innerHTML=`<p cl
  catch(e){say('No se pudo importar: '+(e.message||e))}}
 const IMP=new URLSearchParams(location.search).get('imp'),IMPK=new URLSearchParams(location.hash.slice(1)).get('k');
 if(IMP&&IMPK){W.session().then(s=>s?importTrip(IMP,IMPK):paint('Entra con tu usuario y se importará el viaje.'))}
+else if(new URLSearchParams(location.search).get('importar')==='caras'){W.session().then(s=>s?fixFaces():paint('Entra primero y vuelve a abrir el enlace.'))}
 else if(new URLSearchParams(location.search).get('importar')==='ma'){W.session().then(s=>s?importMA():paint('Entra primero y vuelve a abrir el enlace.'))}else paint();
 addEventListener('close',e=>{if(e.target.id==='dlg')paint()},true);
 /* La app de M&A vivía antes aquí: quitamos su copia vieja del móvil */
