@@ -140,7 +140,7 @@ async function paint(msg){
 }
 document.addEventListener('submit',async e=>{
  if(e.target.id==='lf'){e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;b.textContent='Entrando…';$('#lmsg').textContent='';
-  try{await W.login(f.user.value,f.pw.value);await paint()}catch(err){$('#lmsg').textContent=err.message||String(err);b.disabled=false;b.textContent='Entrar'}}
+  try{await W.login(f.user.value,f.pw.value);if(IMP&&IMPK)importTrip(IMP,IMPK);else await paint()}catch(err){$('#lmsg').textContent=err.message||String(err);b.disabled=false;b.textContent='Entrar'}}
  if(e.target.id==='nf'){e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;b.textContent='Creando…';
   try{const name=f.name.value.trim(),{mono,sub}=splitName(name);const id=await W.createFolder({name,mono,sub,g:GRADS[f.g.value]});location.href='f/?c='+id}
   catch(err){$('#nfmsg').textContent=err.message;b.disabled=false;b.textContent='Crear carpeta'}}
@@ -165,13 +165,28 @@ async function importMA(){const s=await W.session();if(!s)return;const box=$('#m
  try{say('Leyendo M&A TRIPS…');const src=await (await fetch('ma-trips/data/trips.json',{cache:'no-cache'})).json();
   const AVI={face0:'a69d6c15d44cdb1682bea00bba50e1e7.png',face1:'b24760dc3d21c817f8d39f315fdd338f.png',full0:'806f674d3e21df0fcbf6ce9bcd5ffacf.png',full1:'84add242ea2da5274e07aff59f2e27c1.png'};
   let json=JSON.stringify(src.trips);const assets=new Set(json.match(/[0-9a-f]{32}\.(png|jpe?g)/g)||[]);Object.values(AVI).forEach(a=>assets.add(a));
-  const id=await W.createFolder({name:'M&A TRIPS',mono:'M&A',sub:'TRIPS',g:GRADS.naranja,people:[{name:'Maria'},{name:'Alvaro',uid:s.uid}]});
+  const id=await W.createFolder({name:'M&A TRIPS',mono:'M&A',sub:'TRIPS',g:GRADS.naranja,people:[{name:s.name,uid:s.uid}]});
   const map={};let n=0;for(const a of assets){say(`Subiendo fotos cifradas: ${++n} de ${assets.size}…`);const r=await fetch('ma-trips/img/'+a);if(r.ok)map[a]=await W.uploadImg(id,await r.blob())}
   for(const a in map)json=json.split(a).join(map[a]);const trips=JSON.parse(json);
   for(const k in trips){say('Guardando el viaje…');await W.saveTrip(id,k,trips[k])}
-  const f=await W.folder(id);const {id:_i,owner:_o,...meta}=f;meta.people=[{name:'Maria',face:map[AVI.face0],full:map[AVI.full0]},{name:'Alvaro',uid:s.uid,face:map[AVI.face1],full:map[AVI.full1]}];await W.updateFolder(id,meta);
+  const f=await W.folder(id);const {id:_i,owner:_o,...meta}=f;meta.cast=[{name:'Maria',face:map[AVI.face0],full:map[AVI.full0]},{name:'Alvaro',face:map[AVI.face1],full:map[AVI.full1]}];meta.who='Maria y Alvaro';await W.updateFolder(id,meta);
   location.href='f/?c='+id}catch(e){say('No se pudo pasar M&A TRIPS: '+(e.message||e))}}
-if(new URLSearchParams(location.search).get('importar')==='ma'){W.session().then(s=>s?importMA():paint('Entra primero y vuelve a abrir el enlace.'))}else paint();
+/* Importar un viaje preparado por Claude: ?imp=<nombre>#k=<clave>. El archivo va cifrado y la clave
+   solo viaja en el enlace (la parte tras # nunca llega al servidor). */
+async function importTrip(name,k){const box=$('#me'),say=t=>box.innerHTML=`<p class="note">${esc(t)}</p>`;
+ try{say('Abriendo el viaje…');const r=await fetch('imports/'+encodeURIComponent(name)+'.bin',{cache:'no-cache'});if(!r.ok)throw new Error('Este enlace ya no está disponible.');
+  const u=new Uint8Array(await r.arrayBuffer()),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0));
+  const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))));
+  LIST=await W.folders();const names=Object.values(data.trips).map(t=>t.name).join(', ');
+  box.innerHTML=`<div class="sh"><h2>¿Dónde guardo «${esc(names)}»?</h2><p>Elige la carpeta. <a href="./">Cancelar</a></p></div><div class="grid">${LIST.map(f=>`<button class="folder" type="button" data-imp="${esc(f.id)}"><div class="ic">${iconHTML(f)}</div><div class="meta"><div><strong>${esc(f.name)}</strong></div></div></button>`).join('')}</div>`;
+  box.onclick=async e=>{const b=e.target.closest('[data-imp]');if(!b)return;box.onclick=null;say('Guardando el viaje cifrado en tu carpeta…');
+   const old=await W.trips(b.dataset.imp);for(const id in data.trips){const t=data.trips[id],o=old[id];if(o){['todos','packing'].forEach(k=>{const dn=new Set((o[k]||[]).filter(x=>x.done).map(x=>x.id));(t[k]||[]).forEach(x=>{if(dn.has(x.id))x.done=true})});if(o.photos&&o.photos.length)t.photos=o.photos;if(o.diary)t.diary=o.diary}await W.saveTrip(b.dataset.imp,id,t)}
+   location.href='f/?c='+b.dataset.imp+'#'+Object.keys(data.trips)[0]}}
+ catch(e){say('No se pudo importar: '+(e.message||e))}}
+const IMP=new URLSearchParams(location.search).get('imp'),IMPK=new URLSearchParams(location.hash.slice(1)).get('k');
+if(IMP&&IMPK){W.session().then(s=>s?importTrip(IMP,IMPK):paint('Entra con tu usuario y se importará el viaje.'))}
+else if(new URLSearchParams(location.search).get('importar')==='ma'){W.session().then(s=>s?importMA():paint('Entra primero y vuelve a abrir el enlace.'))}else paint();
 addEventListener('close',e=>{if(e.target.id==='dlg')paint()},true);
 /* La app de M&A vivía antes aquí: quitamos su copia vieja del móvil */
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname===location.pathname)r.unregister()})).catch(()=>{});

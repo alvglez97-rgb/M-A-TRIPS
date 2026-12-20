@@ -342,10 +342,17 @@ h3{font-size:30px}
 .wflock h1{font-family:"Cormorant Garamond",serif;font-weight:500;font-size:clamp(48px,14vw,76px);line-height:.95;margin:0 0 28px;color:#fff}
 .wflock form{display:grid;gap:14px}.wflock label{display:grid;gap:6px;font-size:14px;color:#c9c2b4}.wflock input[type=password],.wflock input[type=text]{font:inherit;font-size:18px;padding:12px 14px;background:#1c1c1c;color:#fff;border:1px solid #ffffff30;border-radius:2px}
 .wflock .wfl-rem{display:flex;align-items:center;gap:8px}.wflock .btn{background:#d9b77a;color:#111;border:0;font-weight:700;min-height:48px}.wfl-msg{color:#ff8a7a;min-height:1.4em;margin:0}.wfl-note{font-size:13px;color:#8f887c;margin-top:24px}
+.wfsd{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 20px));max-height:90vh}.wfsd::backdrop{background:#000a}
+.wfs{padding:24px}.wfs h3{margin:0 0 6px;font-size:28px}.wfs h4{margin:22px 0 4px;font-size:18px}.wfs .meta{margin:0 0 10px}
+.wfs-p{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.wfs-p input:not([type=file]){flex:1;min-width:110px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.wfs-av{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel);font-size:22px}.wfs-av img{width:100%;height:100%;object-fit:cover}
+.wfs .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;cursor:pointer}.wfs label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.wfs-stk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.wfs-stk span{position:relative}.wfs-stk img{width:84px;height:84px;object-fit:contain;background:var(--panel);border-radius:10px}.wfs-stk .x{position:absolute;top:-6px;right:-6px}
+.wfs-msg{min-height:1.3em;color:var(--mute)}.wfs-row{display:flex;justify-content:flex-end}
 </style>
 </head>
 <body>
-<header class="top" id="top"><span class="brand" data-home role="link" tabindex="0" style="cursor:pointer"><span class="faces" id="faces"></span><span id="bname">Wayfold</span></span><span id="tlist" style="display:contents"></span><button class="tchip" id="newTrip" type="button">+ Nuevo viaje</button><span class="wfnav"><a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a><button class="tchip" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo">Salir</button></span></header>
+<header class="top" id="top"><span class="brand" data-home role="link" tabindex="0" style="cursor:pointer"><span class="faces" id="faces"></span><span id="bname">Wayfold</span></span><span id="tlist" style="display:contents"></span><button class="tchip" id="newTrip" type="button">+ Nuevo viaje</button><span class="wfnav"><a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a><button class="tchip" id="wfSet" type="button" hidden>Ajustes</button><button class="tchip" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo">Salir</button></span></header>
 <div class="status" id="status">Cargando tus viajes…</div>
 <main id="app"></main>
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
@@ -356,7 +363,7 @@ h3{font-size:30px}
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,RAW={};
-const PEOPLE=()=>FMETA.people||[];const WHO=()=>PEOPLE().map(p=>p.name).join(' y ');
+const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
 let BLOBS=null;const IMG=a=>a&&BLOBS&&BLOBS[a]||'';
 const $=s=>document.querySelector(s);
@@ -443,7 +450,7 @@ const ART={
 };
 const defArt=(k,o)=>o.art&&ART[o.art]?o.art:k==='hotels'?'hotel':k==='restaurants'?'food':o.kind==='playa'?'beach':o.kind==='aeropuerto'?'airport':'volcano';
 const artSVG=(name)=>`<svg viewBox="0 0 320 200" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${ART[name](++artN)}</svg>`;
-const DECO=t=>t.deco||{},sk=(t,k,c)=>{const id=(DECO(t).stk||{})[k];return id?`<img class="${c}" src="${esc(IMG(id))}" alt="">`:''},dDeco=(t,d)=>{const dd=Object.assign({},(DECO(t).days||{})[d]||{});if(!dd.scene){const h=sleep(t,d)||(t.hotels||[]).find(x=>x.checkout===d);const im=h&&hImgs(h);if(im&&im.length){const k=h.checkout===d&&im.length>2?2:0;dd.scene=im[k].id;dd.cap=dd.cap||im[k].c||h.name}}return dd};
+const DECO=t=>{const d=t.deco||{},L=FMETA.stickers||[];if(!L.length||d.stk)return d;const ks=['hero','see','map','food','hist','tips','pics','end'],stk={};ks.forEach((k,i)=>stk[k]=L[i%L.length]);const days={};let n=ks.length;const a=pd(t.start),b=pd(t.end);for(let x=new Date(a);x<=b&&n<200;x.setDate(x.getDate()+1)){const k=iso(x);days[k]=Object.assign({stk:[L[n++%L.length]]},(d.days||{})[k]||{})}return Object.assign({},d,{stk,days})},sk=(t,k,c)=>{const id=(DECO(t).stk||{})[k];return id?`<img class="${c}" src="${esc(IMG(id))}" alt="">`:''},dDeco=(t,d)=>{const dd=Object.assign({},(DECO(t).days||{})[d]||{});if(!dd.scene){const h=sleep(t,d)||(t.hotels||[]).find(x=>x.checkout===d);const im=h&&hImgs(h);if(im&&im.length){const k=h.checkout===d&&im.length>2?2:0;dd.scene=im[k].id;dd.cap=dd.cap||im[k].c||h.name}}return dd};
 const pic=(k,o)=>o.img?`<img src="${esc(IMG(o.img))}" alt="" loading="lazy">`:artSVG(defArt(k,o));
 function couple(){
  const sk='#f0c09a';
@@ -690,7 +697,7 @@ window.addEventListener('popstate',()=>{const h=location.hash.slice(1);home=!h||
 
 /* ---------- practical: hoy, pendientes, maleta, contactos, presupuesto, diario ---------- */
 const PKG=['Todo el viaje'];
-const CURS=['EUR','USD','CRC'];
+const CURS=['EUR','JPY','USD','GBP','CRC'];
 const money=(n,c)=>{try{return new Intl.NumberFormat('es-ES',{style:'currency',currency:c,maximumFractionDigits:c==='CRC'?0:2}).format(n)}catch(e){return n.toFixed(2)+' '+c}};
 const telOk=s=>String(s||'').replace(/[^\d+]/g,'');
 const httpsOk=u=>/^https:\/\//i.test(String(u||''))?u:'';
@@ -723,7 +730,7 @@ function contHTML(t){
 <div class="conts">${cs.map(c=>`<div class="cont"><span class="lab">${esc(c.role||'')}</span><b>${esc(c.name)}</b>${telOk(c.phone)?`<a href="tel:${esc(telOk(c.phone))}" class="tel">${esc(c.phone)}</a>`:''}${c.notes?`<span class="meta">${esc(c.notes)}</span>`:''}${httpsOk(c.url)?`<a class="lnk" href="${esc(c.url)}" target="_blank" rel="noopener">Web ›</a>`:''}<button type="button" class="x" data-lx="contacts" data-id="${esc(c.id)}" aria-label="Quitar">×</button></div>`).join('')}</div>
 <form class="ladd" data-la="contacts"><input name="name" placeholder="Nombre" required aria-label="Nombre"><input name="role" placeholder="Qué es (hotel, seguro…)" aria-label="Qué es"><input name="phone" placeholder="Teléfono" inputmode="tel" aria-label="Teléfono"><input name="url" placeholder="Web (https://…)" aria-label="Web"><button class="btn" type="submit">Añadir</button></form></div></section>`;
 }
-function toEur(t,amt,c){const r=(t.budget||{}).rates||{};return c==='EUR'?amt:c==='USD'?amt/(+r.USD||1.17):amt/(+r.CRC||590)}
+function toEur(t,amt,c){const r=(t.budget||{}).rates||{};return c==='EUR'?amt:amt/(+r[c]||({USD:1.17,CRC:590,JPY:177,GBP:.86}[c])||1)}
 function moneyHTML(t){
  const b=t.budget||{rates:{USD:1.17,CRC:590},items:[]},r=b.rates||{},its=b.items||[];
  const tot=its.reduce((s,x)=>s+toEur(t,+x.amt||0,x.cur),0),paid=its.filter(x=>x.paid).reduce((s,x)=>s+toEur(t,+x.amt||0,x.cur),0);
@@ -734,7 +741,7 @@ function moneyHTML(t){
 <div class="conv"><h3 class="lg">Conversor</h3><div class="row"><label>Euros<input type="number" id="cvE" value="10" step="1" min="0"></label><span id="cvOut" class="meta"></span></div>
 <div class="row"><label>1 € = <input type="number" step="0.01" data-rate="USD" value="${esc(r.USD||1.17)}" aria-label="Dólares por euro"> USD</label><label>1 € = <input type="number" step="1" data-rate="CRC" value="${esc(r.CRC||590)}" aria-label="Colones por euro"> CRC</label></div><p class="meta">Cambio aproximado: ponedlo al día antes de salir.</p></div></div></section>`;
 }
-function cvUpdate(){const t=T(),o=$('#cvOut'),i=$('#cvE');if(!t||!o||!i)return;const e=+i.value||0,r=(t.budget||{}).rates||{};o.textContent=`${money(e,'EUR')} = ${money(e*(+r.USD||1.17),'USD')} = ${money(e*(+r.CRC||590),'CRC')}`}
+function cvUpdate(){const t=T(),o=$('#cvOut'),i=$('#cvE');if(!t||!o||!i)return;const e=+i.value||0,r=(t.budget||{}).rates||{};o.textContent=[money(e,'EUR'),...Object.keys(r).map(c=>money(e*(+r[c]||0),c))].join(' = ')}
 function diaryHTML(t,d){const v=(t.diary||{})[d]||'';return `<details class="diary"${v?' open':''}><summary>✍️ Diario del día${v?'':' (para escribir durante el viaje)'}</summary><textarea data-diary="${d}" rows="3" placeholder="Qué ha pasado hoy, lo mejor del día…" aria-label="Diario del ${esc(fmt(d))}">${esc(v)}</textarea></details>`}
 document.addEventListener('submit',e=>{const f=e.target.closest('form.ladd');if(!f)return;e.preventDefault();const t=T();if(!t)return;const k=f.dataset.la,v=Object.fromEntries([...new FormData(f)].map(([a,b])=>[a,String(b).trim()]));
  if(k==='todos'||k==='packing'){if(!v.text)return;(t[k]=t[k]||[]).push({id:uid(),text:v.text,done:false,...(v.g?{g:v.g}:{})})}
@@ -766,12 +773,12 @@ const vDecJ=async(key,o)=>JSON.parse(new TextDecoder().decode(await vDec(key,o.i
 async function vLoad(){try{const s=await db.doc('vault/main').get();const d=s&&(typeof s.data==='function'?s.data():s);vDoc=d&&d.salt?JSON.parse(JSON.stringify(d)):null}catch(e){vDoc=null;vMsg='No se pudo leer la caja fuerte.'}vPaint()}
 async function vSave(){await db.doc('vault/main').set(vDoc)}
 function vPaint(){const el=$('#docs');if(el)el.outerHTML=docsHTML()}
-function vLock(msg){vKey=null;vItems=[];vURLs.splice(0).forEach(u=>URL.revokeObjectURL(u));clearTimeout(vIdle);vMsg=msg||'';const ov=$('#vview');if(ov)ov.remove();vPaint()}
+function vLock(msg){return;vKey=null;vItems=[];vURLs.splice(0).forEach(u=>URL.revokeObjectURL(u));clearTimeout(vIdle);vMsg=msg||'';const ov=$('#vview');if(ov)ov.remove();vPaint()}
 function vTouch(){if(!vKey)return;clearTimeout(vIdle);vIdle=setTimeout(()=>vLock('Se ha cerrado sola tras 10 minutos sin uso.'),600000)}
 ['pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,vTouch,{passive:true}));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)vHid=Date.now();else if(vKey&&vHid&&Date.now()-vHid>120000)vLock('Se ha cerrado al salir de la página.')});
 function docsHTML(){
- const head=`<div class="sh"><div><h2>Documentos</h2>${stk('m','🔐','Maria guarda los papeles')}<p>Pasaportes, carnets y reservas, cifrados en vuestro dispositivo con una clave que solo sabéis vosotros. Sin la clave nadie puede leerlos. Nunca salen en el PDF.</p></div>${vKey?'<button class="btn" type="button" data-vlock>Cerrar caja fuerte</button>':''}</div>`;
+ const head=`<div class="sh"><div><h2>Documentos</h2>${stk('m','🔐','Maria guarda los papeles')}<p>Pasaportes, carnets, billetes y reservas. Van cifrados: solo los miembros de la carpeta pueden verlos. Nunca salen en el PDF.</p></div></div>`;
  let body='';
  if(!db||!assets||!(window.crypto&&crypto.subtle))body='<p class="empty">Por seguridad, los documentos cifrados no van dentro de la app instalada. Ábrelos desde la versión de Claude.</p>';
  else if(vDoc===undefined)body='<p class="meta">Cargando…</p>';
@@ -779,7 +786,7 @@ function docsHTML(){
  else if(!vKey)body=`<form class="vlock" data-vform="open"><p>🔒 La caja fuerte está cerrada.</p><label>Clave<input type="password" name="pw" required autocomplete="current-password"></label><button class="btn sun" type="submit">Abrir</button></form>`;
  else{const t=T(),lim=t&&t.end?new Date(pd(t.end).getTime()+182*864e5):null;
   body=`<div class="vgrid">${vItems.map(x=>{const m=x.m,ic=(vKinds.find(k=>k[0]===m.kind)||vKinds[6])[1],soon=m.exp&&lim&&pd(m.exp)<lim;return `<div class="vdoc"><span class="lab">${ic} ${esc(m.kind)}${m.who?' · '+esc(m.who):''}</span><b>${esc(m.title||m.kind)}</b>${m.num?`<span class="num">${esc(m.num)}</span>`:''}${m.exp?`<span class="meta${soon?' warn':''}">Caduca el ${esc(fmt(m.exp))} ${esc(m.exp.slice(0,4))}${soon?' · caduca menos de 6 meses después del viaje':''}</span>`:''}${m.notes?`<span class="meta">${esc(m.notes)}</span>`:''}<span class="acts">${m.file?`<button type="button" class="btn" data-vview="${esc(x.id)}">Ver</button><button type="button" class="btn" data-vdl="${esc(x.id)}">Descargar</button>`:''}<button type="button" class="x" data-vdel="${esc(x.id)}" aria-label="Borrar">×</button></span></div>`}).join('')||'<p class="empty">Todavía no hay documentos. Añadid el primero abajo.</p>'}</div>
-<form class="vadd" data-vform="add"><h3 class="lg">Añadir documento</h3><label>Tipo<select name="kind">${vKinds.map(k=>`<option>${k[0]}</option>`).join('')}</select></label><label>De quién<select name="who">${PEOPLE().map(p=>`<option>${esc(p.name)}</option>`).join('')}${PEOPLE().length>1?'<option>Todos</option>':''}</select></label><label>Nombre<input name="title" placeholder="Ej.: Pasaporte"></label><label>Número<input name="num" autocomplete="off"></label><label>Caduca<input name="exp" type="date"></label><label class="full">Notas<input name="notes"></label><label class="full">Archivo (foto o PDF)<input name="file" type="file" accept="image/*,application/pdf"></label><button class="btn sun" type="submit">Guardar cifrado</button></form>`}
+<form class="vadd" data-vform="add"><h3 class="lg">Añadir documento</h3><label>Tipo<select name="kind">${vKinds.map(k=>`<option>${k[0]}</option>`).join('')}</select></label><label>De quién<select name="who">${(FMETA.people||[]).map(p=>`<option>${esc(p.name)}</option>`).join('')}${(FMETA.people||[]).length>1?'<option>Todos</option>':''}</select></label><label>Nombre<input name="title" placeholder="Ej.: Pasaporte"></label><label>Número<input name="num" autocomplete="off"></label><label>Caduca<input name="exp" type="date"></label><label class="full">Notas<input name="notes"></label><label class="full">Archivo (foto o PDF)<input name="file" type="file" accept="image/*,application/pdf"></label><button class="btn sun" type="submit">Guardar cifrado</button></form>`}
  return `<section class="band" id="docs"><div class="wrap">${head}${vMsg?`<p class="vmsg">${esc(vMsg)}</p>`:''}${body}</div></section>`;
 }
 async function vFile(id){const x=vItems.find(i=>i.id===id);if(!x||!x.m.file)throw new Error('sin archivo');const f=x.m.file;const ct=(await (await assets.get(f.asset)).text()).trim();const bytes=await vDec(vKey,f.iv,ct);return{blob:new Blob([bytes],{type:f.mime||'application/octet-stream'}),f}}
@@ -935,7 +942,8 @@ render();
  BLOBS={};const want=new Set();JSON.stringify([trips,FMETA.people||[]]).replace(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g,m=>{want.add(m)});
  if(want.size)status('Cargando fotos…');
  await Promise.all([...want].map(async a=>{try{BLOBS[a]=URL.createObjectURL(await W.img(FID,a))}catch(e){}}));
- $('#wfLock').hidden=false;paintFaces();useLocal=false;readOnly=false;pick();status('');render();
+ try{vKey=await W.docKey(FID);vDoc=RAW.__vault&&RAW.__vault.items?RAW.__vault:{v:2,items:[]};vItems=[];for(const it of vDoc.items){try{vItems.push({id:it.id,m:await vDecJ(vKey,it)})}catch(e){}}}catch(e){vDoc=null}
+ $('#wfLock').hidden=false;$('#wfSet').hidden=false;paintFaces();useLocal=false;readOnly=false;pick();status('');render();
 })();
 /* ---------- Wayfold: carpeta con contraseña ---------- */
 function paintFaces(){$('#bname').textContent=FOLDER_NAME;$('#faces').innerHTML=[AV.mf,AV.af].filter(Boolean).map(u=>`<img src="${u}" alt="">`).join('')}
@@ -964,6 +972,33 @@ async function openVault(){
  return{version:v.version,trips};
 }
 document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock'))return;if(W)await W.logout();location.href='../'});
+/* ---------- Ajustes de la carpeta ---------- */
+let setD=null;
+function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];
+ return `<div class="wfs"><h3>Ajustes de ${esc(FOLDER_NAME)}</h3>
+ <h4>Personajes</h4><p class="meta">Las caras que aparecen en las pegatinas con frases (los dos primeros). Sube una cara redonda y, si quieres, la ilustración de cuerpo entero.</p>
+ <div class="wfs-cast">${c.map((p,i)=>`<div class="wfs-p"><span class="wfs-av">${p.face?`<img src="${IMG(p.face)}" alt="">`:'🙂'}</span><input value="${esc(p.name)}" data-cname="${i}" aria-label="Nombre"><label class="btn alt sm">Cara<input type="file" accept="image/*" data-cface="${i}" hidden></label><label class="btn alt sm">Cuerpo<input type="file" accept="image/*" data-cfull="${i}" hidden></label><button type="button" class="x" data-cdel="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
+ <button type="button" class="btn alt" data-cadd>+ Personaje</button>
+ <h4>Pegatinas</h4><p class="meta">Mejor PNG con fondo transparente. Se reparten solas por el viaje.</p>
+ <div class="wfs-stk">${st.map((a,i)=>`<span><img src="${IMG(a)}" alt=""><button type="button" class="x" data-sdel="${i}" aria-label="Quitar">×</button></span>`).join('')}</div>
+ <label class="btn">+ Subir pegatinas<input type="file" accept="image/*" multiple data-sadd hidden></label>
+ <p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`}
+async function setSave(msg){const{id:_i,owner:_o,...meta}=FMETA;$('#wfsMsg').textContent='Guardando…';try{await W.updateFolder(FID,meta);$('#wfsMsg').textContent=msg||'Guardado.'}catch(e){$('#wfsMsg').textContent=e.message}}
+function setPaint(){setD.innerHTML=setHTML()}
+async function upPlain(f){const id=await W.uploadImg(FID,f);BLOBS[id]=URL.createObjectURL(f);return id}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('#wfSet')){if(!setD){setD=document.createElement('dialog');setD.className='wfsd';document.body.appendChild(setD);setD.addEventListener('close',()=>{paintFaces();render()})}setPaint();setD.showModal();return}
+ if(!setD||!setD.contains(e.target))return;
+ if(e.target.closest('[data-sclose]')){setD.close();return}
+ if(e.target.closest('[data-cadd]')){FMETA.cast=(FMETA.cast||[]).concat({name:'Nuevo'});setPaint();await setSave();return}
+ const cd=e.target.closest('[data-cdel]');if(cd){FMETA.cast.splice(+cd.dataset.cdel,1);setPaint();await setSave();return}
+ const sd=e.target.closest('[data-sdel]');if(sd){const[a]=FMETA.stickers.splice(+sd.dataset.sdel,1);setPaint();await setSave();W.deleteImg(FID,a).catch(()=>{});return}
+});
+document.addEventListener('change',async e=>{if(!setD||!setD.contains(e.target))return;const t=e.target;
+ if(t.dataset.cname!==undefined){FMETA.cast[+t.dataset.cname].name=t.value.trim()||'Sin nombre';await setSave();return}
+ const fi=t.dataset.cface??t.dataset.cfull;if(fi!==undefined&&t.files[0]){$('#wfsMsg').textContent='Subiendo…';const id=await upPlain(t.files[0]);FMETA.cast[+fi][t.dataset.cface!==undefined?'face':'full']=id;setPaint();await setSave();return}
+ if(t.dataset.sadd!==undefined&&t.files.length){const fs=[...t.files];FMETA.stickers=FMETA.stickers||[];let n=0;for(const f of fs){$('#wfsMsg').textContent=`Subiendo ${++n} de ${fs.length}…`;if(f.size>4*1048576)continue;FMETA.stickers.push(await upPlain(f))}setPaint();await setSave(`${n} pegatinas subidas.`)}
+});
 function persist(){try{localStorage.setItem(FOLDER+'.local.v1',JSON.stringify({base:window.__base,trips}))}catch(e){}}
 /* Cuando publicamos una versión nueva del viaje, se conserva lo que habéis marcado o escrito en el móvil */
 function mergeLocal(R,L){for(const id in R){const r=R[id],l=L[id];if(!l)continue;
