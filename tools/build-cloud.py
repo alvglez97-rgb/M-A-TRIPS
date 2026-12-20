@@ -67,6 +67,17 @@ rep("o.textContent=`${money(e,'EUR')} = ${money(e*(+r.USD||1.17),'USD')} = ${mon
 rep("const CURS=['EUR','USD','CRC'];", "const CURS=['EUR','JPY','USD','GBP','CRC'];")
 # pegatinas: si el viaje no tiene las suyas, se reparten las de los Ajustes de la carpeta
 rep("const DECO=t=>t.deco||{},", "const DECO=t=>{const d=t.deco||{},L=FMETA.stickers||[];if(!L.length||d.stk)return d;const ks=['hero','see','map','food','hist','tips','pics','end'],stk={};ks.forEach((k,i)=>stk[k]=L[i%L.length]);const days={};let n=ks.length;const a=pd(t.start),b=pd(t.end);for(let x=new Date(a);x<=b&&n<200;x.setDate(x.getDate()+1)){const k=iso(x);days[k]=Object.assign({stk:[L[n++%L.length]]},(d.days||{})[k]||{})}return Object.assign({},d,{stk,days})},")
+# extras: votaciones, cuentas del grupo, tiempo y nieve, modo «ahora» (código en tools/cloud-extras.js)
+rep("${hz}\n<section class=\"band\" id=\"cal\">", "${hz}${wxHTML(t)}${voteHTML(t)}\n<section class=\"band\" id=\"cal\">")
+rep("${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${contHTML(t)}", "${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${splitHTML(t)}${contHTML(t)}")
+rep(" drawMap();cvUpdate();rmInit();navSpy();\n}", " drawMap();cvUpdate();rmInit();navSpy();wxPaint();\n}")
+rep("<small>${h?'Noche en '+esc(h.name):''}</small>", "<small>${h?'Noche en '+esc(h.name):''}</small><span class=\"wxday\" data-wxd=\"${d}\"></span>")
+rep("<button type=\"button\" class=\"tocb\" data-toc aria-label=\"Índice\">☰</button>", "<button type=\"button\" class=\"tocb\" data-toc aria-label=\"Índice\">☰</button><button type=\"button\" class=\"nowb\" data-now>⚡ Ahora</button>")
+rep("[[hasHoy?'hoy':'cal','Resumen'],['map','Mapa'],", "[[hasHoy?'hoy':'cal','Resumen'],['wx','Tiempo'],['vote','Votaciones'],['map','Mapa'],")
+rep("['money','Presupuesto'],['cont','Contactos']", "['money','Presupuesto'],['split','Cuentas'],['cont','Contactos']")
+rep("['hoy','cal','map','see','stay','log','food','prep','docs','money','cont','pics','hist','info','tips'].includes(i)", "['hoy','cal','vote','map','see','stay','log','food','prep','docs','money','split','cont','pics','hist','info','tips'].includes(i)||i==='wx'&&wxSpots(t).length>0")
+rep("/* ---------- events ---------- */", open(os.path.join(ROOT, 'tools', 'cloud-extras.js'), encoding='utf-8').read() + "\n/* ---------- events ---------- */")
+rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-extras.css'), encoding='utf-8').read() + "</style>\n</head>")
 # arranque: carpeta en Supabase
 a = s.index(" vDoc=null;\n let remote=null;")
 b = s.index(" useLocal=true;persist();pick();status('');render();\n})();") + len(" useLocal=true;persist();pick();status('');render();\n})();")
@@ -79,7 +90,7 @@ s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No 
  if(FMETA.g)document.documentElement.style.setProperty('--wfg',`linear-gradient(135deg,${FMETA.g.join(',')})`);
  db={doc:p=>{const[c,i]=p.split('/'),tid=c==='vault'?'__vault':i;return{set:async o=>{RAW[tid]=o;await W.saveTrip(FID,tid,o)},get:async()=>RAW[tid]||null}}};
  assets={upload:async b=>{const id=await W.uploadImg(FID,b);BLOBS[id]=URL.createObjectURL(b);return{id}},delete:a=>W.deleteImg(FID,a),get:a=>W.img(FID,a)};
- trips={};for(const k in RAW)if(k!=='__vault'){trips[k]=RAW[k];trips[k].id=k}
+ ME=await W.session();trips={};SH={};for(const k in RAW){if(/^__[pvx]\./.test(k))SH[k]=RAW[k];else if(!k.startsWith('__')){trips[k]=RAW[k];trips[k].id=k}}
  BLOBS={};const want=new Set();JSON.stringify([trips,FMETA.people||[]]).replace(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g,m=>{want.add(m)});
  if(want.size)status('Cargando fotos…');
  await Promise.all([...want].map(async a=>{try{BLOBS[a]=URL.createObjectURL(await W.img(FID,a))}catch(e){}}));
