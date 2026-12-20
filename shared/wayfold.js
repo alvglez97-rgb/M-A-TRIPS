@@ -23,9 +23,11 @@ export async function signup(name, pw) {
   if (!ready) throw err('Wayfold aún no está conectado a su base de datos.', 'offline');
   if (normUser(name).length < 3) throw err('El usuario necesita al menos 3 letras.', 'short');
   const u = await makeUser(name, pw);
-  const { data, error } = await sb.auth.signUp({ email: email(u.uid), password: await authPw(name, pw) });
-  if (error) throw err(/registered|exists/i.test(error.message) ? 'Ese usuario ya existe. Elige otro nombre.' : 'No se pudo crear: ' + error.message, 'signup');
-  if (!data.session) throw err('Falta desactivar la confirmación por correo en Supabase.', 'confirm');
+  const apw = await authPw(name, pw);
+  const { error: e0 } = await sb.rpc('wayfold_signup', { u: u.uid, pw: apw });
+  if (e0) throw err(e0.code === '23505' || /existe/.test(e0.message) ? 'Ese usuario ya existe. Elige otro nombre.' : 'No se pudo crear: ' + e0.message, 'signup');
+  const { data, error } = await sb.auth.signInWithPassword({ email: email(u.uid), password: apw });
+  if (error) throw err('Usuario creado, pero no se pudo entrar: ' + error.message, 'signup');
   const { error: e2 } = await sb.from('profiles').insert({ id: data.user.id, uid: u.uid, pub: u.pub, kdf: u.kdf, wrap: u.wrap });
   if (e2) throw err('No se pudo guardar el usuario: ' + e2.message, 'profile');
   const s = { name: String(name).trim(), uid: u.uid, pub: u.pub, priv: await unlock(u, pw), id: data.user.id };

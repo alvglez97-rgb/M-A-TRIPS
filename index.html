@@ -144,8 +144,8 @@ document.addEventListener('submit',async e=>{
  if(e.target.id==='nf'){e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;b.textContent='Creando…';
   try{const name=f.name.value.trim(),{mono,sub}=splitName(name);const id=await W.createFolder({name,mono,sub,g:GRADS[f.g.value]});location.href='f/?c='+id}
   catch(err){$('#nfmsg').textContent=err.message;b.disabled=false;b.textContent='Crear carpeta'}}
- if(e.target.id==='mf'){e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;$('#mfmsg').textContent='';
-  try{await W.addMember(f.dataset.id,f.user.value);LIST=await W.folders();manage(f.dataset.id)}catch(err){$('#mfmsg').textContent=err.message;b.disabled=false}}
+ if(e.target.id==='mf'){e.preventDefault();const f=e.target,b=f.querySelector('[type=submit]');b.disabled=true;b.textContent='Añadiendo…';$('#mfmsg').textContent='';
+  try{await W.addMember(f.dataset.id,f.user.value);LIST=await W.folders();manage(f.dataset.id)}catch(err){$('#mfmsg').textContent=err.message;b.disabled=false;b.textContent='Añadir'}}
 });
 function dlg(html){let d=$('#dlg');if(!d){d=document.createElement('dialog');d.id='dlg';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})}d.innerHTML=`<div class="dlg-in">${html}</div>`;if(!d.open)d.showModal();return d}
 function newFolder(){const opts=Object.keys(GRADS).map((k,i)=>`<label class="sw" title="${k}"><input type="radio" name="g" value="${k}"${i===0?' checked':''}><span style="background:linear-gradient(135deg,${GRADS[k].join(',')})"></span></label>`).join('');
