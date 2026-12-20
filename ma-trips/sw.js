@@ -1,6 +1,6 @@
 /* ma-trips: guarda la carpeta entera en el móvil para usarla sin cobertura.
    La lista y la versión las escribe tools/publish.mjs en cada publicación. */
-const VERSION='3c5a52bd61';
+const VERSION='c7e2a61587';
 const PREFIX='wf-ma-trips-';
 const CORE=PREFIX+VERSION;
 const FONTS='wayfold-fonts';

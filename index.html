@@ -64,6 +64,16 @@ a.folder:hover .ic{transform:translateY(-4px) rotate(-1deg)}
 .how p{margin:0;color:var(--mute)}
 .how .n{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--g1),var(--g3));color:#fff;font-weight:900;font-size:14px}
 footer{padding:28px 0 max(28px,env(safe-area-inset-bottom));color:var(--mute);font-size:13px;border-top:1px solid var(--line)}
+.login{display:grid;grid-template-columns:1fr minmax(0,420px);gap:32px;align-items:start;background:#fff;border:1px solid var(--line);border-radius:28px;padding:clamp(22px,4vw,40px)}
+.login h2{font-weight:900;font-size:clamp(32px,4.5vw,48px);letter-spacing:-.03em;line-height:1;margin:0 0 8px}.login p{margin:0;color:var(--mute)}
+.login form{display:grid;gap:14px}.login label{display:grid;gap:6px;font-weight:600;font-size:15px}
+.login input[type=text],.login input[type=password]{font:inherit;font-size:18px;padding:13px 14px;border:1.5px solid #d8cbb6;border-radius:14px;background:#fff;color:var(--ink)}
+.login .rem{display:flex;align-items:center;gap:8px;font-weight:500}.login .rem input{width:18px;height:18px}
+.login button{font:inherit;font-weight:800;font-size:16px;min-height:50px;border:0;border-radius:999px;background:#111;color:#fff;cursor:pointer}.login button:disabled{opacity:.6}
+.login .err{color:#c62828;min-height:1.2em}.login .alt a{color:var(--g1);font-weight:700}
+.login input:focus-visible,.login button:focus-visible,.out:focus-visible{outline:3px solid var(--g1);outline-offset:2px}
+.out{font:inherit;font-size:14px;font-weight:700;background:none;border:0;color:var(--g1);text-decoration:underline;cursor:pointer;padding:4px}
+@media (max-width:760px){.login{grid-template-columns:1fr}}
 @media (max-width:600px){.meta{flex-direction:column;align-items:flex-start;gap:8px}.meta strong{font-size:17px}.fly .pl{top:112px;right:14px}.fly svg{top:40px}.folder.add .ic{padding:12px}.folder.add .ic span{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.folder .ic{transition:none}}
 </style>
@@ -74,33 +84,37 @@ footer{padding:28px 0 max(28px,env(safe-area-inset-bottom));color:var(--mute);fo
  <div class="wrap">
   <div class="bar">
    <a class="logo" href="./" aria-label="Wayfold, inicio"><img src="portal/icon-192.png" alt="">Wayfold</a>
-   <a class="new" href="crear/">+ Crear tu carpeta</a>
+   <a class="new" id="topBtn" href="crear/">+ Crear tu usuario</a>
   </div>
   <h1>Design<br>your <span class="y">trip</span><span class="k">.</span></h1>
-  <p class="lede">Cada grupo de viaje tiene su carpeta: calendario día a día, vuelos, hoteles, mapa, restaurantes y álbum. Cada carpeta se abre con su propia contraseña.</p>
+  <p class="lede">Cada grupo de viaje tiene su carpeta: calendario día a día, vuelos, hoteles, mapa, restaurantes y álbum. Entra con tu usuario y verás las tuyas.</p>
  </div>
 </header>
 <main class="wrap">
- <div class="sh"><h2>Carpetas</h2><p>Entra en la tuya. Te pedirá la contraseña la primera vez en cada dispositivo.</p></div>
- <div class="grid" id="grid"></div>
+ <div id="me"></div>
  <section class="how" aria-label="Cómo funciona">
-  <div><span class="n">1</span><h3>Crea tu llave</h3><p>En «Crear tu carpeta» eliges el nombre y tu contraseña. Tu navegador fabrica la llave de la carpeta.</p></div>
-  <div><span class="n">2</span><h3>Envíala</h3><p>Mándale la llave a Alvaro. No lleva tu contraseña dentro: solo sirve para cerrar tu carpeta, no para abrirla.</p></div>
-  <div><span class="n">3</span><h3>Viaja</h3><p>Tu viaje se publica cifrado. Solo se abre con tu contraseña, y nadie más la conoce.</p></div>
+  <div><span class="n">1</span><h3>Crea tu usuario</h3><p>Eliges nombre de usuario y contraseña. Tu navegador fabrica tu llave.</p></div>
+  <div><span class="n">2</span><h3>Envía tu llave</h3><p>Mándale la llave a Alvaro para que te dé de alta y te añada a tus carpetas. La llave no lleva tu contraseña.</p></div>
+  <div><span class="n">3</span><h3>Entra y viaja</h3><p>Con tu usuario ves tus carpetas. Todo va cifrado y nadie más conoce tu contraseña.</p></div>
  </section>
 </main>
 <footer><div class="wrap">Wayfold · design your trip</div></footer>
-<script>
-/* Las carpetas. state: 'open' lista para entrar · 'soon' esperando su llave o su primer viaje */
-const FOLDERS=[
- {id:'ma-trips',icon:'portal/ma.png',name:'M&A TRIPS',who:'Maria y Alvaro',state:'open'},
- {id:'vx-trips',icon:'portal/vx.png',name:'VX TRIPS',who:'Carpeta privada',state:'soon'}
-];
+<script type="module">
+import * as L from './shared/wf-lock.js';
+const $=q=>document.querySelector(q);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-document.getElementById('grid').innerHTML=FOLDERS.map(f=>{const open=f.state==='open',tag=open?'a':'div';return `<${tag} ${open?`href="${esc(f.id)}/"`:''} class="folder${open?'':' soon'}">
- <div class="ic"><img src="${esc(f.icon)}" alt="Icono de ${esc(f.name)}"></div>
- <div class="meta"><div><strong>${esc(f.name)}</strong><span>${esc(f.who)}</span></div>${open?'<span class="lock">🔒 Entrar</span>':'<span class="lock soon">Preparándose</span>'}</div></${tag}>`}).join('')+
- `<a class="folder add" href="crear/"><div class="ic"><b>+ Tu carpeta</b><span>Elige nombre y contraseña, y empieza a diseñar tu viaje.</span></div></a>`;
+let FOLDERS=[];
+try{FOLDERS=(await (await fetch('folders.json',{cache:'no-cache'})).json()).folders}catch(e){}
+function loginHTML(msg){return `<section class="login"><div><h2>Entra en Wayfold</h2><p>Con tu usuario verás tus carpetas de viaje.</p></div>
+<form id="lf" autocomplete="on"><label>Usuario<input type="text" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Contraseña<input type="password" name="pw" required autocomplete="current-password"></label><label class="rem"><input type="checkbox" name="rem" checked> Recordarme en este dispositivo</label><button type="submit">Entrar</button><p class="err" id="lmsg" role="alert">${esc(msg||'')}</p><p class="alt">¿Aún no tienes usuario? <a href="crear/">Créalo aquí</a>.</p></form></section>`}
+function foldersHTML(s){const mine=FOLDERS.filter(f=>(f.members||[]).includes(s.uid));
+ const card=f=>{const open=f.state==='open',tag=open?'a':'div';return `<${tag} ${open?`href="${esc(f.id)}/"`:''} class="folder${open?'':' soon'}"><div class="ic"><img src="${esc(f.icon)}" alt="Icono de ${esc(f.name)}"></div><div class="meta"><div><strong>${esc(f.name)}</strong><span>${esc(f.who)}</span></div>${open?'<span class="lock">Entrar</span>':'<span class="lock soon">Preparándose</span>'}</div></${tag}>`};
+ return `<div class="sh"><h2>Hola, ${esc(s.name)}</h2><p>${mine.length?'Estas son tus carpetas.':'Todavía no estás en ninguna carpeta. Pídele a Alvaro que te añada.'} <button class="out" id="out" type="button">Cerrar sesión</button></p></div><div class="grid">${mine.map(card).join('')}</div>`}
+async function paint(msg){const s=await L.session();$('#me').innerHTML=s?foldersHTML(s):loginHTML(msg);$('#topBtn').style.visibility=s?'hidden':'visible'}
+document.addEventListener('submit',async e=>{if(e.target.id!=='lf')return;e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;b.textContent='Entrando…';$('#lmsg').textContent='';
+ try{await L.login(f.user.value,f.pw.value,f.rem.checked);await paint()}catch(err){$('#lmsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}});
+document.addEventListener('click',async e=>{if(e.target.id!=='out')return;await L.logout();paint()});
+paint();
 /* La app de M&A vivía antes aquí: quitamos su copia vieja del móvil */
 if('serviceWorker'in navigator)navigator.serviceWorker.getRegistrations().then(rs=>rs.forEach(r=>{if(new URL(r.scope).pathname===location.pathname)r.unregister()})).catch(()=>{});
 </script>
