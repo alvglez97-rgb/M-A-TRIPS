@@ -24,7 +24,7 @@ assert "../ma-trips/lib/jspdf" in s
 # configuración de la carpeta
 rep("const FOLDER='ma-trips',FOLDER_NAME='M&A TRIPS',SEALED=false;",
     "const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,RAW={};\n"
-    "const PEOPLE=()=>FMETA.people||[];const WHO=()=>PEOPLE().map(p=>p.name).join(' y ');\n"
+    "const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');\n"
     "const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};")
 s = re.sub(r"const AVI=\{[^}]*\};const AV=\{\};Object\.keys\(AVI\)[^\n]*?\}\)\);",
     "const AV={get mf(){return IMG((PEOPLE()[0]||{}).face)},get af(){return IMG((PEOPLE()[1]||{}).face)},get maria(){return IMG((PEOPLE()[0]||{}).full)},get alvaro(){return IMG((PEOPLE()[1]||{}).full)}};\n"
@@ -44,17 +44,29 @@ rep("document.title='M&A trips';", "document.title=FOLDER_NAME;")
 rep("document.title=(t.name||'Viaje')+' · M&A trips';", "document.title=(t.name||'Viaje')+' · '+FOLDER_NAME;")
 rep("const PKG=['Todo el viaje','Arenal','Papagayo'];", "const PKG=['Todo el viaje'];")
 rep('<span class="faces"><img data-av="mf" alt="Maria"><img data-av="af" alt="Alvaro"></span>Los Viajes de Maria y Alvaro</span>', '<span class="faces" id="faces"></span><span id="bname">Wayfold</span></span>')
+rep('<button class="tchip" id="wfLock" type="button" hidden', '<button class="tchip" id="wfSet" type="button" hidden>Ajustes</button><button class="tchip" id="wfLock" type="button" hidden')
 rep("function paintFaces(){document.querySelectorAll('[data-av]').forEach(i=>i.src=AV[i.dataset.av])}",
     "function paintFaces(){$('#bname').textContent=FOLDER_NAME;$('#faces').innerHTML=[AV.mf,AV.af].filter(Boolean).map(u=>`<img src=\"${u}\" alt=\"\">`).join('')}")
 rep("const r=await fetch('/_blob/'+f.asset);if(!r.ok)throw new Error('descarga');const ct=(await r.text()).trim();", "const ct=(await (await assets.get(f.asset)).text()).trim();")
 rep("const IMG=a=>a?(BLOBS&&BLOBS[a]||'img/'+a):'';", "const IMG=a=>a&&BLOBS&&BLOBS[a]||'';")
 
-rep('<option>Maria</option><option>Alvaro</option><option>Los dos</option>', "${PEOPLE().map(p=>`<option>${esc(p.name)}</option>`).join('')}${PEOPLE().length>1?'<option>Todos</option>':''}")
+rep('<option>Maria</option><option>Alvaro</option><option>Los dos</option>', "${(FMETA.people||[]).map(p=>`<option>${esc(p.name)}</option>`).join('')}${(FMETA.people||[]).length>1?'<option>Todos</option>':''}")
 rep('placeholder="Ej.: Pasaporte de Maria"', 'placeholder="Ej.: Pasaporte"')
 # escena por defecto sin Costa Rica: el degradado de la carpeta con la ruta y el avión
 rep("function scene(id){", """function scene(id){const g=FMETA.g||['#ff4470','#ff7a25 50%','#ffb81c'],st=g.map((c,i)=>{const[col,pos]=c.split(' ');return `<stop offset="${pos?parseFloat(pos)/100:i/(g.length-1)}" stop-color="${col}"/>`}).join('');
  return `<svg viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><linearGradient id="wg${id}" x1="0" y1="0" x2="1" y2="1">${st}</linearGradient></defs><rect width="1200" height="520" fill="url(#wg${id})"/><circle cx="930" cy="150" r="230" fill="#fff" opacity=".08"/><circle cx="930" cy="150" r="140" fill="#fff" opacity=".08"/><path d="M160 560 C220 420 470 420 640 360 C850 290 950 220 1000 90" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="7" stroke-linecap="round" stroke-dasharray="18 20"/><text x="1000" y="80" font-size="96" transform="rotate(-22 1000 80)" text-anchor="middle" dominant-baseline="middle" font-family="Apple Color Emoji,Noto Color Emoji,sans-serif">✈️</text></svg>`}
 function sceneCR(id){""")
+# documentos: en una carpeta en la nube ya van cifrados con la clave de la carpeta, sin segunda contraseña
+rep("function vLock(msg){", "function vLock(msg){return;")
+rep("${vKey?'<button class=\"btn\" type=\"button\" data-vlock>Cerrar caja fuerte</button>':''}", "")
+rep("<p>Pasaportes, carnets y reservas, cifrados en vuestro dispositivo con una clave que solo sabéis vosotros. Sin la clave nadie puede leerlos. Nunca salen en el PDF.</p>", "<p>Pasaportes, carnets, billetes y reservas. Van cifrados: solo los miembros de la carpeta pueden verlos. Nunca salen en el PDF.</p>")
+# monedas: cualquier moneda con su cambio en el presupuesto
+s_cur = "function toEur(t,amt,c){const r=(t.budget||{}).rates||{};return c==='EUR'?amt:c==='USD'?amt/(+r.USD||1.17):amt/(+r.CRC||590)}"
+rep(s_cur, "function toEur(t,amt,c){const r=(t.budget||{}).rates||{};return c==='EUR'?amt:amt/(+r[c]||({USD:1.17,CRC:590,JPY:177,GBP:.86}[c])||1)}")
+rep("o.textContent=`${money(e,'EUR')} = ${money(e*(+r.USD||1.17),'USD')} = ${money(e*(+r.CRC||590),'CRC')}`", "o.textContent=[money(e,'EUR'),...Object.keys(r).map(c=>money(e*(+r[c]||0),c))].join(' = ')")
+rep("const CURS=['EUR','USD','CRC'];", "const CURS=['EUR','JPY','USD','GBP','CRC'];")
+# pegatinas: si el viaje no tiene las suyas, se reparten las de los Ajustes de la carpeta
+rep("const DECO=t=>t.deco||{},", "const DECO=t=>{const d=t.deco||{},L=FMETA.stickers||[];if(!L.length||d.stk)return d;const ks=['hero','see','map','food','hist','tips','pics','end'],stk={};ks.forEach((k,i)=>stk[k]=L[i%L.length]);const days={};let n=ks.length;const a=pd(t.start),b=pd(t.end);for(let x=new Date(a);x<=b&&n<200;x.setDate(x.getDate()+1)){const k=iso(x);days[k]=Object.assign({stk:[L[n++%L.length]]},(d.days||{})[k]||{})}return Object.assign({},d,{stk,days})},")
 # arranque: carpeta en Supabase
 a = s.index(" vDoc=null;\n let remote=null;")
 b = s.index(" useLocal=true;persist();pick();status('');render();\n})();") + len(" useLocal=true;persist();pick();status('');render();\n})();")
@@ -71,11 +83,50 @@ s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No 
  BLOBS={};const want=new Set();JSON.stringify([trips,FMETA.people||[]]).replace(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g,m=>{want.add(m)});
  if(want.size)status('Cargando fotos…');
  await Promise.all([...want].map(async a=>{try{BLOBS[a]=URL.createObjectURL(await W.img(FID,a))}catch(e){}}));
- $('#wfLock').hidden=false;paintFaces();useLocal=false;readOnly=false;pick();status('');render();
+ try{vKey=await W.docKey(FID);vDoc=RAW.__vault&&RAW.__vault.items?RAW.__vault:{v:2,items:[]};vItems=[];for(const it of vDoc.items){try{vItems.push({id:it.id,m:await vDecJ(vKey,it)})}catch(e){}}}catch(e){vDoc=null}
+ $('#wfLock').hidden=false;$('#wfSet').hidden=false;paintFaces();useLocal=false;readOnly=false;pick();status('');render();
 })();""" + s[b:]
 s = s.replace("if(!SEALED)paintFaces();", "")
 rep("document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock'))return;const L=await import('../shared/wf-lock.js');await L.logout();location.href='../'});",
     "document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock'))return;if(W)await W.logout();location.href='../'});")
+# ajustes de la carpeta: personajes (para las pegatinas con caras) y pegatinas
+rep("function persist(){", r"""/* ---------- Ajustes de la carpeta ---------- */
+let setD=null;
+function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];
+ return `<div class="wfs"><h3>Ajustes de ${esc(FOLDER_NAME)}</h3>
+ <h4>Personajes</h4><p class="meta">Las caras que aparecen en las pegatinas con frases (los dos primeros). Sube una cara redonda y, si quieres, la ilustración de cuerpo entero.</p>
+ <div class="wfs-cast">${c.map((p,i)=>`<div class="wfs-p"><span class="wfs-av">${p.face?`<img src="${IMG(p.face)}" alt="">`:'🙂'}</span><input value="${esc(p.name)}" data-cname="${i}" aria-label="Nombre"><label class="btn alt sm">Cara<input type="file" accept="image/*" data-cface="${i}" hidden></label><label class="btn alt sm">Cuerpo<input type="file" accept="image/*" data-cfull="${i}" hidden></label><button type="button" class="x" data-cdel="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
+ <button type="button" class="btn alt" data-cadd>+ Personaje</button>
+ <h4>Pegatinas</h4><p class="meta">Mejor PNG con fondo transparente. Se reparten solas por el viaje.</p>
+ <div class="wfs-stk">${st.map((a,i)=>`<span><img src="${IMG(a)}" alt=""><button type="button" class="x" data-sdel="${i}" aria-label="Quitar">×</button></span>`).join('')}</div>
+ <label class="btn">+ Subir pegatinas<input type="file" accept="image/*" multiple data-sadd hidden></label>
+ <p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`}
+async function setSave(msg){const{id:_i,owner:_o,...meta}=FMETA;$('#wfsMsg').textContent='Guardando…';try{await W.updateFolder(FID,meta);$('#wfsMsg').textContent=msg||'Guardado.'}catch(e){$('#wfsMsg').textContent=e.message}}
+function setPaint(){setD.innerHTML=setHTML()}
+async function upPlain(f){const id=await W.uploadImg(FID,f);BLOBS[id]=URL.createObjectURL(f);return id}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('#wfSet')){if(!setD){setD=document.createElement('dialog');setD.className='wfsd';document.body.appendChild(setD);setD.addEventListener('close',()=>{paintFaces();render()})}setPaint();setD.showModal();return}
+ if(!setD||!setD.contains(e.target))return;
+ if(e.target.closest('[data-sclose]')){setD.close();return}
+ if(e.target.closest('[data-cadd]')){FMETA.cast=(FMETA.cast||[]).concat({name:'Nuevo'});setPaint();await setSave();return}
+ const cd=e.target.closest('[data-cdel]');if(cd){FMETA.cast.splice(+cd.dataset.cdel,1);setPaint();await setSave();return}
+ const sd=e.target.closest('[data-sdel]');if(sd){const[a]=FMETA.stickers.splice(+sd.dataset.sdel,1);setPaint();await setSave();W.deleteImg(FID,a).catch(()=>{});return}
+});
+document.addEventListener('change',async e=>{if(!setD||!setD.contains(e.target))return;const t=e.target;
+ if(t.dataset.cname!==undefined){FMETA.cast[+t.dataset.cname].name=t.value.trim()||'Sin nombre';await setSave();return}
+ const fi=t.dataset.cface??t.dataset.cfull;if(fi!==undefined&&t.files[0]){$('#wfsMsg').textContent='Subiendo…';const id=await upPlain(t.files[0]);FMETA.cast[+fi][t.dataset.cface!==undefined?'face':'full']=id;setPaint();await setSave();return}
+ if(t.dataset.sadd!==undefined&&t.files.length){const fs=[...t.files];FMETA.stickers=FMETA.stickers||[];let n=0;for(const f of fs){$('#wfsMsg').textContent=`Subiendo ${++n} de ${fs.length}…`;if(f.size>4*1048576)continue;FMETA.stickers.push(await upPlain(f))}setPaint();await setSave(`${n} pegatinas subidas.`)}
+});
+function persist(){""")
+rep("</style>\n</head>", """.wfsd{border:0;border-radius:22px;padding:0;width:min(560px,calc(100% - 20px));max-height:90vh}.wfsd::backdrop{background:#000a}
+.wfs{padding:24px}.wfs h3{margin:0 0 6px;font-size:28px}.wfs h4{margin:22px 0 4px;font-size:18px}.wfs .meta{margin:0 0 10px}
+.wfs-p{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.wfs-p input:not([type=file]){flex:1;min-width:110px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
+.wfs-av{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel);font-size:22px}.wfs-av img{width:100%;height:100%;object-fit:cover}
+.wfs .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;cursor:pointer}.wfs label.btn{display:inline-flex;align-items:center;cursor:pointer}
+.wfs-stk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.wfs-stk span{position:relative}.wfs-stk img{width:84px;height:84px;object-fit:contain;background:var(--panel);border-radius:10px}.wfs-stk .x{position:absolute;top:-6px;right:-6px}
+.wfs-msg{min-height:1.3em;color:var(--mute)}.wfs-row{display:flex;justify-content:flex-end}
+</style>
+</head>""")
 # sin service worker ni copia local: los datos viven en Supabase
 s = re.sub(r"if\('serviceWorker'in navigator\)window\.addEventListener\('load'.*?\n", "", s, count=1)
 s = s.replace('<script>\n{', '<script src="../shared/lib/supabase.js"></script>\n<script>\n{', 1)

@@ -137,6 +137,7 @@ export async function saveTrip(id, tripId, obj) {
   if (error) throw err('No se pudo guardar: ' + error.message, 'net');
 }
 export async function deleteTrip(id, tripId) { const { error } = await sb.from('trips').delete().eq('folder_id', id).eq('id', tripId); if (error) throw err('No se pudo borrar: ' + error.message, 'net') }
+export async function docKey(id) { if (!keys.has(id)) await folder(id); return keys.get(id).key }
 export async function uploadImg(id, blob) {
   const { key } = keys.get(id);
   const ext = ({ 'image/png': 'png', 'image/webp': 'webp', 'image/gif': 'gif' })[blob.type] || 'jpg';
