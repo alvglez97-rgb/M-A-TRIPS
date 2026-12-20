@@ -15,7 +15,7 @@ const ITER = 600000;
 
 export const b64 = u => { u = new Uint8Array(u); let s = ''; for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000)); return btoa(s) };
 export const unb64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
-const rnd = n => C.getRandomValues(new Uint8Array(n));
+export const rnd = n => C.getRandomValues(new Uint8Array(n));
 const hex = u => [...new Uint8Array(u)].map(x => x.toString(16).padStart(2, '0')).join('');
 
 /* Nombre de usuario normalizado e identificador público (no revela el nombre) */
@@ -49,15 +49,15 @@ export async function unlock(user, pw) {
   return S.importKey('pkcs8', pkcs8, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
 }
 
-async function wrapKey(priv, peerRaw, salt) {
+export async function wrapKey(priv, peerRaw, salt) {
   const peer = await S.importKey('raw', peerRaw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
   const bits = await S.deriveBits({ name: 'ECDH', public: peer }, priv, 256);
   const hk = await S.importKey('raw', bits, 'HKDF', false, ['deriveKey']);
   return S.deriveKey({ name: 'HKDF', hash: 'SHA-256', salt, info: TE.encode('wayfold-member-v2') }, hk, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']);
 }
-const aes = raw => S.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
-const encWith = async (key, bytes) => { const iv = rnd(12); const ct = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, key, bytes)); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out };
-const decWith = async (key, buf) => { const u = new Uint8Array(buf); return new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, key, u.subarray(12))) };
+export const aes = raw => S.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+export const encWith = async (key, bytes) => { const iv = rnd(12); const ct = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv }, key, bytes)); const out = new Uint8Array(12 + ct.length); out.set(iv); out.set(ct, 12); return out };
+export const decWith = async (key, buf) => { const u = new Uint8Array(buf); return new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: u.subarray(0, 12) }, key, u.subarray(12))) };
 
 /* Publicar (Node): cifra una carpeta para sus miembros (lista de llaves de usuario) */
 export async function sealer(users) {
@@ -83,7 +83,7 @@ export async function opener(priv, session, vault) {
 
 /* Sesión en este dispositivo: la llave privada queda guardada sin poder exportarse */
 const DB = () => new Promise((ok, ko) => { const r = indexedDB.open('wayfold', 2); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('keys')) d.createObjectStore('keys') }; r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error) });
-const tx = async (mode, fn) => { const db = await DB(); return new Promise((ok, ko) => { const t = db.transaction('keys', mode); const r = fn(t.objectStore('keys')); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error) }) };
+export const tx = async (mode, fn) => { const db = await DB(); return new Promise((ok, ko) => { const t = db.transaction('keys', mode); const r = fn(t.objectStore('keys')); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error) }) };
 let mem = null; /* sesión sin recordar: solo mientras la pestaña está abierta */
 export async function login(name, pw, remember, base = './') {
   const uid = await userId(name);
