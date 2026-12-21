@@ -66,7 +66,7 @@ rep(s_cur, "function toEur(t,amt,c){const r=(t.budget||{}).rates||{};return c===
 rep("o.textContent=`${money(e,'EUR')} = ${money(e*(+r.USD||1.17),'USD')} = ${money(e*(+r.CRC||590),'CRC')}`", "o.textContent=[money(e,'EUR'),...Object.keys(r).map(c=>money(e*(+r[c]||0),c))].join(' = ')")
 rep("const CURS=['EUR','USD','CRC'];", "const CURS=['EUR','JPY','USD','GBP','CRC'];")
 # pegatinas: si el viaje no tiene las suyas, se reparten las de los Ajustes de la carpeta
-rep("const DECO=t=>t.deco||{},", "const DECO=t=>{const d=t.deco||{},L=FMETA.stickers||[];if(!L.length||d.stk)return d;const ks=['hero','see','map','food','hist','tips','pics','end'],stk={};ks.forEach((k,i)=>stk[k]=L[i%L.length]);const days={};let n=ks.length;const a=pd(t.start),b=pd(t.end);for(let x=new Date(a);x<=b&&n<200;x.setDate(x.getDate()+1)){const k=iso(x);days[k]=Object.assign({stk:[L[n++%L.length]]},(d.days||{})[k]||{})}return Object.assign({},d,{stk,days})},")
+rep("const DECO=t=>t.deco||{},", "const DECO=t=>{const d=t.deco||{},L=(FMETA.stickers||[]).filter(x=>(FMETA.stickerFor||{})[x]===t.id);if(!L.length||d.stk)return d;const ks=['hero','see','map','food','hist','tips','pics','end'],stk={};ks.forEach((k,i)=>stk[k]=L[i%L.length]);const days={};let n=ks.length;const a=pd(t.start),b=pd(t.end);for(let x=new Date(a);x<=b&&n<200;x.setDate(x.getDate()+1)){const k=iso(x);days[k]=Object.assign({stk:[L[n++%L.length]]},(d.days||{})[k]||{})}return Object.assign({},d,{stk,days})},")
 # extras: cuentas del grupo, tiempo y nieve, modo «ahora» (código en tools/cloud-extras.js)
 rep("${hz}\n<section class=\"band\" id=\"cal\">", "${hz}${wxHTML(t)}\n<section class=\"band\" id=\"cal\">")
 rep("${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${contHTML(t)}", "${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${splitHTML(t)}${contHTML(t)}")
@@ -87,20 +87,24 @@ IC={'grid':'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" 
  'plus':'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>','home':'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
  'set':'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>','out':'<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h11"/>'}
 ib=lambda k,lab:SV(IC[k])+'<span>'+lab+'</span>'
-rep('<button class="tchip" id="newTrip" type="button">+ Nuevo viaje</button>', '<button class="ib" id="newTrip" type="button" title="Nuevo viaje" aria-label="Nuevo viaje">'+ib('plus','Nuevo')+'</button>')
+rep('<span id="tlist" style="display:contents"></span><button class="tchip" id="newTrip" type="button">+ Nuevo viaje</button><span class="wfnav">', '<span class="wfnav"><span id="tlist" style="display:contents"></span><button class="ib" id="newTrip" type="button" title="Nuevo viaje" aria-label="Nuevo viaje">'+ib('plus','Nuevo')+'</button>')
 rep('<a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a>', '<a class="ib" href="../" title="Volver a Wayfold, el portal de carpetas" aria-label="Wayfold">'+ib('home','Wayfold')+'</a>')
 rep('<button class="tchip" id="wfSet" type="button" hidden>Ajustes</button>', '<button class="ib" id="wfSet" type="button" hidden title="Ajustes de la carpeta" aria-label="Ajustes">'+ib('set','Ajustes')+'</button>')
 rep('<button class="tchip" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo">Salir</button>', '<button class="ib" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo" aria-label="Salir">'+ib('out','Salir')+'</button>')
-rep('`<button class="backhome" type="button" data-home>← Todos los viajes</button>`+list.map(t=>`<button class="tchip" type="button"', '`<button class="ib" type="button" data-home title="Todos los viajes" aria-label="Todos los viajes">'+ib('grid','Viajes').replace('`','')+'</button>`+list.map(t=>`<button class="ttab" type="button"')
-rep("</style>\n</head>", """.top{gap:6px 14px;align-items:center}
-.ib{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;min-height:48px;padding:4px 6px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;font-size:11px;letter-spacing:.02em;text-decoration:none;cursor:pointer;opacity:.85}
-.ib:hover,.ib:focus-visible{opacity:1;background:#ffffff1a}.ib[hidden]{display:none}.ib svg{display:block}
-.ttab{border:0;background:none;color:#ffffffb0;font:inherit;font-size:16px;padding:10px 4px;min-height:44px;border-bottom:2px solid transparent;cursor:pointer}
-.ttab:hover{color:#fff}.ttab[aria-current=true]{color:#fff;font-weight:700;border-bottom-color:var(--wfg-solid,#fff)}
-.wfnav{gap:2px}
-@media(max-width:600px){.top .brand{flex:1 1 100%}.ib{min-width:46px}.wfnav{margin-left:auto}}
+rep("$('#tlist').innerHTML=home?'':`<button class=\"backhome\" type=\"button\" data-home>← Todos los viajes</button>`+list.map(t=>`<button class=\"tchip\" type=\"button\" data-trip=\"${esc(t.id)}\" aria-current=\"${t.id===cur}\">${esc(t.name||'Viaje')}</button>`).join('');", "$('#tlist').innerHTML=home?'':`<button class=\"ib\" type=\"button\" data-home title=\"Todos los viajes\" aria-label=\"Todos los viajes\">"+ib('grid','Viajes').replace('"','\\"')+"</button>`;")
+rep("</style>\n</head>", """.top{display:flex;flex-wrap:nowrap;gap:12px;align-items:center}.top .brand{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1 1 auto}
+.wfnav{margin-left:auto;display:flex;gap:8px;flex:none}#newTrip{display:none}
+.ib{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:#ffffff1c;color:#fff;text-decoration:none;cursor:pointer;transition:background .15s}
+.ib:hover,.ib:focus-visible{background:#ffffff38}.ib[hidden]{display:none}.ib svg{display:block}.ib span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+@media(max-width:560px){.top{gap:8px}.wfnav{gap:6px}.ib{width:40px;height:40px;border-radius:10px}.top .brand{font-size:20px}.top .faces img{width:30px;height:30px}}
 </style>
 </head>""")
+# página de la carpeta: arriba el próximo viaje, abajo el historial completo con opción de borrar
+rep("""${up.length>1?`<h3 class="lg">Próximos</h3><div class="tgrid" style="margin-bottom:28px">${up.slice(1).map(card).join('')}</div>`:''}
+${past.length?`<h3 class="lg">Ya vividos</h3><div class="tgrid" style="margin-bottom:28px">${past.map(card).join('')}</div>`:''}
+<div class="tgrid">${up.length===1&&!past.length?card(up[0]):''}<button type="button" class="tcard new" data-newtrip>+ Nuevo viaje</button></div></div></section>`}""",
+"""${histHTML(up,past)}</div></section>`}""")
+rep("<h2>Nuestros viajes</h2>${stk('b','🧭','Los dos, eligiendo destino')}<p>Elige un viaje para verlo, o empieza uno nuevo.</p>", "<h2>Historial</h2>${stk('b','🧭','Los dos, eligiendo destino')}<p>Todos los viajes de la carpeta. Toca uno para abrirlo.</p></div><button type=\"button\" class=\"btn\" data-newtrip>+ Nuevo viaje</button><div style=\"display:none\">")
 # arranque: carpeta en Supabase
 a = s.index(" vDoc=null;\n let remote=null;")
 b = s.index(" useLocal=true;persist();pick();status('');render();\n})();") + len(" useLocal=true;persist();pick();status('');render();\n})();")
@@ -131,8 +135,8 @@ function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];
  <h4>Personajes</h4><p class="meta">Las caras que aparecen en las pegatinas con frases (los dos primeros). Sube una cara redonda y, si quieres, la ilustración de cuerpo entero.</p>
  <div class="wfs-cast">${c.map((p,i)=>`<div class="wfs-p"><span class="wfs-av">${p.face?`<img src="${IMG(p.face)}" alt="">`:'🙂'}</span><input value="${esc(p.name)}" data-cname="${i}" aria-label="Nombre"><label class="btn alt sm">Cara<input type="file" accept="image/*" data-cface="${i}" hidden></label><label class="btn alt sm">Cuerpo<input type="file" accept="image/*" data-cfull="${i}" hidden></label><button type="button" class="x" data-cdel="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
  <button type="button" class="btn alt" data-cadd>+ Personaje</button>
- <h4>Pegatinas</h4><p class="meta">Mejor PNG con fondo transparente. Se reparten solas por el viaje.</p>
- <div class="wfs-stk">${st.map((a,i)=>`<span><img src="${IMG(a)}" alt=""><button type="button" class="x" data-sdel="${i}" aria-label="Quitar">×</button></span>`).join('')}</div>
+ <h4>Pegatinas</h4><p class="meta">Mejor PNG con fondo transparente. Elige debajo de cada una en qué viaje sale; solo se reparte por ese viaje. Las caras de los personajes salen en todos.</p>
+ <div class="wfs-stk">${st.map((a,i)=>`<span><img src="${IMG(a)}" alt=""><button type="button" class="x" data-sdel="${i}" aria-label="Quitar">×</button><select data-sfor="${esc(a)}" aria-label="Viaje de esta pegatina"><option value="">Sin usar</option>${Object.values(trips).map(t=>`<option value="${esc(t.id)}"${(FMETA.stickerFor||{})[a]===t.id?' selected':''}>${esc(t.name||'Viaje')}</option>`).join('')}</select></span>`).join('')}</div>
  <label class="btn">+ Subir pegatinas<input type="file" accept="image/*" multiple data-sadd hidden></label>
  <p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`}
 async function setSave(msg){const{id:_i,owner:_o,...meta}=FMETA;$('#wfsMsg').textContent='Guardando…';try{await W.updateFolder(FID,meta);$('#wfsMsg').textContent=msg||'Guardado.'}catch(e){$('#wfsMsg').textContent=e.message}}
@@ -147,6 +151,7 @@ document.addEventListener('click',async e=>{
  const sd=e.target.closest('[data-sdel]');if(sd){const[a]=FMETA.stickers.splice(+sd.dataset.sdel,1);setPaint();await setSave();W.deleteImg(FID,a).catch(()=>{});return}
 });
 document.addEventListener('change',async e=>{if(!setD||!setD.contains(e.target))return;const t=e.target;
+ if(t.dataset.sfor!==undefined){FMETA.stickerFor=FMETA.stickerFor||{};if(t.value)FMETA.stickerFor[t.dataset.sfor]=t.value;else delete FMETA.stickerFor[t.dataset.sfor];await setSave();return}
  if(t.dataset.cname!==undefined){FMETA.cast[+t.dataset.cname].name=t.value.trim()||'Sin nombre';await setSave();return}
  const fi=t.dataset.cface??t.dataset.cfull;if(fi!==undefined&&t.files[0]){$('#wfsMsg').textContent='Subiendo…';const id=await upPlain(t.files[0]);FMETA.cast[+fi][t.dataset.cface!==undefined?'face':'full']=id;setPaint();await setSave();return}
  if(t.dataset.sadd!==undefined&&t.files.length){const fs=[...t.files];FMETA.stickers=FMETA.stickers||[];let n=0;for(const f of fs){$('#wfsMsg').textContent=`Subiendo ${++n} de ${fs.length}…`;if(f.size>4*1048576)continue;FMETA.stickers.push(await upPlain(f))}setPaint();await setSave(`${n} pegatinas subidas.`)}
@@ -157,7 +162,7 @@ rep("</style>\n</head>", """.wfsd{border:0;border-radius:22px;padding:0;width:mi
 .wfs-p{display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap}.wfs-p input:not([type=file]){flex:1;min-width:110px;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:8px}
 .wfs-av{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel);font-size:22px}.wfs-av img{width:100%;height:100%;object-fit:cover}
 .wfs .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;cursor:pointer}.wfs label.btn{display:inline-flex;align-items:center;cursor:pointer}
-.wfs-stk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.wfs-stk span{position:relative}.wfs-stk img{width:84px;height:84px;object-fit:contain;background:var(--panel);border-radius:10px}.wfs-stk .x{position:absolute;top:-6px;right:-6px}
+.wfs-stk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.wfs-stk span{position:relative}.wfs-stk span{display:flex;flex-direction:column;gap:4px;width:96px}.wfs-stk select{font:inherit;font-size:12px;width:96px}.wfs-stk img{width:96px;height:84px;object-fit:contain;background:var(--panel);border-radius:10px}.wfs-stk .x{position:absolute;top:-6px;right:-6px}
 .wfs-msg{min-height:1.3em;color:var(--mute)}.wfs-row{display:flex;justify-content:flex-end}
 </style>
 </head>""")
