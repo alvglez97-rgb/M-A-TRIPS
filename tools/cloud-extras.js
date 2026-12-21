@@ -1,6 +1,6 @@
-/* ---------- Extras de las carpetas en la nube: votaciones, cuentas del grupo, tiempo y nieve, modo «ahora» ----------
+/* ---------- Extras de las carpetas en la nube: cuentas del grupo, fotos reales, tiempo y nieve, modo «ahora» ----------
    tools/build-cloud.py mete este archivo dentro de f/index.html. Usa las funciones de la app (T, esc, days, sleep…).
-   Votos y gastos van en filas propias de Supabase (una por voto de cada persona, una por gasto),
+   Los gastos van en filas propias de Supabase (una por gasto),
    así dos personas a la vez no se pisan los cambios. */
 let ME=null,SH={};
 const shKey=(k,t)=>`__${k}.${t}.`;
@@ -9,7 +9,7 @@ async function shSave(row,o){SH[row]=o;RAW[row]=o;try{await W.saveTrip(FID,row,o
 async function shDel(row){delete SH[row];delete RAW[row];try{await W.deleteTrip(FID,row)}catch(e){toast('No se pudo borrar.')}}
 const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value||$('#ov.on')||document.querySelector('dialog[open]')};
 async function shRefresh(){if(!W||!FID||document.hidden)return;try{const all=await W.trips(FID),n={};for(const k in all)if(/^__[pvx]\./.test(k))n[k]=all[k];
- if(JSON.stringify(n)===JSON.stringify(SH))return;SH=n;for(const k in n)RAW[k]=n[k];if(!busy()){repaint('vote',voteHTML);repaint('split',splitHTML)}}catch(e){}}
+ if(JSON.stringify(n)===JSON.stringify(SH))return;SH=n;for(const k in n)RAW[k]=n[k];if(!busy())repaint('split',splitHTML)}catch(e){}}
 function repaint(id,fn){const el=document.getElementById(id),t=T();if(el&&t)el.outerHTML=fn(t)}
 document.addEventListener('visibilitychange',shRefresh);setInterval(shRefresh,45000);
 /* personas de la carpeta: clave = uid (o el nombre si aún no tiene usuario) */
@@ -18,24 +18,6 @@ const pName=k=>(PPL().find(p=>p.k===k)||{name:'Alguien'}).name;
 const ini=n=>String(n||'?').trim().slice(0,1).toUpperCase();
 const hue=k=>{let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))%360;return h};
 const chip=k=>`<span class="pchip" style="--h:${hue(k)}" title="${esc(pName(k))}">${esc(ini(pName(k)))}</span>`;
-
-/* ---------- votaciones ---------- */
-function myVotes(){return(SH[shKey('v',cur)+(ME&&ME.uid)]||{}).votes||{}}
-function tally(p){const out={};p.opts.forEach(o=>out[o.id]=[]);Object.keys(SH).filter(r=>r.startsWith(shKey('v',cur))).forEach(r=>{const v=(SH[r].votes||{})[p.id],who=r.slice(shKey('v',cur).length);if(v&&out[v])out[v].push(who)});return out}
-function voteHTML(t){
- const ps=shRows('p',t.id),mine=myVotes(),n=PPL().length;
- const card=p=>{const tl=tally(p),tot=Object.values(tl).reduce((s,a)=>s+a.length,0),max=Math.max(0,...Object.values(tl).map(a=>a.length));
-  return `<article class="poll${p.closed?' closed':''}"><header><h3>${esc(p.q)}</h3><span class="meta">${tot} de ${n} ${n===1?'voto':'votos'}${p.closed?' · cerrada':''} · propuesta de ${esc(pName(p.by))}</span></header>
-  <div class="popts">${p.opts.map(o=>{const a=tl[o.id]||[],pc=tot?Math.round(a.length*100/tot):0,win=p.closed&&a.length===max&&max>0;return `<button type="button" class="popt${mine[p.id]===o.id?' me':''}${win?' win':''}" data-pv="${esc(p.row)}" data-o="${esc(o.id)}"${p.closed?' disabled':''} aria-pressed="${mine[p.id]===o.id}"><span class="pbar" style="width:${pc}%"></span><span class="pt">${win?'🏆 ':''}${esc(o.t)}</span><span class="pw">${a.map(chip).join('')}<b>${a.length?pc+'%':''}</b></span></button>`}).join('')}</div>
-  <div class="pfoot">${p.closed?'':`<form class="padd" data-pa="${esc(p.row)}"><input name="t" placeholder="Otra opción" required aria-label="Otra opción"><button class="btn alt sm" type="submit">Añadir</button></form>`}
-  <span class="pacts"><button type="button" class="ghost" data-pclose="${esc(p.row)}">${p.closed?'Reabrir':'Cerrar votación'}</button>${ME&&p.by===ME.uid?`<button type="button" class="ghost" data-pdel="${esc(p.row)}">Borrar</button>`:''}</span></div></article>`};
- const sug=voteSug(t);
- return `<section class="band" id="vote"><div class="wrap"><div class="sh"><div><h2>Votaciones</h2><p>Proponed planes y votad cada uno desde su móvil. Se ve quién ha votado qué; podéis cambiar el voto hasta que se cierre.</p></div></div>
- <div class="polls">${ps.map(card).join('')||'<p class="empty">Aún no hay votaciones. Empezad con una pregunta.</p>'}</div>
- <form class="pnew" id="pnew"><input name="q" placeholder="Pregunta, p. ej.: ¿Dónde cenamos el 31?" required aria-label="Pregunta"><textarea name="o" rows="3" placeholder="Opciones, una por línea" required aria-label="Opciones"></textarea><button class="btn" type="submit">Crear votación</button></form>
- ${sug.length?`<p class="psug">Ideas rápidas: ${sug.map((s,i)=>`<button type="button" class="tchip" data-psug="${i}">${esc(s[0])}</button>`).join('')}</p>`:''}</div></section>`;
-}
-function voteSug(t){return[['¿Dónde cenamos?',(t.restaurants||[]).filter(r=>!r.date).map(r=>r.name)],['¿Qué vamos a ver?',(t.places||[]).filter(r=>!/aeropuerto/i.test(r.kind||'')).map(r=>r.name)],['¿Esquí o descanso mañana?',['Esquí todo el día','Medio día y onsen','Día libre']]].filter(x=>x[1].length>1)}
 
 /* ---------- cuentas del grupo ---------- */
 function balances(t){const b={};PPL().forEach(p=>b[p.k]=0);shRows('x',t.id).forEach(x=>{const e=toEur(t,+x.amt||0,x.cur),fs=(x.for||[]).length?x.for:PPL().map(p=>p.k);b[x.by]=(b[x.by]||0)+e;fs.forEach(f=>b[f]=(b[f]||0)-e/fs.length)});for(const k in b)if(Math.abs(b[k])<.005)b[k]=0;return b}
@@ -54,18 +36,12 @@ function splitHTML(t){
 }
 
 document.addEventListener('submit',async e=>{const f=e.target,t=T();if(!t||!ME)return;
- if(f.id==='pnew'){e.preventDefault();const q=f.q.value.trim(),os=[...new Set(f.o.value.split('\n').map(s=>s.trim()).filter(Boolean))];if(!q||os.length<2)return toast('Pon al menos dos opciones, una por línea.');
-  const id=uid();await shSave(shKey('p',t.id)+id,{id,q,opts:os.map(s=>({id:uid(),t:s})),by:ME.uid,at:new Date().toISOString()});repaint('vote',voteHTML);return}
- if(f.dataset.pa){e.preventDefault();const p=SH[f.dataset.pa],v=f.t.value.trim();if(!p||!v)return;p.opts.push({id:uid(),t:v});await shSave(f.dataset.pa,p);repaint('vote',voteHTML);return}
  if(f.id==='sxnew'){e.preventDefault();const a=parseFloat(f.amt.value),fs=[...f.querySelectorAll('[name=for]:checked')].map(i=>i.value);if(!f.c.value.trim()||!(a>0))return;if(!fs.length)return toast('Elige al menos una persona.');
   const id=uid();await shSave(shKey('x',t.id)+id,{c:f.c.value.trim(),amt:a,cur:CURS.includes(f.cur.value)?f.cur.value:'EUR',by:f.by.value,for:fs.length===PPL().length?[]:fs,who:ME.uid,at:new Date().toISOString()});repaint('split',splitHTML);toast('Gasto apuntado.');return}
 });
-document.addEventListener('click',async e=>{const b=e.target.closest('[data-pv],[data-pdel],[data-pclose],[data-psug],[data-sxdel],[data-sxpay]');if(!b)return;const t=T();if(!t||!ME)return;
- if(b.dataset.pv){const p=SH[b.dataset.pv];if(!p)return;const row=shKey('v',t.id)+ME.uid,v=SH[row]||{votes:{}};v.votes=v.votes||{};if(v.votes[p.id]===b.dataset.o)delete v.votes[p.id];else v.votes[p.id]=b.dataset.o;v.at=new Date().toISOString();await shSave(row,v);repaint('vote',voteHTML);return}
- if(b.dataset.pclose){const p=SH[b.dataset.pclose];if(!p)return;p.closed=!p.closed;await shSave(b.dataset.pclose,p);repaint('vote',voteHTML);return}
- if(b.dataset.psug){const s=voteSug(t)[+b.dataset.psug],f=$('#pnew');if(!s||!f)return;f.q.value=s[0];f.o.value=s[1].join('\n');f.q.focus();return}
- if(b.dataset.pdel||b.dataset.sxdel){if(!b.dataset.sure){b.dataset.sure=1;b.dataset.was=b.textContent;b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=b.dataset.was}},3000);return}
-  await shDel(b.dataset.pdel||b.dataset.sxdel);b.dataset.pdel?repaint('vote',voteHTML):repaint('split',splitHTML);return}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-sxdel],[data-sxpay]');if(!b)return;const t=T();if(!t||!ME)return;
+ if(b.dataset.sxdel){if(!b.dataset.sure){b.dataset.sure=1;b.dataset.was=b.textContent;b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=b.dataset.was}},3000);return}
+  await shDel(b.dataset.sxdel);repaint('split',splitHTML);return}
  if(b.dataset.sxpay){const[a,c,m]=b.dataset.sxpay.split('|'),id=uid();await shSave(shKey('x',t.id)+id,{pay:1,c:'Pago',amt:+m,cur:'EUR',by:a,for:[c],who:ME.uid,at:new Date().toISOString()});repaint('split',splitHTML);toast(`${pName(a)} ha saldado ${money(+m,'EUR')} con ${pName(c)}.`)}
 });
 
@@ -126,3 +102,24 @@ document.addEventListener('click',e=>{if(e.target.closest('[data-now]')){nowOpen
  if(e.target.closest('[data-taxi]')){const t=T(),td=iso(today()),h=sleep(t,td)||(t.hotels||[]).find(x=>x.checkin>=td)||(t.hotels||[])[0];if(!h)return;const d=document.createElement('div');d.className='taxi';d.innerHTML=`<p>Por favor, lléveme a · Please take me to</p><b>${esc(h.name)}</b><span>${esc(h.address||'')}</span><small>Toca para cerrar</small>`;d.onclick=()=>d.remove();document.body.appendChild(d)}});
 document.addEventListener('input',e=>{if(e.target.id==='nowCv')nowCv()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const tx=$('.taxi');if(tx)tx.remove();else if($('#nowov'))nowClose()}});
+
+/* ---------- fotos reales automáticas: lugares, hoteles y restaurantes sin foto buscan la suya en Wikipedia ----------
+   Solo se pone si el título del artículo coincide con el nombre, para no poner fotos de otra cosa.
+   La foto se guarda cifrada en la carpeta como cualquier otra; tocando el sitio se puede cambiar por una propia. */
+const nrm=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const STOP=new Set(['de','del','la','el','los','las','y','en','the','of','a','hotel','restaurante','restaurant','aeropuerto','paseo','cena','visita','tour']);
+const keyW=n=>nrm(n).replace(/\(.*?\)/g,' ').split(/[^a-z0-9]+/).filter(w=>w.length>2&&!STOP.has(w));
+async function wikiPic(q,name,strict){const want=keyW(name),ok2=new Set(keyW(q));if(!want.length)return null;let fail=0;
+ for(const lang of ['es','en']){try{const r=await fetch(`https://${lang}.wikipedia.org/w/api.php?action=query&format=json&origin=*&generator=search&gsrlimit=3&gsrsearch=${encodeURIComponent(q)}&prop=pageimages&piprop=thumbnail&pithumbsize=1400&pilicense=any`);if(!r.ok){fail++;continue}const j=await r.json();
+  const ps=Object.values((j.query||{}).pages||{}).sort((a,b)=>a.index-b.index);
+  for(const p of ps){if(!p.thumbnail)continue;const tw=keyW(p.title);if(!(strict?want.every(w=>tw.includes(w))&&tw.every(w=>ok2.has(w)):want.some(w=>tw.includes(w))))continue;if(/\.svg/i.test(p.thumbnail.source)||/logo|map|mapa|flag|bandera/i.test(p.thumbnail.source))continue;
+   return{src:p.thumbnail.source,page:`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g,'_'))}`,title:p.title}}}catch(e){fail++}}
+ return fail?{fail:1}:null}
+let picBusy=false;
+async function autoPics(t){if(picBusy||!assets||readOnly||!t)return;picBusy=true;let n=0;
+ try{const todo=[];for(const k of ['places','hotels','restaurants'])for(const o of t[k]||[]){const has=k==='hotels'?hImgs(o).length:o.img;if(!has&&!o.wpic&&o.name)todo.push([k,o])}
+  for(const[k,o]of todo.slice(0,15)){const name=String(o.name).split(':')[0].trim(),city=String(o.city||'').split('·')[0].trim(),q=k==='places'?name:`${name} ${city}`.trim();
+   let w=await wikiPic(q,name,k!=='places');if(!w&&k==='hotels'&&q!==name)w=await wikiPic(name,name,true);if(w&&w.fail)break;o.wpic=1;
+   if(w){try{const b=await (await fetch(w.src)).blob();if(!/^image\//.test(b.type))continue;const{id}=await assets.upload(b);o.img=id;o.imgSrc=w.page;o.imgBy='Wikipedia · '+w.title;n++}catch(e){}}}
+  if(todo.length)save(t);if(n&&T()===t&&!busy()&&!$('#nowov'))render()}
+ finally{picBusy=false}}
