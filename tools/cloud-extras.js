@@ -68,8 +68,8 @@ async function wxLoad(t){await geoFill(t);const sp=wxSpots(t);await Promise.all(
   WX[k]=o;try{localStorage.setItem(k,JSON.stringify(o))}catch(e){}}catch(e){WX[k]={ts:Date.now()-33e5,err:1,days:{}}}}))}
 function wxOf(t,d){const s=wxSpot(t,d);if(!s)return null;const w=WX['wx.'+s.lat+','+s.lng];return w&&w.days[d]?{...w.days[d],spot:s.name}:null}
 const deg=v=>v==null?'–':Math.round(v)+'°';
-const snowTxt=w=>[w.sn>=.5?`${Math.round(w.sn)} cm nuevos`:'',w.sd>0.05?`${w.sd>=1?w.sd.toFixed(1).replace('.',',')+' m':Math.round(w.sd*100)+' cm'} de nieve`:''].filter(Boolean).join(' · ');
-function wxHTML(t){if(!wxSpots(t).length)return '';return `<section class="band" id="wx"><div class="wrap"><div class="sh"><div><h2>Tiempo y nieve</h2><p>Previsión día a día donde dormís cada noche. Se actualiza sola cada hora; los días aparecen unas dos semanas antes.</p></div><button type="button" class="btn sun" data-now>⚡ Modo ahora</button></div><div class="wxg" id="wxg"></div><p class="meta wxc">Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p></div></section>`}
+const snowTxt=w=>'';const snowTxt0=w=>[w.sn>=.5?`${Math.round(w.sn)} cm nuevos`:'',w.sd>0.05?`${w.sd>=1?w.sd.toFixed(1).replace('.',',')+' m':Math.round(w.sd*100)+' cm'} de nieve`:''].filter(Boolean).join(' · ');
+function wxHTML(t){if(!wxSpots(t).length)return '';return `<section class="band" id="wx"><div class="wrap"><div class="sh"><div><h2>Tiempo</h2><p>Previsión día a día donde dormís cada noche. Se actualiza sola cada hora; los días aparecen unas dos semanas antes.</p></div></div><div class="wxg" id="wxg"></div><p class="meta wxc">Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p></div></section>`}
 function wxPaint(){const t=T();if(!t||!W||(FMETA.off||{}).wx)return;const fill=()=>{const g=$('#wxg');if(g){const first=days(t).find(d=>pd(d)>=today())||days(t)[0];g.innerHTML=days(t).map(d=>{const w=wxOf(t,d),x=pd(d),s=wxSpot(t,d);if(!w)return `<div class="wxc0"><span class="wxd">${esc(DIA[x.getDay()].slice(0,3))} ${x.getDate()}</span><span class="wxe">·</span><span class="meta">${pd(d)<today()?'Ya pasó':'Aún sin previsión'}</span><span class="meta">${esc(s?s.name:'')}</span></div>`;const sn=snowTxt(w);
    return `<div class="wxc0${d===first?' now':''}${sn?' snow':''}"><span class="wxd">${esc(DIA[x.getDay()].slice(0,3))} ${x.getDate()}</span><span class="wxe" title="${esc(wmo(w.c)[1])}">${wmo(w.c)[0]}</span><b>${deg(w.hi)} <small>${deg(w.lo)}</small></b><span class="meta">${esc(wmo(w.c)[1])}${w.pp>=30?' · '+w.pp+'%':''}</span>${sn?`<span class="wxs">❄️ ${esc(sn)}</span>`:''}<span class="meta">${esc(w.spot)}</span></div>`}).join('')}
   document.querySelectorAll('[data-wxd]').forEach(el=>{const w=wxOf(t,el.dataset.wxd);el.innerHTML=w?`${wmo(w.c)[0]} ${deg(w.hi)}/${deg(w.lo)}${w.sn>=.5?` · ❄️ ${Math.round(w.sn)} cm`:''}`:''});if($('#nowov'))nowPaint()};
@@ -133,27 +133,31 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdel
 
 /* ---------- vistas por pestañas (abajo), como una app: Plan · Reservas · Lugares · Cuentas · Info ----------
    El viaje ya no es una tira larga: cada pestaña enseña solo sus secciones y el Plan enseña un día cada vez. */
-const VIEWS=[['plan','Plan',['rem','hoy','wx','cal'],'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
- ['res','Reservas',['stay','log','food','docs'],'<path d="M4 8a2 2 0 0 0 0 4v4h16v-4a2 2 0 0 1 0-4V4H4z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2.5"/>'],
- ['lug','Lugares',['map','see','pics'],'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+const VIEWS=[['now','Ahora',[],'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
+ ['plan','Plan',['rem','hoy','wx','cal'],'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+ ['res','Reservas',['stay','log','food'],'<path d="M4 8a2 2 0 0 0 0 4v4h16v-4a2 2 0 0 1 0-4V4H4z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2.5"/>'],
+ ['lug','Lugares',['map','see'],'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
  ['cue','Cuentas',['money','split'],'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.5"/>'],
- ['info','Info',['wfmore','prep','cont','info','hist','tips'],'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
+ ['info','Info',['wfmore','prep','cont','info','hist','tips'],'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>'],
+ ['fot','Fotos',['pics'],'<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>'],
+ ['doc','Docs',['docs'],'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>']];
+const VNAME={plan:'Plan y tiempo',doc:'Documentos'};
 let VIEW=sessionStorage.getItem('wf-view')||'plan',DAYSEL=null;
 function pickDay(t){const ds=days(t),td=iso(today());return ds.includes(td)?td:(ds.find(d=>pd(d)>=today())||ds[0])}
 function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  if(home||!t||!app.querySelector('.hero')){if(bar)bar.remove();document.body.classList.remove('wfv');return}
  document.body.classList.add('wfv');document.body.classList.toggle('wf-nonow',!!(FMETA.off||{}).now);
  if(!bar){bar=document.createElement('nav');bar.id='vbar';bar.className='vbar';bar.setAttribute('aria-label','Secciones del viaje');document.body.appendChild(bar)}
- bar.innerHTML=`<div class="vbar-in">${VIEWS.filter(x=>x[0]==='plan'||x[0]==='info'||x[2].some(id=>!(FMETA.off||{})[id])).map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
+ bar.innerHTML=`<div class="vbar-in">${VIEWS.filter(x=>x[0]==='plan'||x[0]==='info'||(x[0]==='now'?!(FMETA.off||{}).now:x[2].some(id=>!(FMETA.off||{})[id]))).map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
  const OFF=FMETA.off||{},vis=VIEWS.filter(x=>x[2].some(id=>!OFF[id]&&(id!=='wfmore')));if(!vis.some(x=>x[0]===VIEW))VIEW='plan';
  const v=VIEWS.find(x=>x[0]===VIEW)||VIEWS[0],show=new Set(v[2].filter(id=>!OFF[id]));
- if(!$('#wfmore')){const nowB=(FMETA.off||{}).now?'':'<button type="button" class="btn sun" data-now>⚡ Modo ahora</button>';const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns">${nowB}<button type="button" class="btn" data-share>👪 Enlace para la familia</button><button type="button" class="btn alt" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
+ if(!$('#wfmore')){const nowB='';const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns">${nowB}<button type="button" class="btn" data-share>👪 Enlace para la familia</button><button type="button" class="btn alt" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
  let vh=$('#vhead');if(!vh){vh=document.createElement('div');vh.id='vhead';vh.className='vhead';app.insertBefore(vh,app.firstChild)}
- vh.innerHTML=`<span>${esc(t.name||'Viaje')} · ${esc(range(t))}</span><h2>${esc(v[1])}</h2>`;
- remPaint();[...app.children].forEach(el=>{if(el.id==='rem'){el.hidden=VIEW!=='plan'||!!el.dataset.empty;return}if(el===vh){el.hidden=VIEW==='plan';return}if(el.classList.contains('hero')){el.hidden=VIEW!=='plan';return}if(el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id)});
+ vh.innerHTML=`<span>${esc(t.name||'Viaje')} · ${esc(range(t))}</span><h2>${esc(VNAME[v[0]]||v[1])}</h2>`;
+ remPaint();[...app.children].forEach(el=>{if(el.id==='rem'){el.hidden=VIEW!=='plan'||!!el.dataset.empty;return}if(el===vh){el.hidden=VIEW==='plan';return}if(el.classList.contains('hero')){el.hidden=VIEW!=='plan';return}if(el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id);const h=el.querySelector(':scope>.wrap>.sh h2,:scope>.wrap>h2');if(h)h.classList.toggle('wf-dup',h.textContent.trim()===vh.querySelector('h2').textContent.trim())});
  if(VIEW==='plan'){if(!DAYSEL||!days(t).includes(DAYSEL))DAYSEL=pickDay(t);document.querySelectorAll('#cal .day').forEach(d=>d.hidden=d.id!=='d'+DAYSEL);document.querySelectorAll('#cal .wd').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go==='d'+DAYSEL)))}
  if(VIEW==='lug'&&typeof rmFit==='function')setTimeout(()=>{try{rmFit();drawMap()}catch(e){}},30)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){VIEW=b.dataset.view;sessionStorage.setItem('wf-view',VIEW);applyView();window.scrollTo(0,0);return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b&&b.dataset.view==='now'){nowOpen();return}if(b){VIEW=b.dataset.view;sessionStorage.setItem('wf-view',VIEW);applyView();window.scrollTo(0,0);return}
  const g=e.target.closest('[data-go]');if(!g||!document.body.classList.contains('wfv'))return;const id=g.dataset.go;
  if(id.startsWith('d2')){e.stopImmediatePropagation();VIEW='plan';DAYSEL=id.slice(1);applyView();const w=$('#cal .week');w&&w.scrollIntoView({behavior:'smooth',block:'start'});return}
  const v=VIEWS.find(x=>x[2].includes(id));if(v&&v[0]!==VIEW){VIEW=v[0];applyView()}},true);
@@ -242,3 +246,83 @@ let offBar=null;
 addEventListener('wf-net',e=>{const off=e.detail&&e.detail.offline;if(off){if(!offBar){offBar=document.createElement('div');offBar.className='offbar';offBar.setAttribute('role','status');document.body.appendChild(offBar)}offBar.textContent=L10('Sin conexión: ves la copia guardada en este dispositivo. Lo que cambies se enviará al volver la red.');offBar.hidden=false}else if(offBar){offBar.hidden=true;toast(L10('Conexión recuperada: cambios enviados.'))}});
 /* para pruebas automáticas */
 window.WFX={get t(){return T()},save:t=>save(t),render:()=>render(),get trips(){return trips},open(id){cur=id;home=false;render()},home(){home=true;render()},pending:()=>W.pendingCount(FID),get people(){return FMETA.people||[]}};
+
+/* ---------- descargas: un paso más con el dedo, para que el móvil deje guardar el PDF ----------
+   Safari no deja compartir ni descargar si ha pasado mucho rato desde el toque (generar el PDF tarda),
+   así que al terminar se enseña un botón para guardarlo. */
+const WFDL={save:({filename,data})=>new Promise(ok=>{const f=new File([data],filename,{type:data.type||'application/octet-stream'}),u=URL.createObjectURL(f);let done=false;const fin=st=>{if(done)return;done=true;ok({status:st});setTimeout(()=>URL.revokeObjectURL(u),120000)};
+ let canS=false;try{canS=!!(navigator.canShare&&navigator.canShare({files:[f]}))}catch(e){}
+ const d=wfDlg(`<h3>Tu archivo está listo</h3><p class="meta">${esc(filename)}</p><div class="wfs-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap">${canS?'<button type="button" class="btn" data-dlshare>Guardar o compartir</button>':''}<a class="btn${canS?' alt':''}" href="${u}" download="${esc(filename)}" data-dla>Descargar</a><a class="btn alt" href="${u}" target="_blank" rel="noopener" data-dla>Abrir</a></div><div class="wfs-row"><button type="button" class="btn alt" data-dclose>Cerrar</button></div>`);
+ d.querySelectorAll('[data-dla]').forEach(a=>a.addEventListener('click',()=>setTimeout(()=>{d.close();fin('saved')},400)));
+ const sb=d.querySelector('[data-dlshare]');if(sb)sb.addEventListener('click',async()=>{try{await navigator.share({files:[f]});d.close();fin('delivered')}catch(e){}});
+ d.addEventListener('close',()=>fin('saved'),{once:true})})};
+
+/* ---------- pegatinas con todos los miembros de la carpeta ----------
+   Cada pegatina sale con una persona distinta (por turnos) y su nombre; «los dos» sale con dos. */
+let STKN=0;
+const CASTF=()=>(FMETA.cast||[]).filter(c=>c.face);
+const CASTB=()=>(FMETA.cast||[]).filter(c=>c.full);
+const tripSeed=()=>{const t=T();let h=0;String(t&&t.id||'').split('').forEach(c=>h=(h*31+c.charCodeAt(0))|0);return Math.abs(h)};
+function stkTxt(txt,name,n){return String(txt).replace(/^(Maria|Alvaro)\b/,name).replace(/^Los dos\b/,n>2?'Todos':'Los dos').replace(/modo pura vida/,'modo vacaciones').replace(/con hambre de casado/,'con hambre').replace(/^Aquí descansamos$/,'Aquí descansamos')}
+function stkAll(who,e,txt){if((FMETA.off||{}).stk)return '';const C=CASTF();if(!C.length)return '';const n=C.length,k=(tripSeed()+STKN++)%n;
+ if(who==='b'&&n>1){const a=C[k],b=C[(k+1)%n];return `<span class="stk"><img src="${IMG(a.face)}" alt=""><img src="${IMG(b.face)}" alt="" class="two"><i>${e}</i><span>${esc(stkTxt(txt,a.name,n))}</span></span>`}
+ const m=C[k];return `<span class="stk"><img src="${IMG(m.face)}" alt=""><i>${e}</i><span>${esc(stkTxt(txt,m.name,n))}</span></span>`}
+function bodyAt(i){const B=CASTB();return B.length?IMG(B[(tripSeed()+i)%B.length].full):''}
+function duoAll(c){const B=CASTB();if(!B.length)return '';const s=tripSeed()%B.length,L=B.slice(s).concat(B.slice(0,s)).slice(0,4);return `<div class="${c}${L.length>2?' many':''}" aria-hidden="true">${L.map(m=>`<img src="${IMG(m.full)}" alt="">`).join('')}</div>`}
+
+/* ---------- mapa real de cada viaje: se arma solo con los sitios del viaje (teselas de OpenStreetMap/CARTO) ---------- */
+function autoBM(t){const P=allPts(t).filter(p=>isFinite(p.lat)&&isFinite(p.lng));if(!P.length)return null;
+ const tx=(lng,z)=>(lng+180)/360*Math.pow(2,z),ty=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)};
+ const la=P.map(p=>+p.lat),ln=P.map(p=>+p.lng);let z=15;
+ for(;z>2;z--){const w=tx(Math.max(...ln),z)-tx(Math.min(...ln),z),h=ty(Math.min(...la),z)-ty(Math.max(...la),z);if(w<=3.2&&h<=3.2)break}
+ const x0=Math.floor(tx(Math.min(...ln),z))-1,x1=Math.floor(tx(Math.max(...ln),z))+1,y0=Math.floor(ty(Math.max(...la),z))-1,y1=Math.floor(ty(Math.min(...la),z))+1;
+ return {z,x0,y0,w:x1-x0+1,h:y1-y0+1,tiles:true,credit:'© OpenStreetMap · © CARTO'}}
+function tilesHTML(b){let s='';const n=Math.pow(2,b.z);for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){const x=((b.x0+i)%n+n)%n,y=b.y0+j;if(y<0||y>=n)continue;s+=`<img src="https://basemaps.cartocdn.com/rastertiles/voyager/${b.z}/${x}/${y}@2x.png" crossorigin="anonymous" alt="" draggable="false" loading="lazy" style="position:absolute;left:${i*256}px;top:${j*256}px;width:256px;height:256px">`}return s}
+
+/* ---------- documentos por apartados ---------- */
+const VSEGS=[['id','Pasaportes y DNI',['Pasaporte','DNI','Carnet de conducir','ESTA / visado']],['res','Reservas',['Reserva','Seguro']],['otros','Otros',null]];
+let VSEG='id';
+const vSegOf=m=>{const g=VSEGS.find(x=>x[2]&&x[2].includes(m.kind));return g?g[0]:'otros'};
+function vGroups(card){const cnt=k=>vItems.filter(x=>vSegOf(x.m)===k).length;const L=vItems.filter(x=>vSegOf(x.m)===VSEG);
+ return `<div class="vseg" role="tablist">${VSEGS.map(([k,l])=>`<button type="button" role="tab" data-vseg="${k}" aria-selected="${k===VSEG}">${l}<small>${cnt(k)}</small></button>`).join('')}</div>${L.length?`<div class="vgrid">${L.map(card).join('')}</div>`:'<p class="empty">Nada en este apartado todavía. Añádelo abajo.</p>'}`}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-vseg]');if(!b)return;VSEG=b.dataset.vseg;vPaint();const f=document.querySelector('form[data-vform="add"] select[name=kind]');if(f){const g=VSEGS.find(x=>x[0]===VSEG);if(g&&g[2])f.value=g[2][0];else if(VSEG==='otros')f.value='Otro'}});
+
+/* ---------- álbum: estilo según el destino ---------- */
+const ALB={
+ tropical:{n:'Tropical',hand:"'Caveat',cursive",mark:"'Permanent Marker',cursive",paper:'background:#efe4cf;background-image:repeating-linear-gradient(0deg,#00000008 0 1px,transparent 1px 28px),radial-gradient(circle at 20% 10%,#ffffff70,transparent 60%),radial-gradient(circle at 80% 90%,#d9c4a080,transparent 55%)',ink:'#1f3b2d',acc:'#b8336a',stamp:'#d6336c',tapes:['#f4c06c','#9fd6c8','#f29bb0','#b9c7f2','#cde58f'],dood:['heart','sun','palm','wave','star','arrow']},
+ nieve:{n:'Nieve y montaña',hand:"'Caveat',cursive",mark:"'Amatic SC',cursive",paper:'background:#eef3f8;background-image:radial-gradient(circle at 15% 12%,#ffffff 0 2px,transparent 3px),radial-gradient(circle at 70% 40%,#ffffff 0 2px,transparent 3px),radial-gradient(circle at 40% 80%,#ffffff 0 2px,transparent 3px),repeating-linear-gradient(0deg,#1e3a8a08 0 1px,transparent 1px 28px);background-size:180px 180px,220px 220px,160px 160px,auto',ink:'#16324f',acc:'#2563a8',stamp:'#1d4ed8',tapes:['#bfdbfe','#e0e7ff','#fecaca','#c7d2fe','#a5f3fc'],dood:['star','arrow','heart','star','arrow','heart']},
+ japon:{n:'Japón',hand:"'Caveat',cursive",mark:"'Shippori Mincho',serif",paper:'background:#f6f0e4;background-image:repeating-linear-gradient(93deg,#00000006 0 1px,transparent 1px 9px),repeating-linear-gradient(3deg,#00000005 0 1px,transparent 1px 13px),radial-gradient(circle at 85% 12%,#c0392b14,transparent 40%)',ink:'#1b1b1b',acc:'#c0392b',stamp:'#c0392b',tapes:['#f3c3c3','#e9d8a6','#cfd8c4','#d6c4e0','#f6d2b8'],dood:['sun','heart','star','arrow','sun','star']},
+ ciudad:{n:'Ciudad',hand:"'Caveat',cursive",mark:"'Cormorant Garamond',serif",paper:'background:#f3ece0;background-image:repeating-linear-gradient(0deg,#00000007 0 1px,transparent 1px 26px),radial-gradient(circle at 80% 85%,#c9a96a33,transparent 55%)',ink:'#1d2a44',acc:'#a5772a',stamp:'#1d2a44',tapes:['#e7d3a8','#c8d3e6','#e9c2b0','#d5e0c8','#e3d0e8'],dood:['star','arrow','heart','star','arrow','sun']}
+};
+function albAuto(t){const s=[t.name,t.subtitle,...(t.places||[]).map(p=>p.name),...(t.hotels||[]).map(h=>(h.city||'')+' '+(h.name||''))].join(' ').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+ if(/jap|tokio|tokyo|kioto|kyoto|osaka|niseko|hokkaido|nara|hiroshima|corea|seul|china|taiwan/.test(s))return 'japon';
+ if(/esqu|ski|nieve|snow|andorra|alpes|pirineo|baqueira|formigal|sierra nevada|laponia|zermatt|chamonix|courchevel|val d|tignes|aspen|whistler|cervinia/.test(s))return 'nieve';
+ if(/playa|beach|caribe|costa rica|cancun|tulum|tailandia|phuket|bali|maldivas|hawai|punta cana|canarias|tenerife|ibiza|mallorca|menorca|formentera|brasil|cuba|zanzibar|isla|island|polinesia|mauricio|seychelles/.test(s))return 'tropical';
+ return 'ciudad'}
+const albKey=t=>ALB[t.albumTheme]?t.albumTheme:albAuto(t);
+function albStamp(t){const w=String(t.name||'').split(/[\s,·-]+/)[0].toUpperCase().slice(0,10);return `${esc(w)}<br>${esc((t.start||'').slice(0,4))}`}
+
+/* ---------- stories para Instagram: una imagen vertical por día con vuestras fotos ---------- */
+function storyHTML(t,src,title,sub,i){const A=ALB[albKey(t)];return `<div class="story" style="width:1080px;height:1920px;position:relative;overflow:hidden;${A.paper}">
+ ${src?`<img src="${esc(src)}" crossorigin="anonymous" style="position:absolute;left:80px;top:300px;width:920px;height:1180px;object-fit:cover;box-shadow:0 30px 60px #0004;transform:rotate(${i%2?2:-2}deg);border:22px solid #fff;border-bottom-width:120px;box-sizing:content-box">`:''}
+ <div style="position:absolute;left:90px;right:90px;top:110px;font-family:${A.mark};font-size:120px;line-height:1;color:${A.ink};transform:rotate(-2deg)">${esc(title)}</div>
+ <div style="position:absolute;left:96px;right:96px;top:1610px;font-family:${A.hand};font-size:72px;line-height:1.05;color:${A.acc};text-align:center">${esc(sub)}</div>
+ <div style="position:absolute;right:90px;bottom:70px;font-family:'Instrument Sans',sans-serif;font-size:30px;letter-spacing:.2em;color:${A.ink};opacity:.6">WAYFOLD</div></div>`}
+function storyList(t){const ds=days(t),ph=(t.photos||[]).filter(p=>p.asset),out=[];
+ out.push({src:t.cover?IMG(t.cover):ph[0]?IMG(ph[0].asset):'',title:t.name||'Viaje',sub:range(t)});
+ ds.forEach((d,i)=>{const p=ph.filter(x=>x.date===d);if(!p.length)return;const x=pd(d);out.push({src:IMG(p[0].asset),title:'Día '+(i+1),sub:(p[0].caption||`${DIA[x.getDay()]} ${fmt(d)}`)})});
+ if(out.length<2)ph.slice(1,4).forEach((p,i)=>out.push({src:IMG(p.asset),title:t.name||'Viaje',sub:p.caption||''}));
+ return out}
+function storiesOpen(){const t=T();if(!t)return;const L=storyList(t);
+ const ov=document.createElement('div');ov.className='alb';ov.id='stories';ov.setAttribute('role','dialog');ov.setAttribute('aria-label','Stories');
+ ov.innerHTML=`<div class="alb-bar"><b>Stories de ${esc(t.name||'viaje')}</b><span class="alb-n">${L.length}</span><button type="button" class="btn" data-stx>Cerrar</button></div><p class="st-hint">Una imagen vertical por día, con el estilo del álbum. Toca «Compartir» y elige Instagram → Historia.${(t.photos||[]).length?'':' Sube fotos en esta pestaña y aparecerán aquí.'}</p><div class="alb-s">${L.map((x,i)=>`<div class="alb-p st"><div class="st-box"><div class="alb-sc">${storyHTML(t,x.src,x.title,x.sub,i)}</div></div><button type="button" class="btn sun st-b" data-stshare="${i}">Compartir</button></div>`).join('')}</div>`;
+ document.body.appendChild(ov);const fit=()=>{const s=ov.querySelector('.alb-s');const k=Math.min((s.clientWidth-24)/1080,(s.clientHeight-90)/1920);ov.querySelectorAll('.alb-sc').forEach(e=>{e.style.transform=`scale(${k})`;e.parentElement.style.width=1080*k+'px';e.parentElement.style.height=1920*k+'px'})};fit();window.addEventListener('resize',fit)}
+let stBusy=false;
+document.addEventListener('click',async e=>{if(e.target.closest('[data-stories]')){storiesOpen();return}if(e.target.closest('[data-stx]')){const o=$('#stories');o&&o.remove();return}
+ const b=e.target.closest('[data-stshare]');if(!b||stBusy)return;stBusy=true;const lab=b.textContent;b.textContent='Preparando…';
+ try{const t=T(),x=storyList(t)[+b.dataset.stshare];await load('../ma-trips/lib/html2canvas.min.js');const box=document.createElement('div');box.style.cssText='position:fixed;left:-20000px;top:0';box.innerHTML=storyHTML(t,x.src,x.title,x.sub,+b.dataset.stshare);document.body.appendChild(box);
+  await Promise.all([...box.querySelectorAll('img')].map(im=>im.complete?0:new Promise(r=>{im.onload=im.onerror=r;setTimeout(r,8000)})));
+  const c=await window.html2canvas(box.firstElementChild,{scale:1,useCORS:true,backgroundColor:null,logging:false});box.remove();
+  const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.9));const name=((t.name||'viaje').normalize('NFD').replace(/[^\w]+/g,'-')+'-story-'+(+b.dataset.stshare+1)+'.jpg');
+  await WFDL.save({filename:name,data:blob})}catch(err){toast('No se pudo preparar la imagen.')}finally{stBusy=false;b.textContent=lab}});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-albtheme]');if(!s)return;const t=T();if(s.value)t.albumTheme=s.value;else delete t.albumTheme;save(t);const o=$('#alb');if(o){o.remove();albumOpen()}});
