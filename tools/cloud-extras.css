@@ -49,3 +49,5 @@ body.wfv #cal .wd[aria-current=true]{background:var(--ink);color:var(--bg);borde
 .morebtns{display:flex;flex-wrap:wrap;gap:10px}
 #wfmore{padding-top:18px;padding-bottom:6px}
 body.wfv .hero{min-height:min(58vh,520px)!important}
+
+body.wf-nonow [data-now]{display:none!important}
