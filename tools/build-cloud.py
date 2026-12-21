@@ -91,7 +91,7 @@ rep('<span id="tlist" style="display:contents"></span><button class="tchip" id="
 rep('<a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a>', '<a class="ib" href="../" title="Volver a Wayfold, el portal de carpetas" aria-label="Wayfold">'+ib('home','Wayfold')+'</a>')
 rep('<button class="tchip" id="wfSet" type="button" hidden>Ajustes</button>', '<button class="ib" id="wfSet" type="button" hidden title="Ajustes de la carpeta" aria-label="Ajustes">'+ib('set','Ajustes')+'</button>')
 rep('<button class="tchip" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo">Salir</button>', '<button class="ib" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo" aria-label="Salir">'+ib('out','Salir')+'</button>')
-rep("$('#tlist').innerHTML=home?'':`<button class=\"backhome\" type=\"button\" data-home>← Todos los viajes</button>`+list.map(t=>`<button class=\"tchip\" type=\"button\" data-trip=\"${esc(t.id)}\" aria-current=\"${t.id===cur}\">${esc(t.name||'Viaje')}</button>`).join('');", "$('#tlist').innerHTML=home?'':`<button class=\"ib\" type=\"button\" data-home title=\"Todos los viajes\" aria-label=\"Todos los viajes\">"+ib('grid','Viajes').replace('"','\\"')+"</button>`;")
+rep("$('#tlist').innerHTML=home?'':`<button class=\"backhome\" type=\"button\" data-home>← Todos los viajes</button>`+list.map(t=>`<button class=\"tchip\" type=\"button\" data-trip=\"${esc(t.id)}\" aria-current=\"${t.id===cur}\">${esc(t.name||'Viaje')}</button>`).join('');", "$('#tlist').innerHTML='';")
 rep("</style>\n</head>", """.top{display:flex;flex-wrap:nowrap;gap:12px;align-items:center}.top .brand{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1 1 auto}
 .wfnav{margin-left:auto;display:flex;gap:8px;flex:none}#newTrip{display:none}
 .ib{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:#ffffff1c;color:#fff;text-decoration:none;cursor:pointer;transition:background .15s}
@@ -105,6 +105,9 @@ ${past.length?`<h3 class="lg">Ya vividos</h3><div class="tgrid" style="margin-bo
 <div class="tgrid">${up.length===1&&!past.length?card(up[0]):''}<button type="button" class="tcard new" data-newtrip>+ Nuevo viaje</button></div></div></section>`}""",
 """${histHTML(up,past)}</div></section>`}""")
 rep("<h2>Nuestros viajes</h2>${stk('b','🧭','Los dos, eligiendo destino')}<p>Elige un viaje para verlo, o empieza uno nuevo.</p>", "<h2>Historial</h2>${stk('b','🧭','Los dos, eligiendo destino')}<p>Todos los viajes de la carpeta. Toca uno para abrirlo.</p></div><button type=\"button\" class=\"btn\" data-newtrip>+ Nuevo viaje</button><div style=\"display:none\">")
+# si hay una versión nueva publicada, recargar una vez (el móvil guarda la vieja hasta 10 minutos)
+import hashlib
+rep("const FID=new URLSearchParams", "(()=>{const B='@@BUILD@@',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();\nconst FID=new URLSearchParams")
 # arranque: carpeta en Supabase
 a = s.index(" vDoc=null;\n let remote=null;")
 b = s.index(" useLocal=true;persist();pick();status('');render();\n})();") + len(" useLocal=true;persist();pick();status('');render();\n})();")
@@ -169,5 +172,6 @@ rep("</style>\n</head>", """.wfsd{border:0;border-radius:22px;padding:0;width:mi
 # sin service worker ni copia local: los datos viven en Supabase
 s = re.sub(r"if\('serviceWorker'in navigator\)window\.addEventListener\('load'.*?\n", "", s, count=1)
 s = s.replace('<script>\n{', '<script src="../shared/lib/supabase.js"></script>\n<script>\n{', 1)
+s = s.replace('@@BUILD@@', hashlib.sha256(s.encode()).hexdigest()[:12])
 open(os.path.join(ROOT, 'f', 'index.html'), 'w', encoding='utf-8').write(s)
 print('f/index.html', len(s))

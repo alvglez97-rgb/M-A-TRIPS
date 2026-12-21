@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f9b6c">
+<meta name="theme-color" content="#111111">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -14,7 +14,7 @@
 <title>Wayfold · Design your trip</title>
 <meta name="description" content="Wayfold: carpetas de viaje privadas. Cada carpeta tiene su propia contraseña.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&family=Fraunces:opsz,wght,SOFT@144,900,100&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@800;900&family=Fraunces:opsz,wght,SOFT@144,900,100&display=swap" rel="stylesheet">
 <style>
 /* VOICE bright, cheerful, a little playful: design your trip
    IDEA the M&A TRIPS app icon as a family: every folder gets the same icon (bold white letters, yellow accent, black TRIPS, dashed flight path, plane) in its own gradient
@@ -91,6 +91,35 @@ footer{padding:28px 0 max(28px,env(safe-area-inset-bottom));color:var(--mute);fo
 @media (max-width:760px){.login{grid-template-columns:1fr}}
 @media (max-width:600px){.meta{flex-direction:column;align-items:flex-start;gap:8px}.meta strong{font-size:17px}.fly .pl{top:112px;right:14px}.fly svg{top:40px}.folder.add .ic{padding:12px}.folder.add .ic span{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.folder .ic{transition:none}}
+
+/* ---- estilo editorial, igual que dentro de las carpetas: negro, blanco, Cormorant + Instrument Sans ---- */
+:root{--bg:#fff;--ink:#111;--mute:#5d5d5d;--line:#e6e2da;--gold:#d9b77a}
+body{font-family:"Instrument Sans",system-ui,sans-serif;background:#fff}
+header.hero{background:#111;color:#f4efe4;padding:max(14px,env(safe-area-inset-top)) 0 clamp(48px,8vw,96px)}
+.bar{padding:4px 0 0}
+.logo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:26px;letter-spacing:0;color:#fff}
+.logo img{width:36px;height:36px;box-shadow:none}
+.bar a.new{background:none;border:1px solid #ffffff55;border-radius:2px;font-weight:500;font-size:14px;padding:9px 14px}
+.bar a.new:hover{background:#ffffff1a}
+.hero h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(64px,13vw,170px);line-height:.88;letter-spacing:-.02em;text-shadow:none;margin-top:clamp(40px,7vw,90px)}
+.hero h1 .y{color:var(--gold);font-style:italic}.hero h1 .k{color:var(--gold)}
+.hero .lede{color:#c9c2b4;font-weight:400;font-size:17px;max-width:46ch}
+.fly svg path{stroke:#d9b77a;stroke-opacity:.55}
+.sh h2,.login h2,.how h3,.dlg-in h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;letter-spacing:-.01em}
+.sh h2{font-size:clamp(40px,6vw,64px)}
+.how div{border-radius:0;background:#f5f3ef;border:0}
+.how .n{background:#111;border-radius:0}
+.login{border-radius:0;background:#f5f3ef;border:0}
+.login input[type=text],.login input[type=password],.dlg-in input[type=text]{border-radius:2px;border:1px solid #cfc9bf}
+.login button,.dlg-in button,.lock{border-radius:2px;font-weight:600}
+.dlg-in button.ghost,.lock.ghost{border:1px solid #111;font-weight:600}
+dialog#dlg{border-radius:4px}
+.meta strong{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;font-size:24px;letter-spacing:0}
+.out,.login .alt a{color:#111}
+.folder.add .ic{border:1px dashed #bdb6aa;border-radius:22%}.folder.add .ic b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500}
+.how .n{color:#d9b77a}
+footer{border-top:1px solid var(--line)}
+.meta .lock.ghost{color:#111;background:none}
 </style>
 </head>
 <body>
@@ -120,6 +149,7 @@ import * as W from './shared/wayfold.js';
 import { iconHTML, ICON_CSS, GRADS, splitName } from './shared/icon.js';
 document.head.insertAdjacentHTML('beforeend',`<style>${ICON_CSS}</style>`);
 const $=q=>document.querySelector(q);
+(()=>{const B='p15',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
 let LIST=[],ME='';
