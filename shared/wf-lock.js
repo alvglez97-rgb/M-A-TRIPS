@@ -49,6 +49,19 @@ export async function unlock(user, pw) {
   return S.importKey('pkcs8', pkcs8, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
 }
 
+/* Llave privada en bruto (para volver a cifrarla con otra contraseña o con el código de recuperación) */
+export async function openRaw(user, pw, kdf = user.kdf, wrap = user.wrap) {
+  const k = await kek(pw, unb64(kdf.salt), kdf.iter);
+  try { return new Uint8Array(await S.decrypt({ name: 'AES-GCM', iv: unb64(wrap.iv), additionalData: unb64(user.pub) }, k, unb64(wrap.ct))) }
+  catch (e) { const x = new Error('Contraseña incorrecta'); x.code = 'bad-password'; throw x }
+}
+export async function sealRaw(pkcs8, secret, pub, iter = ITER) {
+  const salt = rnd(16), iv = rnd(12), k = await kek(secret, salt, iter);
+  const ct = new Uint8Array(await S.encrypt({ name: 'AES-GCM', iv, additionalData: unb64(pub) }, k, pkcs8));
+  return { kdf: { iter, salt: b64(salt) }, wrap: { iv: b64(iv), ct: b64(ct) } };
+}
+export const importPriv = pkcs8 => S.importKey('pkcs8', pkcs8, { name: 'ECDH', namedCurve: 'P-256' }, false, ['deriveBits']);
+
 export async function wrapKey(priv, peerRaw, salt) {
   const peer = await S.importKey('raw', peerRaw, { name: 'ECDH', namedCurve: 'P-256' }, false, []);
   const bits = await S.deriveBits({ name: 'ECDH', public: peer }, priv, 256);

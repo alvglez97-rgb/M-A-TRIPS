@@ -3,71 +3,93 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0f9b6c">
+<meta name="theme-color" content="#111111">
 <link rel="icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">
+<link rel="apple-touch-icon" href="../portal/apple-touch-icon.png">
 <title>Crear tu usuario · Wayfold</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;800;900&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;1,500&family=Instrument+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--paper:#fffaf3;--ink:#111;--mute:#5f5a52;--line:#eee3d3;--brass:#0f9b6c;--bad:#c62828}
+:root{--ink:#111;--mute:#5d5d5d;--line:#e6e2da;--gold:#d9b77a;--panel:#f5f3ef;--bad:#c62828}
 *{box-sizing:border-box}html,body{margin:0}
-body{background:var(--paper);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
-.wrap{width:min(620px,100% - 40px);margin:0 auto;padding:max(28px,env(safe-area-inset-top)) 0 64px}
-.back{color:var(--mute);text-decoration:none;font-size:14px}
-.k{margin:44px 0 6px;font-size:12px;letter-spacing:.2em;font-weight:700;text-transform:uppercase;color:var(--brass)}
-h1{font-weight:900;letter-spacing:-.04em;font-size:clamp(44px,10vw,72px);line-height:.95;margin:0 0 18px}
-h1 i{font-style:normal;background:linear-gradient(135deg,#0f9b6c,#22c55e 55%,#9fd82e);-webkit-background-clip:text;background-clip:text;color:transparent}
-p.lede{color:var(--mute);margin:0 0 30px;max-width:48ch}
+body{background:#fff;color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+.top{background:#111;color:#f4efe4;padding:max(16px,env(safe-area-inset-top)) 0 clamp(36px,7vw,64px)}
+.wrap{width:min(620px,100% - 40px);margin:0 auto}
+.back{color:#c9c2b4;text-decoration:none;font-size:14px}
+.k{margin:36px 0 6px;font-size:12px;letter-spacing:.22em;font-weight:600;text-transform:uppercase;color:var(--gold)}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(48px,11vw,84px);line-height:.92;margin:0 0 16px}
+h1 i{color:var(--gold)}
+p.lede{color:#c9c2b4;margin:0;max-width:48ch}
+main.wrap{padding:32px 0 64px}
 form{display:grid;gap:18px}
 label{display:grid;gap:6px;font-weight:600;font-size:15px}
 label small{font-weight:400;color:var(--mute)}
-input[type=text],input[type=password]{font:inherit;font-size:18px;padding:13px 14px;border:1.5px solid #d8cbb6;background:#fff;color:var(--ink);border-radius:14px;width:100%}
-input:focus-visible,button:focus-visible,a:focus-visible,textarea:focus-visible{outline:3px solid var(--brass);outline-offset:2px}
+input[type=text],input[type=password]{font:inherit;font-size:18px;padding:13px 14px;border:1px solid #cfc9bf;background:#fff;color:var(--ink);border-radius:2px;width:100%}
+input:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .chk{display:flex;gap:10px;align-items:flex-start;font-weight:400}
-.chk input{margin-top:4px;width:18px;height:18px;flex:none}
-.meter{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin-top:2px}.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s}
-.btn{font:inherit;font-weight:700;font-size:16px;min-height:50px;padding:12px 22px;border:0;border-radius:999px;background:var(--ink);color:var(--paper);cursor:pointer}
+.chk input{margin-top:4px;width:18px;height:18px;flex:none;accent-color:#111}
+.chk a{color:var(--ink)}
+.meter{height:4px;background:var(--line);overflow:hidden;margin-top:2px}.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s}
+.btn{font:inherit;font-weight:600;font-size:16px;min-height:50px;padding:12px 22px;border:0;border-radius:2px;background:var(--ink);color:#fff;cursor:pointer}
 .btn.ghost{background:none;color:var(--ink);border:1px solid var(--ink)}
 .btn:disabled{opacity:.6;cursor:progress}
 .msg{color:var(--bad);min-height:1.4em;margin:0}
-.done{display:none}.done.on{display:block}
-.card{background:#fff;border:1px solid var(--line);border-radius:22px;padding:22px;margin:0 0 20px}
-.card h2{font-weight:900;letter-spacing:-.02em;font-size:26px;line-height:1.1;margin:0 0 8px}
+.card{background:var(--panel);padding:24px}
+.card h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:36px;line-height:1;margin:0 0 10px}
 .card p{margin:0 0 14px;color:var(--mute)}
-textarea{width:100%;min-height:120px;font:12px/1.4 ui-monospace,Menlo,monospace;padding:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);resize:vertical;word-break:break-all}
-.row{display:flex;flex-wrap:wrap;gap:10px}
-ol{padding-left:20px;margin:0}ol li{margin-bottom:8px}
+.code{font:600 clamp(18px,5vw,24px)/1.4 ui-monospace,Menlo,monospace;letter-spacing:.06em;background:#fff;border:1px dashed #bdb6aa;padding:16px;text-align:center;margin:0 0 14px;user-select:all;word-break:break-all}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+[hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div class="wrap">
+<header class="top"><div class="wrap">
  <a class="back" href="../">← Wayfold</a>
+ <p class="k">Nuevo usuario</p>
+ <h1>Crea tu <i>usuario.</i></h1>
+ <p class="lede">Elige tu nombre de usuario y una contraseña. Tu contraseña no sale de este dispositivo: nadie más la ve, tampoco quien gestiona Wayfold.</p>
+</div></header>
+<main class="wrap">
  <section id="step1">
-  <p class="k">Nuevo usuario</p>
-  <h1>Crea tu <i>usuario.</i></h1>
-  <p class="lede">Elige tu nombre de usuario y una contraseña. Tu contraseña no sale de este dispositivo: nadie más la verá, tampoco Alvaro.</p>
   <form id="f" autocomplete="on">
-   <label>Nombre de usuario<small>Por ejemplo tu nombre. Da igual mayúsculas o minúsculas.</small><input type="text" name="username" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="alvaro"></label>
+   <label>Nombre de usuario<small>Por ejemplo tu nombre. Da igual mayúsculas o minúsculas.</small><input type="text" name="username" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="laura"></label>
    <label>Contraseña<small>Al menos 10 caracteres. Mejor una frase que recuerdes.</small><input type="password" name="pw" required minlength="10" autocomplete="new-password"><span class="meter" aria-hidden="true"><i id="meter"></i></span></label>
    <label>Repite la contraseña<input type="password" name="pw2" required minlength="10" autocomplete="new-password"></label>
-   <label class="chk"><input type="checkbox" name="ok" required><span>Entiendo que si la olvido nadie puede recuperarla. Tendría que crear un usuario nuevo y pedir que me vuelvan a añadir a las carpetas.</span></label>
+   <label class="chk"><input type="checkbox" name="ok" required><span>He leído la <a href="../privacidad/" target="_blank">política de privacidad</a>.</span></label>
    <button class="btn" type="submit">Crear mi usuario</button>
    <p class="msg" id="msg" role="alert"></p>
   </form>
  </section>
- 
-</div>
+ <section id="step2" class="card" hidden>
+  <h2>Tu código de recuperación</h2>
+  <p>Tus viajes van cifrados con tu contraseña. Si un día la olvidas, este código es la única forma de entrar y no perder nada. Guárdalo fuera de Wayfold: en tus notas, en una foto o en el gestor de contraseñas.</p>
+  <div class="code" id="code" aria-live="polite">…</div>
+  <div class="row"><button class="btn ghost" type="button" id="copy">Copiar</button><button class="btn ghost" type="button" id="dl">Descargar</button></div>
+  <label class="chk"><input type="checkbox" id="saved"><span>Lo he guardado en un sitio seguro.</span></label>
+  <p class="msg" id="msg2" role="alert"></p>
+  <div class="row"><button class="btn" type="button" id="go" disabled>Entrar en Wayfold</button></div>
+ </section>
+</main>
 <script src="../shared/lib/supabase.js"></script>
 <script type="module">
 import * as W from '../shared/wayfold.js';
 const $=s=>document.querySelector(s),f=$('#f');
+let CODE='',USER='';
 f.pw.addEventListener('input',()=>{const v=f.pw.value,s=Math.min(1,(v.length/18)*(/[^a-z]/i.test(v)||/\s/.test(v)?1.15:1));const m=$('#meter');m.style.width=s*100+'%';m.style.background=s>=.85?'#2f7a4f':s>=.55?'#b98b3e':'#b3262d'});
 f.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#msg');msg.textContent='';
  if(f.pw.value!==f.pw2.value){msg.textContent='Las dos contraseñas no coinciden.';return}
  if(!(window.crypto&&crypto.subtle)){msg.textContent='Este navegador no puede crear usuarios. Prueba con Safari o Chrome actualizados.';return}
  const b=f.querySelector('button');b.disabled=true;b.textContent='Creando tu usuario…';
- try{await W.signup(f.username.value,f.pw.value);location.href='../'}
- catch(err){msg.textContent=err.message||String(err);b.disabled=false;b.textContent='Crear mi usuario'}});
+ try{await W.signup(f.username.value,f.pw.value);USER=f.username.value.trim()}
+ catch(err){msg.textContent=err.message||String(err);b.disabled=false;b.textContent='Crear mi usuario';return}
+ b.textContent='Preparando tu código…';
+ try{CODE=await W.setRecovery(f.pw.value)}catch(err){location.href='../';return}
+ $('#step1').hidden=true;$('#step2').hidden=false;$('#code').textContent=CODE;window.scrollTo(0,0)});
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText(CODE);$('#copy').textContent='Copiado'}catch(e){$('#msg2').textContent='No se pudo copiar: selecciónalo y cópialo a mano.'}};
+$('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`Wayfold · código de recuperación\n\nUsuario: ${USER}\nCódigo: ${CODE}\n\nSi olvidas la contraseña, entra en Wayfold, toca «¿Olvidaste la contraseña?» y escribe este código.\n`],{type:'text/plain'}));a.download='wayfold-codigo-recuperacion.txt';a.click()};
+$('#saved').onchange=e=>{$('#go').disabled=!e.target.checked};
+$('#go').onclick=()=>{location.href='../'};
 </script>
+<script src="../shared/i18n.js" defer></script>
 </body>
 </html>

@@ -1,0 +1,32 @@
+/* Wayfold · copia de la web en el dispositivo para abrirla sin conexión.
+   Siempre intenta la red primero (así llegan las versiones nuevas) y, si no hay, usa la copia.
+   Los datos de los viajes no pasan por aquí: los guarda cifrados la propia web. */
+const V = 'wf-shell-1', FONTS = 'wf-fonts-1';
+const SHELL = ['./', 'f/', 'crear/', 'v/', 'privacidad/', 'shared/wayfold.js', 'shared/wf-lock.js', 'shared/config.js', 'shared/icon.js', 'shared/i18n.js', 'shared/lib/supabase.js', 'manifest.webmanifest', 'portal/icon-192.png', 'portal/icon-512.png', 'portal/apple-touch-icon.png', 'portal/favicon-32.png'];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))) });
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k !== V && k !== FONTS) await caches.delete(k);
+  await self.clients.claim();
+})()));
+const timeout = (p, ms) => new Promise((ok, ko) => { const t = setTimeout(() => ko(new Error('timeout')), ms); p.then(r => { clearTimeout(t); ok(r) }, e => { clearTimeout(t); ko(e) }) });
+self.addEventListener('fetch', e => {
+  const r = e.request; if (r.method !== 'GET') return;
+  const u = new URL(r.url);
+  if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
+    e.respondWith(caches.open(FONTS).then(async c => { const hit = await c.match(r); const net = fetch(r).then(x => { if (x.ok || x.type === 'opaque') c.put(r, x.clone()); return x }).catch(() => hit); return hit || net }));
+    return;
+  }
+  if (u.origin !== location.origin || u.pathname.startsWith('/imports/')) return;
+  e.respondWith((async () => {
+    const c = await caches.open(V);
+    try {
+      const x = await timeout(fetch(r), 6000);
+      if (x.ok && !u.searchParams.has('v')) c.put(r.mode === 'navigate' ? new Request(u.origin + u.pathname) : r, x.clone());
+      return x;
+    } catch (err) {
+      const hit = await c.match(r.mode === 'navigate' ? u.origin + u.pathname : r, { ignoreSearch: true });
+      if (hit) return hit;
+      throw err;
+    }
+  })());
+});
