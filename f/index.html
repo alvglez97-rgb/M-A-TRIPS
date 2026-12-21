@@ -14,7 +14,7 @@
 <title>Wayfold</title>
 <meta name="claude:search" content="Cuaderno de viajes de una pareja, Los Viajes de M&amp;A, como una agencia de viajes propia, con ilustraciones de cada lugar y de los viajeros, e historia y datos curiosos del destino. Cada viaje tiene calendario día a día, vuelos, hoteles, mapa de lugares, restaurantes y recomendaciones, y un álbum de fotos. Genera un dosier de viaje en PDF con portada ilustrada. Estilo editorial y sobrio, en blanco y negro con fotografía grande, tipografía serif y avatares dibujados de los viajeros.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lilita+One&family=Pacifico&family=Instrument+Sans:wght@400;500;600;700&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Lilita+One&family=Pacifico&family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@900&family=Fraunces:opsz,wght,SOFT@144,900,100&family=Caveat:wght@500;700&family=Permanent+Marker&display=swap" rel="stylesheet">
 <style>
 /* VOICE everyday travel, warm and festive: pura vida
    IDEA a tico travel folder painted like a Sarchí oxcart: wheel mandalas, bright enamel colours, illustrated cover
@@ -424,7 +424,7 @@ body.wf-nonow [data-now]{display:none!important}
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='3927005453c0',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='8b7b46bbe1c6',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
