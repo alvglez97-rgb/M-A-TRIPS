@@ -191,6 +191,26 @@ async function fixFaces(bundle,k){const s=await W.session();if(!s)return;const b
   if(B){const st=[];let n=0;for(const x of B.stickers){say(`Subiendo pegatinas: ${++n} de ${B.stickers.length}…`);st.push(await up(x))}meta.stickers=(meta.stickers||[]).concat(st)}
   await W.updateFolder(f.id,meta);location.href='f/?c='+f.id}
  catch(e){say('No se pudieron poner las caras: '+(e.message||e))}}
+/* Paquete de caras y pegatinas preparado por Claude: ?pack=<nombre>#k=<clave>. Va cifrado; la clave solo viaja en el enlace. */
+async function applyPack(name,k){const s=await W.session();if(!s)return;const box=$('#me'),say=t=>box.innerHTML=`<p class="note">${esc(t)}</p>`;
+ try{say('Abriendo las pegatinas…');const r=await fetch('imports/'+encodeURIComponent(name)+'.bin',{cache:'no-cache'});if(!r.ok)throw new Error('Este enlace ya no está disponible.');
+  const u=new Uint8Array(await r.arrayBuffer()),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const B=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))));
+  LIST=await W.folders();const f=LIST.find(x=>new RegExp(B.folder,'i').test(x.name||''));if(!f)throw new Error('No encuentro la carpeta.');
+  const ids={},names=Object.keys(B.images);let n=0;
+  const up=async a=>{if(!a)return undefined;if(!ids[a]){say(`Subiendo pegatinas cifradas: ${++n} de ${names.length}…`);ids[a]=await W.uploadImg(f.id,new Blob([Uint8Array.from(atob(B.images[a]),c=>c.charCodeAt(0))],{type:'image/png'}))}return ids[a]};
+  for(const a of names)await up(a);
+  const low=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  const al=nm=>{const p=(f.people||[]).find(x=>low(x.user)===low(nm)||low(x.name)===low(nm)||low(x.user).startsWith(low(nm)));return p?p.name:nm};
+  const{id:_i,owner:_o,created:_c,...meta}=f;
+  meta.cast=await Promise.all(B.cast.map(async c=>({name:al(c.name),face:await up(c.face),full:await up(c.full),ski:await up(c.ski)})));
+  meta.stickers=(meta.stickers||[]).concat(await Promise.all(B.stickers.map(up)));
+  await W.updateFolder(f.id,meta);
+  let tid='';if(B.trip){say('Decorando el viaje…');const ts=await W.trips(f.id);tid=Object.keys(ts).find(i=>!i.startsWith('__')&&new RegExp(B.trip.re,'i').test(ts[i].name||''))||'';
+   if(tid){const d=B.trip.deco,stk={};for(const x in d.stk)stk[x]=await up(d.stk[x]);const days={};for(const x in d.days)days[x]={...(((ts[tid].deco||{}).days||{})[x]||{}),stk:await Promise.all(d.days[x].stk.map(up))};
+    ts[tid].deco={...(ts[tid].deco||{}),stk,days};await W.saveTrip(f.id,tid,ts[tid])}}
+  location.href='f/?c='+f.id+(tid?'#'+tid:'')}
+ catch(e){say('No se pudieron poner las pegatinas: '+(e.message||e))}}
 /* Importar un viaje preparado por Claude: ?imp=<nombre>#k=<clave>. El archivo va cifrado y la clave
    solo viaja en el enlace (la parte tras # nunca llega al servidor). */
 async function importTrip(name,k){const box=$('#me'),say=t=>box.innerHTML=`<p class="note">${esc(t)}</p>`;
@@ -207,6 +227,7 @@ async function importTrip(name,k){const box=$('#me'),say=t=>box.innerHTML=`<p cl
 const IMP=new URLSearchParams(location.search).get('imp'),IMPK=new URLSearchParams(location.hash.slice(1)).get('k');
 if(IMP&&IMPK){W.session().then(s=>s?importTrip(IMP,IMPK):paint('Entra con tu usuario y se importará el viaje.'))}
 else if(new URLSearchParams(location.search).get('importar')==='caras'){W.session().then(s=>s?fixFaces():paint('Entra primero y vuelve a abrir el enlace.'))}
+else if(new URLSearchParams(location.search).get('pack')&&IMPK){const n=new URLSearchParams(location.search).get('pack');W.session().then(s=>s?applyPack(n,IMPK):paint('Entra primero y vuelve a abrir el enlace.'))}
 else if(new URLSearchParams(location.search).get('caras')&&IMPK){const n=new URLSearchParams(location.search).get('caras');W.session().then(s=>s?fixFaces(n,IMPK):paint('Entra primero y vuelve a abrir el enlace.'))}
 else if(new URLSearchParams(location.search).get('importar')==='ma'){W.session().then(s=>s?importMA():paint('Entra primero y vuelve a abrir el enlace.'))}else paint();
 addEventListener('close',e=>{if(e.target.id==='dlg')paint()},true);
