@@ -15,6 +15,7 @@ def rep(a, b, cnt=1):
 # recursos: un nivel más abajo que la raíz, igual que ma-trips
 rep('<link rel="manifest" href="manifest.webmanifest">', '')
 rep('<link rel="apple-touch-icon" href="apple-touch-icon.png">', '<link rel="apple-touch-icon" href="../portal/apple-touch-icon.png">')
+rep('family=Instrument+Sans:wght@400;500;600;700&', 'family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@900&family=Fraunces:opsz,wght,SOFT@144,900,100&')
 rep('<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">', '<link rel="icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">')
 rep('<meta name="apple-mobile-web-app-title" content="M&amp;A Trips">', '<meta name="apple-mobile-web-app-title" content="Wayfold">')
 rep('<title>M&amp;A Trips</title>', '<title>Wayfold</title>')
