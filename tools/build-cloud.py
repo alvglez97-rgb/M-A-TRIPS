@@ -109,6 +109,28 @@ rep("<h2>Nuestros viajes</h2>${stk('b','🧭','Los dos, eligiendo destino')}<p>E
 # si hay una versión nueva publicada, recargar una vez (el móvil guarda la vieja hasta 10 minutos)
 import hashlib
 rep("const FID=new URLSearchParams", "(()=>{const B='@@BUILD@@',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();\nconst FID=new URLSearchParams")
+# avisos en el calendario (.ics): el móvil avisa antes de cada vuelo, reserva y entrada al hotel
+rep("const add=(uid,sum,start,end,loc,desc,allDay)=>{ev.push(['BEGIN:VEVENT',", "const add=(uid,sum,start,end,loc,desc,allDay,al)=>{ev.push(['BEGIN:VEVENT',")
+rep("desc?'DESCRIPTION:'+icsTxt(desc):'','END:VEVENT'].filter(Boolean)", "desc?'DESCRIPTION:'+icsTxt(desc):'',...(al||[]).flatMap(tr=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsTxt(sum),'TRIGGER:'+tr,'END:VALARM']),'END:VEVENT'].filter(Boolean)")
+rep("[f.conf&&'Localizador '+f.conf,f.notes].filter(Boolean).join('\\n'))});", "[f.conf&&'Localizador '+f.conf,f.notes].filter(Boolean).join('\\n'),false,['-PT24H','-PT3H'])});")
+rep("add('r-'+r.id+'-'+t.id,'🍽️ '+r.name,s,addMin(s,90),[r.name,r.city].filter(Boolean).join(', '),r.notes)", "add('r-'+r.id+'-'+t.id,'🍽️ '+r.name,s,addMin(s,90),[r.name,r.city].filter(Boolean).join(', '),r.notes,false,['-PT2H'])")
+rep("[h.conf&&'Reserva '+h.conf,h.room,h.board,h.notes].filter(Boolean).join('\\n'),true)", "[h.conf&&'Reserva '+h.conf,h.room,h.board,h.notes].filter(Boolean).join('\\n'),true,['-PT6H'])")
+rep("'X-WR-CALNAME:'+icsTxt('M&A trips · '+(t.name||'Viaje'))", "'X-WR-CALNAME:'+icsTxt(FOLDER_NAME+' · '+(t.name||'Viaje'))")
+# idioma: fechas y moneda en inglés si se elige English
+rep("const MES=['enero',", "const EN=!!(window.WFI18N&&WFI18N.lang()==='en');\nconst MES=EN?['January','February','March','April','May','June','July','August','September','October','November','December']:['enero',")
+rep("const DIA=['domingo',", "const DIA=EN?['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday']:['domingo',")
+rep("const fmt=s=>{const d=pd(s);return `${d.getDate()} de ${MES[d.getMonth()]}`};", "const fmt=s=>{const d=pd(s);return EN?`${d.getDate()} ${MES[d.getMonth()]}`:`${d.getDate()} de ${MES[d.getMonth()]}`};")
+rep("const range=t=>{const a=pd(t.start),b=pd(t.end);return ", "const range=t=>{const a=pd(t.start),b=pd(t.end);if(EN)return `${fmt(t.start)} – ${fmt(t.end)} ${b.getFullYear()}`;return ")
+rep("new Intl.NumberFormat('es-ES',", "new Intl.NumberFormat(EN?'en-GB':'es-ES',")
+
+# carpeta sin viajes: primer viaje guiado o viaje de ejemplo
+rep("if(!t){$('#app').innerHTML=`<section class=\"band\"><div class=\"wrap\"><h2>Tu primer viaje</h2><p class=\"empty\">Aún no hay viajes guardados. Pulsa “Nuevo viaje” arriba para empezar.</p></div></section>`;return}",
+    "if(!t){$('#app').innerHTML=`<section class=\"band\"><div class=\"wrap\">${histHTML([],[])}</div></section>`;applyView();return}")
+
+# textos personales de M&A que no deben salir en otras carpetas
+rep("font-size:22px\">Los Viajes de Maria y Alvaro</span>", "font-size:22px\">${esc(FOLDER_NAME)}</span>")
+rep("Todavía no hay fotos. Alvaro ya tiene la cámara preparada: las del viaje irán aquí.", "Todavía no hay fotos: las del viaje irán aquí.")
+
 # arranque: carpeta en Supabase
 a = s.index(" vDoc=null;\n let remote=null;")
 b = s.index(" useLocal=true;persist();pick();status('');render();\n})();") + len(" useLocal=true;persist();pick();status('');render();\n})();")
@@ -120,7 +142,7 @@ s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No 
  try{FMETA=await W.folder(FID);RAW=await W.trips(FID)}catch(e){status(e.message||'No se pudo abrir la carpeta.');return}
  FOLDER_NAME=FMETA.name||'Wayfold';document.title=FOLDER_NAME;
  if(FMETA.g)document.documentElement.style.setProperty('--wfg',`linear-gradient(135deg,${FMETA.g.join(',')})`);
- db={doc:p=>{const[c,i]=p.split('/'),tid=c==='vault'?'__vault':i;return{set:async o=>{RAW[tid]=o;await W.saveTrip(FID,tid,o)},get:async()=>RAW[tid]||null}}};
+ db={doc:p=>{const[c,i]=p.split('/'),tid=c==='vault'?'__vault':i;return{set:async o=>{RAW[tid]=o;await W.saveTrip(FID,tid,o);shareSync(tid,o)},get:async()=>RAW[tid]||null}}};
  assets={upload:async b=>{const id=await W.uploadImg(FID,b);BLOBS[id]=URL.createObjectURL(b);return{id}},delete:a=>W.deleteImg(FID,a),get:a=>W.img(FID,a)};
  ME=await W.session();trips={};SH={};for(const k in RAW){if(/^__[pvx]\./.test(k))SH[k]=RAW[k];else if(!k.startsWith('__')){trips[k]=RAW[k];trips[k].id=k}}
  BLOBS={};const want=new Set();JSON.stringify([trips,FMETA]).replace(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g,m=>{want.add(m)});
@@ -143,6 +165,7 @@ function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];
  <div class="wfs-ic" id="wfsIc">${IC?IC.iconHTML(FMETA):''}</div></div>
  <h4>Secciones</h4><p class="meta">Apaga lo que no uséis en esta carpeta; se puede volver a encender cuando queráis y no se borra nada.</p>
  <div class="wfs-sws">${sw('money','Presupuesto','Lo previsto y lo pagado del viaje')}${sw('split','Cuentas del grupo','Quién pagó qué y quién debe a quién')}${sw('wx','Tiempo y nieve','Previsión de cada día')}${sw('now','Modo ahora','Pantalla rápida para durante el viaje')}${sw('docs','Documentos','Pasaportes, billetes y reservas cifrados')}${sw('prep','Preparativos','Pendientes y maleta')}${sw('pics','Fotos','Álbum del viaje')}${sw('hist','Historia y curiosidades','')}${sw('cont','Contactos','')}${sw('wpics','Fotos automáticas','Busca en Wikipedia la foto de cada sitio sin foto')}${sw('stk','Pegatinas con frases','Las caras con frases en cada sección')}</div>
+ <h4>Idioma</h4><div class="wfs-row" style="justify-content:flex-start;gap:8px" data-noi18n><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'alt':''}" data-wflang="es">Español</button><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'':'alt'}" data-wflang="en">English</button></div>
  <h4>Personajes</h4><p class="meta">Las caras que aparecen en las pegatinas con frases (los dos primeros). Sube una cara redonda y, si quieres, la ilustración de cuerpo entero.</p>
  <div class="wfs-cast">${c.map((p,i)=>`<div class="wfs-p"><span class="wfs-av">${p.face?`<img src="${IMG(p.face)}" alt="">`:'🙂'}</span><input value="${esc(p.name)}" data-cname="${i}" aria-label="Nombre"><label class="btn alt sm">Cara<input type="file" accept="image/*" data-cface="${i}" hidden></label><label class="btn alt sm">Cuerpo<input type="file" accept="image/*" data-cfull="${i}" hidden></label><button type="button" class="x" data-cdel="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
  <button type="button" class="btn alt" data-cadd>+ Personaje</button>
@@ -157,6 +180,7 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('#wfSet')){if(!setD){setD=document.createElement('dialog');setD.className='wfsd';document.body.appendChild(setD);setD.addEventListener('close',()=>{paintFaces();render()})}setPaint();setD.showModal();return}
  if(!setD||!setD.contains(e.target))return;
  if(e.target.closest('[data-sclose]')){setD.close();return}
+ const wl=e.target.closest('[data-wflang]');if(wl&&window.WFI18N){WFI18N.set(wl.dataset.wflang);return}
  if(e.target.closest('[data-cadd]')){FMETA.cast=(FMETA.cast||[]).concat({name:'Nuevo'});setPaint();await setSave();return}
  const fc=e.target.closest('[data-fcol]');if(fc&&IC){FMETA.g=IC.GRADS[fc.dataset.fcol];document.documentElement.style.setProperty('--wfg',`linear-gradient(135deg,${FMETA.g.join(',')})`);setPaint();await setSave('Color cambiado.');return}
  const cd=e.target.closest('[data-cdel]');if(cd){FMETA.cast.splice(+cd.dataset.cdel,1);setPaint();await setSave();return}
@@ -188,6 +212,8 @@ rep("</style>\n</head>", """.wfsd{border:0;border-radius:22px;padding:0;width:mi
 # sin service worker ni copia local: los datos viven en Supabase
 s = re.sub(r"if\('serviceWorker'in navigator\)window\.addEventListener\('load'.*?\n", "", s, count=1)
 s = s.replace('<script>\n{', '<script src="../shared/lib/supabase.js"></script>\n<script>\n{', 1)
+s = s.replace('<script src="../shared/lib/supabase.js"></script>', '<script src="../shared/i18n.js"></script>\n<script src="../shared/lib/supabase.js"></script>', 1)
+s = s.replace('<link rel="apple-touch-icon" href="../portal/apple-touch-icon.png">', '<link rel="apple-touch-icon" href="../portal/apple-touch-icon.png"><link rel="manifest" href="../manifest.webmanifest">', 1)
 s = s.replace('@@BUILD@@', hashlib.sha256(s.encode()).hexdigest()[:12])
 open(os.path.join(ROOT, 'f', 'index.html'), 'w', encoding='utf-8').write(s)
 print('f/index.html', len(s))

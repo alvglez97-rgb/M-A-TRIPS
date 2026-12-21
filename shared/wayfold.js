@@ -2,7 +2,7 @@
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
 import { SUPABASE_URL, SUPABASE_KEY } from './config.js';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx } from './wf-lock.js';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js';
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
 export const ready = !!(SUPABASE_URL && SUPABASE_KEY && globalThis.supabase);
@@ -15,6 +15,20 @@ async function authPw(name, pw) {
   return b64(bits);
 }
 const err = (msg, code) => { const e = new Error(msg); e.code = code; return e };
+export const ROOT = new URL('../', import.meta.url).href;
+const b64u = u => b64(u).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const unb64u = s => unb64(String(s).replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((String(s).length + 3) % 4));
+
+/* ---------- sin conexión: copia cifrada en el dispositivo ----------
+   Se guarda lo mismo que manda Supabase (ilegible sin la llave). Si no hay red, se lee de aquí,
+   y los cambios se guardan en una cola que se envía al volver la conexión. */
+const cput = (k, v) => tx('readwrite', st => st.put(v, 'c:' + k)).catch(() => {});
+const cget = k => tx('readonly', st => st.get('c:' + k)).catch(() => null);
+const cdel = k => tx('readwrite', st => st.delete('c:' + k)).catch(() => {});
+export const isNetErr = e => (typeof navigator !== 'undefined' && navigator.onLine === false) || /fetch|network|load failed|timeout|offline/i.test(String((e && (e.message || e)) || ''));
+let offline = false;
+const setOff = v => { if (v !== offline) { offline = v; try { dispatchEvent(new CustomEvent('wf-net', { detail: { offline: v } })) } catch (e) {} } };
+export const isOffline = () => offline;
 
 /* ---------- sesión ---------- */
 let cur = null;
@@ -46,8 +60,12 @@ export async function login(name, pw, remember = true) {
 export async function session() {
   if (cur) return cur;
   if (!ready) return null;
-  const { data } = await sb.auth.getSession();
-  if (!data.session) return null;
+  let data = { session: null };
+  try { ({ data } = await sb.auth.getSession()) } catch (e) {}
+  if (!data.session) {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { try { const s = await tx('readonly', st => st.get('cloud')); if (s) { setOff(true); return cur = s } } catch (e) {} }
+    return null;
+  }
   try { const s = await tx('readonly', st => st.get('cloud')); if (s && s.id === data.session.user.id) return cur = s } catch (e) {}
   return null;
 }
@@ -71,16 +89,18 @@ const decJ = async (key, s) => JSON.parse(TD.decode(await decWith(key, unb64(s))
 
 export async function folders() {
   const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
-  const { data: ms, error } = await sb.from('members').select('folder_id,epk,salt,key,folders(id,owner,meta,created_at)').eq('user_id', s.id);
-  if (error) throw err('No se pudieron cargar tus carpetas: ' + error.message, 'net');
+  let { data: ms, error } = await sb.from('members').select('folder_id,epk,salt,key,folders(id,owner,meta,created_at)').eq('user_id', s.id);
+  if (error) { if (isNetErr(error) && (ms = await cget('m:' + s.id))) setOff(true); else throw err('No se pudieron cargar tus carpetas: ' + error.message, 'net') }
+  else { setOff(false); cput('m:' + s.id, ms) }
   const out = [];
   for (const m of ms) { try { const k = await folderKey(s, m); out.push({ id: m.folder_id, owner: m.folders.owner === s.id, created: m.folders.created_at, ...(await decJ(k.key, m.folders.meta)) }) } catch (e) {} }
   return out.sort((a, b) => (a.created || '').localeCompare(b.created || ''));
 }
 export async function folder(id) {
   const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
-  const { data: m, error } = await sb.from('members').select('folder_id,epk,salt,key,folders(id,owner,meta)').eq('user_id', s.id).eq('folder_id', id).maybeSingle();
-  if (error) throw err('No se pudo cargar la carpeta: ' + error.message, 'net');
+  let { data: m, error } = await sb.from('members').select('folder_id,epk,salt,key,folders(id,owner,meta)').eq('user_id', s.id).eq('folder_id', id).maybeSingle();
+  if (error) { const ms = isNetErr(error) && await cget('m:' + s.id); if (ms) { setOff(true); m = ms.find(x => x.folder_id === id) || null } else throw err('No se pudo cargar la carpeta: ' + error.message, 'net') }
+  else if (m) { setOff(false); const ms = (await cget('m:' + s.id)) || []; cput('m:' + s.id, ms.filter(x => x.folder_id !== id).concat(m)) }
   if (!m) throw err('No estás en esta carpeta.', 'not-member');
   const k = await folderKey(s, m);
   return { id, owner: m.folders.owner === s.id, ...(await decJ(k.key, m.folders.meta)) };
@@ -97,8 +117,10 @@ export async function createFolder(meta) {
 }
 export async function updateFolder(id, meta) {
   const k = keys.get(id) || (await folder(id), keys.get(id));
-  const { error } = await sb.from('folders').update({ meta: await encJ(k.key, meta) }).eq('id', id);
-  if (error) throw err('No se pudo guardar la carpeta: ' + error.message, 'net');
+  const enc = await encJ(k.key, meta);
+  const { error } = await sb.from('folders').update({ meta: enc }).eq('id', id);
+  if (error) throw err(isNetErr(error) ? 'Sin conexión: los ajustes se guardarán cuando vuelvas a tener red.' : 'No se pudo guardar la carpeta: ' + error.message, 'net');
+  const s = await session(); if (s) { const ms = (await cget('m:' + s.id)) || []; ms.forEach(x => { if (x.folder_id === id && x.folders) x.folders.meta = enc }); cput('m:' + s.id, ms) }
 }
 export async function deleteFolder(id) { const { error } = await sb.from('folders').delete().eq('id', id); if (error) throw err('No se pudo borrar: ' + error.message, 'net') }
 /* Añadir a alguien por su nombre de usuario (tiene que haberse creado el usuario antes).
@@ -141,17 +163,46 @@ export async function renameMember(id, idx, alias) {
 export async function trips(id) {
   if (!keys.has(id)) await folder(id);
   const { key } = keys.get(id);
-  const { data, error } = await sb.from('trips').select('id,data,updated_at').eq('folder_id', id);
-  if (error) throw err('No se pudieron cargar los viajes: ' + error.message, 'net');
+  let { data, error } = await sb.from('trips').select('id,data,updated_at').eq('folder_id', id);
+  if (error) { if (isNetErr(error) && (data = await cget('t:' + id))) setOff(true); else throw err('No se pudieron cargar los viajes: ' + error.message, 'net') }
+  else { setOff(false); cput('t:' + id, data); flush() }
+  const q = (await cget('q:' + id)) || {};
+  const rows = data.filter(r => !q[r.id]).concat(Object.entries(q).map(([k, v]) => ({ id: k, data: v })));
   const out = {};
-  for (const r of data) { try { out[r.id] = await decJ(key, r.data) } catch (e) {} }
+  for (const r of rows) { try { out[r.id] = await decJ(key, r.data) } catch (e) {} }
   return out;
 }
 export async function saveTrip(id, tripId, obj) {
   const { key } = keys.get(id);
-  const { error } = await sb.from('trips').upsert({ folder_id: id, id: tripId, data: await encJ(key, obj), updated_at: new Date().toISOString() });
-  if (error) throw err('No se pudo guardar: ' + error.message, 'net');
+  const data = await encJ(key, obj);
+  const { error } = await sb.from('trips').upsert({ folder_id: id, id: tripId, data, updated_at: new Date().toISOString() });
+  if (error) {
+    if (!isNetErr(error)) throw err('No se pudo guardar: ' + error.message, 'net');
+    const q = (await cget('q:' + id)) || {}; q[tripId] = data; await cput('q:' + id, q); setOff(true); return { queued: true };
+  }
+  setOff(false);
+  const c = await cget('t:' + id); if (c) { const i = c.findIndex(r => r.id === tripId); if (i >= 0) c[i] = { ...c[i], data }; else c.push({ id: tripId, data }); cput('t:' + id, c) }
 }
+/* Envía lo que se guardó sin conexión */
+let flushing = false;
+export async function flush() {
+  if (flushing || !sb) return; flushing = true;
+  try {
+    const ks = (await tx('readonly', st => st.getAllKeys()).catch(() => [])) || [];
+    for (const k of ks) {
+      if (typeof k !== 'string' || !k.startsWith('c:q:')) continue;
+      const fid = k.slice(4), q = (await cget('q:' + fid)) || {};
+      for (const [tid, data] of Object.entries(q)) {
+        const { error } = await sb.from('trips').upsert({ folder_id: fid, id: tid, data, updated_at: new Date().toISOString() });
+        if (error) { if (isNetErr(error)) return; continue }
+        const q2 = (await cget('q:' + fid)) || {}; if (q2[tid] === data) { delete q2[tid]; Object.keys(q2).length ? await cput('q:' + fid, q2) : await cdel('q:' + fid) }
+      }
+    }
+    setOff(false);
+  } finally { flushing = false }
+}
+export async function pendingCount(id) { const q = (await cget('q:' + id)) || {}; return Object.keys(q).length }
+if (typeof addEventListener === 'function') addEventListener('online', () => flush());
 export async function deleteTrip(id, tripId) { const { error } = await sb.from('trips').delete().eq('folder_id', id).eq('id', tripId); if (error) throw err('No se pudo borrar: ' + error.message, 'net') }
 export async function docKey(id) { if (!keys.has(id)) await folder(id); return keys.get(id).key }
 export async function uploadImg(id, blob) {
@@ -166,8 +217,134 @@ export async function uploadImg(id, blob) {
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
 export async function img(id, asset) {
   const { key } = keys.get(id);
-  const { data, error } = await sb.storage.from('wayfold').download(id + '/' + asset + '.bin');
-  if (error) throw err('Foto no disponible', 'net');
-  return new Blob([await decWith(key, new Uint8Array(await data.arrayBuffer()))], { type: MIME[asset.split('.').pop()] || 'application/octet-stream' });
+  const path = id + '/' + asset + '.bin';
+  let bytes = null;
+  const { data, error } = await sb.storage.from('wayfold').download(path);
+  if (error) { bytes = await cget('i:' + path); if (!bytes) throw err('Foto no disponible', 'net') }
+  else { bytes = new Uint8Array(await data.arrayBuffer()); cput('i:' + path, bytes) }
+  return new Blob([await decWith(key, bytes)], { type: MIME[asset.split('.').pop()] || 'application/octet-stream' });
 }
 export async function deleteImg(id, asset) { await sb.storage.from('wayfold').remove([id + '/' + asset + '.bin']) }
+
+/* ---------- código de recuperación ----------
+   La llave privada se guarda también cifrada con un código largo que solo tiene el usuario.
+   Con el código se puede poner una contraseña nueva sin perder nada. */
+const CODE_ABC = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const normCode = c => String(c || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+const newCode = () => [...rnd(20)].map(x => CODE_ABC[x % 32]).join('').match(/.{4}/g).join('-');
+async function proofOf(name, code) {
+  const base = await S.importKey('raw', TE.encode(normCode(code)), 'PBKDF2', false, ['deriveBits']);
+  return b64(await S.deriveBits({ name: 'PBKDF2', salt: TE.encode('wayfold-recovery:' + normUser(name)), iterations: 200000, hash: 'SHA-256' }, base, 256));
+}
+async function myProfile() {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const { data: p, error } = await sb.from('profiles').select('*').eq('id', s.id).single();
+  if (error || !p) throw err('No se pudo leer tu usuario.', 'profile');
+  return { s, p };
+}
+export async function hasRecovery() { try { const { p } = await myProfile(); return !!p.rwrap } catch (e) { return false } }
+/* Crea (o cambia) el código. Pide la contraseña para poder volver a cifrar la llave. */
+export async function setRecovery(pw) {
+  const { s, p } = await myProfile();
+  const raw = await openRaw(p, pw);
+  const code = newCode(), r = await sealRaw(raw, normCode(code), p.pub, 200000);
+  const { error } = await sb.from('profiles').update({ rkdf: r.kdf, rwrap: r.wrap }).eq('id', s.id);
+  if (error) throw err(/rwrap|rkdf|column/i.test(error.message) ? 'Falta un ajuste en la base de datos (fix-2.sql).' : 'No se pudo guardar el código: ' + error.message, 'net');
+  const { error: e2 } = await sb.rpc('wayfold_set_recovery', { proof: await proofOf(s.name, code) });
+  if (e2) throw err('No se pudo guardar el código: ' + e2.message, 'net');
+  return code;
+}
+export async function recover(name, code, pw) {
+  if (!ready) throw err('Wayfold aún no está conectado a su base de datos.', 'offline');
+  const uid = await userId(name);
+  const { data, error } = await sb.rpc('recover_key', { u: uid });
+  const row = Array.isArray(data) ? data[0] : data;
+  if (error || !row) throw err('Ese usuario no existe o no tiene código de recuperación.', 'no-code');
+  let raw; try { raw = await openRaw(row, normCode(code), row.rkdf, row.rwrap) } catch (e) { throw err('El código no es correcto.', 'bad-code') }
+  const apw = await authPw(name, pw);
+  const { data: ok, error: e2 } = await sb.rpc('wayfold_recover', { u: uid, proof: await proofOf(name, code), pw: apw });
+  if (e2 || !ok) throw err('El código no es correcto.', 'bad-code');
+  const { data: au, error: e3 } = await sb.auth.signInWithPassword({ email: email(uid), password: apw });
+  if (e3) throw err('No se pudo entrar: ' + e3.message, 'signup');
+  const w = await sealRaw(raw, pw, row.pub);
+  await sb.from('profiles').update({ kdf: w.kdf, wrap: w.wrap }).eq('id', au.user.id);
+  const s = { name: String(name).trim(), uid, pub: row.pub, priv: await importPriv(raw), id: au.user.id };
+  await keep(s, true); return s;
+}
+
+/* ---------- invitar por enlace ----------
+   La clave de la carpeta se guarda cifrada con otra clave que solo va en el enlace (tras el #, que no llega a ningún servidor). */
+export async function createInvite(id) {
+  if (!keys.has(id)) await folder(id);
+  const ik = rnd(32), key = b64(await encWith(await aes(ik), keys.get(id).raw));
+  const { data, error } = await sb.from('invites').insert({ folder_id: id, key }).select('id,expires_at').single();
+  if (error) throw err(/invites|relation/i.test(error.message) ? 'Falta un ajuste en la base de datos (fix-2.sql).' : 'No se pudo crear la invitación: ' + error.message, 'net');
+  return { id: data.id, expires: data.expires_at, link: ROOT + '?unirse=' + data.id + '#k=' + b64u(ik) };
+}
+export async function invites(id) { const { data } = await sb.from('invites').select('id,created_at,expires_at').eq('folder_id', id); return (data || []).filter(x => !x.expires_at || new Date(x.expires_at) > new Date()) }
+export async function revokeInvite(inv) { const { error } = await sb.from('invites').delete().eq('id', inv); if (error) throw err('No se pudo anular: ' + error.message, 'net') }
+export async function joinInvite(inv, k) {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const { data } = await sb.rpc('invite_get', { i: inv });
+  const row = Array.isArray(data) ? data[0] : data;
+  if (!row) throw err('La invitación ha caducado o ya no existe. Pide otra a quien te la mandó.', 'expired');
+  let raw; try { raw = await decWith(await aes(unb64u(k)), unb64(row.key)) } catch (e) { throw err('El enlace está incompleto. Ábrelo entero, tal y como te lo mandaron.', 'bad-link') }
+  const m = await memberRow(raw, row.folder_id, s);
+  const { error } = await sb.rpc('wayfold_join', { i: inv, epk: m.epk, salt: m.salt, k: m.key });
+  if (error) throw err('No se pudo entrar en la carpeta: ' + error.message, 'net');
+  keys.delete(row.folder_id);
+  const f = await folder(row.folder_id);
+  if (!(f.people || []).some(x => x.uid === s.uid)) {
+    const ps = f.people || [], same = ps.find(x => !x.uid && normUser(x.name) === normUser(s.name));
+    const people = same ? ps.map(x => x === same ? { ...x, user: s.name, uid: s.uid } : x) : ps.concat({ name: s.name, user: s.name, uid: s.uid });
+    const { id: _i, owner: _o, ...meta } = f; await updateFolder(row.folder_id, { ...meta, people }).catch(() => {});
+  }
+  return row.folder_id;
+}
+
+/* ---------- enlace de solo lectura ----------
+   Copia del viaje sin localizadores, cuentas, documentos ni diario, cifrada con una clave que solo va en el enlace. */
+export function shareClean(t) {
+  const drop = o => { const c = { ...o }; ['conf', 'room', 'img', 'imgBy', 'imgSrc', 'wpic', 'cost', 'price', 'paid', 'amount'].forEach(k => delete c[k]); return c };
+  const out = {};
+  ['name', 'greeting', 'subtitle', 'start', 'end', 'travellers', 'notes', 'utcOffset'].forEach(k => { if (t[k] != null) out[k] = t[k] });
+  ['events', 'flights', 'hotels', 'restaurants', 'places'].forEach(k => { out[k] = (t[k] || []).map(drop) });
+  return out;
+}
+export async function shareTrip(id, tripId, t, share) {
+  if (!keys.has(id)) await folder(id);
+  const sk = share ? unb64u(share.k) : rnd(32);
+  const data = b64(await encWith(await aes(sk), TE.encode(JSON.stringify({ v: 1, folder: (await folder(id)).name || '', at: new Date().toISOString(), trip: shareClean(t) }))));
+  if (share) { const { error } = await sb.from('shares').update({ data, updated_at: new Date().toISOString() }).eq('id', share.id); if (error) throw err('No se pudo actualizar el enlace: ' + error.message, 'net'); return share }
+  const { data: r, error } = await sb.from('shares').insert({ folder_id: id, trip_id: tripId, data }).select('id').single();
+  if (error) throw err(/shares|relation/i.test(error.message) ? 'Falta un ajuste en la base de datos (fix-2.sql).' : 'No se pudo crear el enlace: ' + error.message, 'net');
+  return { id: r.id, k: b64u(sk) };
+}
+export const shareLink = sh => ROOT + 'v/?s=' + sh.id + '#k=' + sh.k;
+export async function unshare(shareId) { const { error } = await sb.from('shares').delete().eq('id', shareId); if (error) throw err('No se pudo quitar el enlace: ' + error.message, 'net') }
+export async function readShare(sid, k) {
+  const { data, error } = await sb.rpc('share_get', { i: sid });
+  if (error || !data) throw err('Este enlace ya no está disponible.', 'gone');
+  try { return JSON.parse(TD.decode(await decWith(await aes(unb64u(k)), unb64(data)))) } catch (e) { throw err('El enlace está incompleto. Ábrelo entero, tal y como te lo mandaron.', 'bad-link') }
+}
+
+/* ---------- borrar mi cuenta ----------
+   Borra mis carpetas (con sus viajes y fotos), me quita de las carpetas de otros y borra el usuario. */
+export async function deleteAccount(say = () => {}) {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const fs = await folders();
+  for (const f of fs) {
+    if (f.owner) {
+      say('Borrando ' + (f.name || 'carpeta') + '…');
+      try { const { data } = await sb.storage.from('wayfold').list(f.id, { limit: 1000 }); const ps = (data || []).map(o => f.id + '/' + o.name); for (let i = 0; i < ps.length; i += 100) await sb.storage.from('wayfold').remove(ps.slice(i, i + 100)) } catch (e) {}
+      await deleteFolder(f.id);
+    } else {
+      try { const ps = (f.people || []).filter(x => x.uid !== s.uid); const { id: _i, owner: _o, created: _c, ...meta } = f; await updateFolder(f.id, { ...meta, people: ps }) } catch (e) {}
+    }
+  }
+  say('Borrando tu usuario…');
+  const { error } = await sb.rpc('wayfold_delete_me');
+  if (error) throw err(/function|wayfold_delete_me/i.test(error.message) ? 'Falta un ajuste en la base de datos (fix-2.sql).' : 'No se pudo borrar el usuario: ' + error.message, 'net');
+  try { const ks = (await tx('readonly', st => st.getAllKeys())) || []; for (const k of ks) if (String(k).startsWith('c:')) await tx('readwrite', st => st.delete(k)) } catch (e) {}
+  await logout();
+}

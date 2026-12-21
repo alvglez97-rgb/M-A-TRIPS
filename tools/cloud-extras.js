@@ -125,15 +125,15 @@ async function autoPics(t){if((FMETA.off||{}).wpics||picBusy||!assets||readOnly|
  finally{picBusy=false}}
 
 /* ---------- historial de viajes de la carpeta, con borrar ---------- */
-function histHTML(up,past){const row=t=>{const[st]=tripState(t);return `<li class="hrow"><button type="button" class="hgo" data-trip="${esc(t.id)}"><span class="hph">${tripCover(t).replace('class="c" ','')}</span><span class="htx"><b>${esc(t.name||'Viaje')}</b><span class="meta">${esc(range(t))}${t.subtitle?' · '+esc(t.subtitle):''}</span></span><span class="hst">${esc(st)}</span></button><button type="button" class="hdel" data-tdel="${esc(t.id)}" title="Borrar este viaje" aria-label="Borrar ${esc(t.name||'viaje')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></li>`};
- return `${up.length?`<h3 class="lg">Próximos</h3><ul class="hist2">${up.map(row).join('')}</ul>`:''}${past.length?`<h3 class="lg">Ya vividos</h3><ul class="hist2">${past.map(row).join('')}</ul>`:''}${!up.length&&!past.length?'<p class="empty">Aún no hay viajes.</p>':''}`}
+function histHTML(up,past){const row=t=>{const[st]=tripState(t);return `<li class="hrow"><button type="button" class="hgo" data-trip="${esc(t.id)}"><span class="hph">${tripCover(t).replace('class="c" ','')}</span><span class="htx"><b>${esc(t.name||'Viaje')}</b><span class="meta">${esc(range(t))}${t.subtitle?' · '+esc(t.subtitle):''}</span></span><span class="hst">${esc(st)}</span></button><button type="button" class="hdup" data-tdup="${esc(t.id)}" title="Duplicar este viaje" aria-label="Duplicar ${esc(t.name||'viaje')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button type="button" class="hdel" data-tdel="${esc(t.id)}" title="Borrar este viaje" aria-label="Borrar ${esc(t.name||'viaje')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></li>`};
+ return `${remAll()}${up.length?`<h3 class="lg">Próximos</h3><ul class="hist2">${up.map(row).join('')}</ul>`:''}${past.length?`<h3 class="lg">Ya vividos</h3><ul class="hist2">${past.map(row).join('')}</ul>`:''}${!up.length&&!past.length?`<div class="first"><h3>Vuestro primer viaje</h3><ol><li><b>Crea el viaje</b> con el destino y las fechas.</li><li><b>Añade las reservas</b>: vuelos, alojamiento y restaurantes.</li><li><b>Planea cada día</b> y guarda los sitios que queréis ver.</li></ol><div class="first-b"><button type="button" class="btn" data-newtrip>Crear mi primer viaje</button><button type="button" class="btn alt" data-sample>Ver un viaje de ejemplo</button></div></div>`:''}`}
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdel]');if(!b)return;e.stopPropagation();const id=b.dataset.tdel,t=trips[id];if(!t)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.innerHTML='¿Borrar?';setTimeout(()=>{if(b.isConnected&&b.dataset.sure){render()}},4000);return}
  b.disabled=true;b.textContent='Borrando…';try{await W.deleteTrip(FID,id);for(const r of Object.keys(SH))if(r.includes('.'+id+'.')){delete SH[r];delete RAW[r];W.deleteTrip(FID,r).catch(()=>{})}delete trips[id];delete RAW[id];if(cur===id)cur=null;pick();home=true;render();toast(`«${t.name||'Viaje'}» borrado.`)}catch(err){toast('No se pudo borrar. Reintenta en un momento.');render()}},true);
 
 /* ---------- vistas por pestañas (abajo), como una app: Plan · Reservas · Lugares · Cuentas · Info ----------
    El viaje ya no es una tira larga: cada pestaña enseña solo sus secciones y el Plan enseña un día cada vez. */
-const VIEWS=[['plan','Plan',['hoy','wx','cal'],'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+const VIEWS=[['plan','Plan',['rem','hoy','wx','cal'],'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
  ['res','Reservas',['stay','log','food','docs'],'<path d="M4 8a2 2 0 0 0 0 4v4h16v-4a2 2 0 0 1 0-4V4H4z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2.5"/>'],
  ['lug','Lugares',['map','see','pics'],'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
  ['cue','Cuentas',['money','split'],'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.5"/>'],
@@ -147,13 +147,98 @@ function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  bar.innerHTML=`<div class="vbar-in">${VIEWS.filter(x=>x[0]==='plan'||x[0]==='info'||x[2].some(id=>!(FMETA.off||{})[id])).map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
  const OFF=FMETA.off||{},vis=VIEWS.filter(x=>x[2].some(id=>!OFF[id]&&(id!=='wfmore')));if(!vis.some(x=>x[0]===VIEW))VIEW='plan';
  const v=VIEWS.find(x=>x[0]===VIEW)||VIEWS[0],show=new Set(v[2].filter(id=>!OFF[id]));
- if(!$('#wfmore')){const nowB=(FMETA.off||{}).now?'':'<button type="button" class="btn sun" data-now>⚡ Modo ahora</button>';const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns">${nowB}<button type="button" class="btn" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
+ if(!$('#wfmore')){const nowB=(FMETA.off||{}).now?'':'<button type="button" class="btn sun" data-now>⚡ Modo ahora</button>';const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns">${nowB}<button type="button" class="btn" data-share>👪 Enlace para la familia</button><button type="button" class="btn alt" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
  let vh=$('#vhead');if(!vh){vh=document.createElement('div');vh.id='vhead';vh.className='vhead';app.insertBefore(vh,app.firstChild)}
  vh.innerHTML=`<span>${esc(t.name||'Viaje')} · ${esc(range(t))}</span><h2>${esc(v[1])}</h2>`;
- [...app.children].forEach(el=>{if(el===vh){el.hidden=VIEW==='plan';return}if(el.classList.contains('hero')){el.hidden=VIEW!=='plan';return}if(el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id)});
+ remPaint();[...app.children].forEach(el=>{if(el.id==='rem'){el.hidden=VIEW!=='plan'||!!el.dataset.empty;return}if(el===vh){el.hidden=VIEW==='plan';return}if(el.classList.contains('hero')){el.hidden=VIEW!=='plan';return}if(el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id)});
  if(VIEW==='plan'){if(!DAYSEL||!days(t).includes(DAYSEL))DAYSEL=pickDay(t);document.querySelectorAll('#cal .day').forEach(d=>d.hidden=d.id!=='d'+DAYSEL);document.querySelectorAll('#cal .wd').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go==='d'+DAYSEL)))}
  if(VIEW==='lug'&&typeof rmFit==='function')setTimeout(()=>{try{rmFit();drawMap()}catch(e){}},30)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){VIEW=b.dataset.view;sessionStorage.setItem('wf-view',VIEW);applyView();window.scrollTo(0,0);return}
  const g=e.target.closest('[data-go]');if(!g||!document.body.classList.contains('wfv'))return;const id=g.dataset.go;
  if(id.startsWith('d2')){e.stopImmediatePropagation();VIEW='plan';DAYSEL=id.slice(1);applyView();const w=$('#cal .week');w&&w.scrollIntoView({behavior:'smooth',block:'start'});return}
  const v=VIEWS.find(x=>x[2].includes(id));if(v&&v[0]!==VIEW){VIEW=v[0];applyView()}},true);
+
+/* ---------- diálogo sencillo reutilizable ---------- */
+let wfD=null;
+function wfDlg(html){if(!wfD){wfD=document.createElement('dialog');wfD.className='wfsd';document.body.appendChild(wfD);wfD.addEventListener('click',e=>{if(e.target===wfD||e.target.closest('[data-dclose]'))wfD.close()})}wfD.innerHTML=`<div class="wfs">${html}</div>`;if(!wfD.open)wfD.showModal();return wfD}
+const L10=t=>window.WFI18N?WFI18N.t(t):t;
+
+/* ---------- enlace de solo lectura para la familia ---------- */
+function shareBox(t){const link=W.shareLink(t.share),can=!!navigator.share;
+ return `<div class="wfs-lnk"><input type="text" readonly value="${esc(link)}" aria-label="Enlace"><div class="wfs-row" style="justify-content:flex-start;gap:8px">${can?`<button type="button" class="btn" data-shnat="${esc(link)}">Compartir</button>`:''}<button type="button" class="btn ${can?'alt':''}" data-shcopy="${esc(link)}">Copiar</button></div></div><p class="meta">Se actualiza sola cuando cambiáis el viaje.</p><div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-shoff>Dejar de compartir</button><button type="button" class="btn" data-dclose>Hecho</button></div>`}
+function shareOpen(){const t=T();if(!t)return;
+ wfDlg(`<h3>Enlace para la familia</h3><p class="meta">Quien tenga el enlace ve el plan día a día, los vuelos, el alojamiento y los sitios, sin poder cambiar nada y sin crearse una cuenta. No se ven localizadores, números de reserva, cuentas, documentos ni fotos.</p><div id="shBox">${t.share?shareBox(t):`<div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="button" class="btn" data-shon>Crear enlace</button></div>`}</div><p class="wfs-msg" id="shMsg" role="status"></p>`)}
+let shT={};
+function shareSync(tid,o){if(!o||!o.share)return;clearTimeout(shT[tid]);shT[tid]=setTimeout(()=>W.shareTrip(FID,tid,o,o.share).catch(()=>{}),1500)}
+document.addEventListener('click',async e=>{
+ if(e.target.closest('[data-share]')){shareOpen();return}
+ if(!wfD||!wfD.contains(e.target))return;const t=T();
+ if(e.target.closest('[data-shon]')){const b=e.target.closest('[data-shon]');b.disabled=true;b.textContent='Creando…';try{t.share=await W.shareTrip(FID,t.id,t,null);save(t);$('#shBox').innerHTML=shareBox(t)}catch(err){$('#shMsg').textContent=err.message||String(err);b.disabled=false;b.textContent='Crear enlace'}return}
+ if(e.target.closest('[data-shoff]')){try{await W.unshare(t.share.id)}catch(err){}delete t.share;save(t);wfD.close();toast('Enlace desactivado: ya no se puede abrir.');return}
+ const c=e.target.closest('[data-shcopy]');if(c){try{await navigator.clipboard.writeText(c.dataset.shcopy);c.textContent=L10('Copiado')}catch(err){wfD.querySelector('input[readonly]').select()}return}
+ const n=e.target.closest('[data-shnat]');if(n){try{await navigator.share({title:t.name||'Viaje',text:(t.name||'Nuestro viaje')+' · Wayfold',url:n.dataset.shnat})}catch(err){}return}
+});
+
+/* ---------- nuevo viaje guiado, viaje de ejemplo y duplicar ---------- */
+const slug=(n,s)=>((n||'viaje').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'viaje')+'-'+(s||'').slice(0,4)+'-'+Math.random().toString(36).slice(2,6);
+function newTripOpen(){const P=(FMETA.people||[]);
+ wfDlg(`<h3>Nuevo viaje</h3><p class="meta">Tres datos y listo. Luego lo completas: vuelos, alojamiento, planes y sitios.</p>
+ <form id="ntf" class="wfs-f"><label>¿A dónde vais?<input name="name" required maxlength="60" placeholder="Lisboa"></label>
+ <div class="wfs-2"><label>Desde<input type="date" name="start" required></label><label>Hasta<input type="date" name="end" required></label></div>
+ ${P.length?`<fieldset class="wfs-who"><legend>¿Quién viaja?</legend>${P.map((p,i)=>`<label><input type="checkbox" name="who" value="${esc(p.name)}" checked><span>${esc(p.name)}</span></label>`).join('')}</fieldset>`:''}
+ <label>Lema (opcional)<input name="subtitle" maxlength="80" placeholder="Pasteis de nata y tranvías"></label>
+ <p class="wfs-msg" id="ntMsg" role="alert"></p>
+ <div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Crear viaje</button></div></form>`);
+ const f=$('#ntf');f.start.addEventListener('change',()=>{if(!f.end.value||f.end.value<f.start.value)f.end.value=f.start.value});f.name.focus()}
+function addTrip(t){trips[t.id]=t;cur=t.id;home=false;location.hash=t.id;save(t);VIEW='plan';sessionStorage.setItem('wf-view','plan');render();window.scrollTo(0,0)}
+document.addEventListener('click',e=>{if(e.target.closest('#newTrip,[data-newtrip]')){e.stopImmediatePropagation();e.preventDefault();newTripOpen()}},true);
+document.addEventListener('submit',e=>{if(e.target.id==='ntf'){e.preventDefault();const f=e.target;if(f.end.value<f.start.value){$('#ntMsg').textContent=L10('La vuelta no puede ser antes de la ida.');return}
+  const who=[...f.querySelectorAll('[name=who]:checked')].map(x=>x.value);const name=f.name.value.trim();
+  addTrip({id:slug(name,f.start.value),name,start:f.start.value,end:f.end.value,subtitle:f.subtitle.value.trim(),travellers:who.join(', ').replace(/, ([^,]*)$/,' y $1'),events:[],flights:[],hotels:[],restaurants:[],places:[],photos:[]});wfD.close();toast(L10('Viaje creado. Empieza por los vuelos o el alojamiento en Reservas.'))}
+ if(e.target.id==='dupf'){e.preventDefault();const f=e.target,src=trips[f.dataset.src];if(!src)return;const t=dupTrip(src,f.name.value.trim(),f.start.value);addTrip(t);wfD.close();toast(L10('Viaje duplicado con las fechas nuevas.'))}});
+function shiftDates(o,delta){if(Array.isArray(o))return o.map(x=>shiftDates(x,delta));if(o&&typeof o==='object'){const r={};for(const k in o)r[k]=shiftDates(o[k],delta);return r}
+ if(typeof o==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o)){const d=pd(o);d.setDate(d.getDate()+delta);return iso(d)}return o}
+function dupTrip(src,name,start){const c=JSON.parse(JSON.stringify(src));['share','photos','diary','cover','sample'].forEach(k=>delete c[k]);if(c.deco)delete c.deco.days;
+ ['todos','packing'].forEach(k=>(c[k]||[]).forEach(x=>{x.done=false}));(c.flights||[]).forEach(x=>{delete x.conf;delete x.depWas;delete x.arrWas});(c.hotels||[]).forEach(x=>{delete x.conf;delete x.room});
+ const delta=start&&src.start?Math.round((pd(start)-pd(src.start))/864e5):0;const t=delta?shiftDates(c,delta):c;t.name=name||src.name;t.id=slug(t.name,t.start);if(t.budget){(t.budget.items||[]).forEach(x=>{delete x.paid})}return t}
+function dupOpen(id){const t=trips[id];if(!t)return;
+ wfDlg(`<h3>Duplicar «${esc(t.name||'Viaje')}»</h3><p class="meta">Se copia todo el plan (vuelos, alojamiento, planes y sitios) y se mueven las fechas. No se copian fotos, diario, localizadores ni números de reserva.</p>
+ <form id="dupf" class="wfs-f" data-src="${esc(id)}"><label>Nombre<input name="name" required value="${esc(t.name||'')}"></label><label>Nueva fecha de ida<input type="date" name="start" value="${esc(t.start||'')}" required></label>
+ <div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Duplicar</button></div></form>`)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tdup]');if(b){e.stopPropagation();dupOpen(b.dataset.tdup)}},true);
+document.addEventListener('click',e=>{if(e.target.closest('[data-sample]')){e.stopImmediatePropagation();addTrip(sampleTrip());toast(L10('Este es un viaje de ejemplo. Bórralo cuando quieras desde el historial.'))}},true);
+const deepT=o=>Array.isArray(o)?o.map(deepT):o&&typeof o==='object'?Object.fromEntries(Object.entries(o).map(([k,v])=>[k,k==='id'||k==='kind'||k==='status'?v:deepT(v)])):typeof o==='string'?L10(o).split('\n').map(L10).join('\n'):o;
+const sampleTrip=()=>deepT(sampleTrip0());
+function sampleTrip0(){const d0=today();d0.setDate(d0.getDate()+30);const D=n=>{const d=new Date(d0);d.setDate(d.getDate()+n);return iso(d)};const P=(FMETA.people||[]).map(p=>p.name);const id=()=>Math.random().toString(36).slice(2,9);
+ return {id:'ejemplo-lisboa-'+Math.random().toString(36).slice(2,6),sample:true,name:'Lisboa',greeting:'Olá, Lisboa',subtitle:'Viaje de ejemplo · bórralo cuando quieras',start:D(0),end:D(3),travellers:P.join(', ').replace(/, ([^,]*)$/,' y $1'),utcOffset:0,
+  notes:'Lleva calzado cómodo: Lisboa son cuestas y adoquines.\nCompra la tarjeta Viva Viagem para metro, tranvía y barcos.\nLos pasteis de nata, mejor recién hechos.',
+  flights:[{id:id(),date:D(0),number:'TP1027',from:'MAD',to:'LIS',dep:'09:10',arr:'09:35',airline:'TAP',status:'pendiente'},{id:id(),date:D(3),number:'TP1028',from:'LIS',to:'MAD',dep:'18:40',arr:'21:00',airline:'TAP',status:'pendiente'}],
+  hotels:[{id:id(),name:'Casa do Bairro',city:'Bairro Alto',checkin:D(0),checkout:D(3),board:'Desayuno incluido',status:'pendiente',lat:38.7126,lng:-9.1449}],
+  restaurants:[{id:id(),name:'Taberna da Rua das Flores',city:'Chiado',date:D(0),time:'21:00',status:'pendiente',lat:38.7097,lng:-9.1435},{id:id(),name:'Time Out Market',city:'Cais do Sodré',date:D(1),time:'13:30',status:'pendiente',lat:38.7069,lng:-9.1458}],
+  places:[{id:id(),name:'Torre de Belém',kind:'otro',lat:38.6916,lng:-9.216},{id:id(),name:'Monasterio de los Jerónimos',kind:'otro',lat:38.6979,lng:-9.2063},{id:id(),name:'Mirador de Santa Luzia',kind:'pueblo',lat:38.7118,lng:-9.1302},{id:id(),name:'Sintra',kind:'naturaleza',lat:38.7976,lng:-9.3906}],
+  events:[{id:id(),date:D(0),time:'11:30',title:'Dejar maletas y paseo por Chiado',place:'Chiado',kind:'actividad'},{id:id(),date:D(0),time:'17:00',title:'Tranvía 28 hasta Alfama',place:'Alfama',kind:'traslado'},
+   {id:id(),date:D(1),time:'10:00',title:'Belém: torre, monasterio y pasteis',place:'Belém',kind:'actividad'},{id:id(),date:D(1),time:'19:30',title:'Atardecer en el mirador de Santa Luzia',place:'Mirador de Santa Luzia',kind:'actividad'},
+   {id:id(),date:D(2),time:'09:30',title:'Tren a Sintra y palacio da Pena',place:'Sintra',route:'Rossio > Sintra',kind:'actividad'},{id:id(),date:D(3),time:'11:00',title:'Mercado y últimas compras',place:'Baixa',kind:'actividad'}],
+  photos:[]}}
+
+/* ---------- avisos útiles: lo que viene en las próximas 48 horas ---------- */
+function remItems(t){const now=new Date(),lim=new Date(now.getTime()+48*36e5),out=[];const at=(d,h)=>{if(!d)return null;const x=pd(d);if(h){const[a,b]=String(h).split(':').map(Number);x.setHours(a||0,b||0)}else x.setHours(12);return x};
+ const when=x=>{const d0=today(),dd=Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-d0)/864e5);return dd===0?L10('Hoy'):dd===1?L10('Mañana'):fmt(iso(x))};
+ const push=(x,ic,txt,sub)=>{if(x&&x>=new Date(now.getTime()-2*36e5)&&x<=lim)out.push({x,ic,txt,sub})};
+ (t.flights||[]).forEach(f=>{const x=at(f.date,f.dep);if(!x)return;const h=(x-now)/36e5;push(x,'✈️',`${when(x)} sales a las ${f.dep} desde ${f.from||'—'}${f.number?' · '+f.number:''}`,h<=24&&h>0?'El check-in online suele estar abierto: hazlo y guarda la tarjeta de embarque.':h>24?'Mañana a estas horas abre el check-in online (suele ser 24 h antes).':'Llega al aeropuerto con tiempo.')});
+ (t.hotels||[]).forEach(o=>{push(at(o.checkin,'15:00'),'🛏️',`${when(at(o.checkin,'15:00'))} entráis en ${o.name}`,o.address||o.city||'');push(at(o.checkout,'11:00'),'🧳',`${when(at(o.checkout,'11:00'))} dejáis ${o.name}`,'La salida suele ser antes de las 11:00.')});
+ (t.restaurants||[]).forEach(r=>{if(r.time)push(at(r.date,r.time),'🍽️',`${when(at(r.date,r.time))} a las ${r.time}: ${r.name}`,r.city||'')});
+ (t.events||[]).forEach(v=>{if(v.time&&/traslado|coche|car|tren|bus|ferry/i.test((v.kind||'')+' '+v.title))push(at(v.date,v.time),'🚗',`${when(at(v.date,v.time))} a las ${v.time}: ${v.title}`,v.place||'')});
+ return out.sort((a,b)=>a.x-b.x).slice(0,5)}
+function remHTML(t){const L=remItems(t);if(!L.length)return '';return `<div class="wrap"><div class="rem"><h3>Próximamente</h3><ul>${L.map(r=>`<li><span class="ri">${r.ic}</span><span><b>${esc(r.txt)}</b>${r.sub?`<small>${esc(r.sub)}</small>`:''}</span></li>`).join('')}</ul></div></div>`}
+function remPaint(){const app=$('#app'),t=T();let r=$('#rem');if(home||!t||!app||!app.querySelector('.hero')){return}
+ if(!r){r=document.createElement('section');r.id='rem';r.className='band remb';const h=app.querySelector('.hero');h.after(r)}r.innerHTML=remHTML(t);r.dataset.empty=r.innerHTML?'':'1'}
+function remAll(){const L=Object.values(trips).flatMap(t=>remItems(t).map(x=>({...x,trip:t})));if(!L.length)return '';L.sort((a,b)=>a.x-b.x);
+ return `<div class="rem"><h3>Próximamente</h3><ul>${L.slice(0,5).map(r=>`<li><span class="ri">${r.ic}</span><span><b>${esc(r.txt)}</b><small>${esc(r.trip.name||'')}${r.sub?' · '+esc(r.sub):''}</small></span></li>`).join('')}</ul></div>`}
+
+/* ---------- sin conexión ---------- */
+if('serviceWorker'in navigator)navigator.serviceWorker.register('../wf-sw.js').catch(()=>{});
+let offBar=null;
+addEventListener('wf-net',e=>{const off=e.detail&&e.detail.offline;if(off){if(!offBar){offBar=document.createElement('div');offBar.className='offbar';offBar.setAttribute('role','status');document.body.appendChild(offBar)}offBar.textContent=L10('Sin conexión: ves la copia guardada en este dispositivo. Lo que cambies se enviará al volver la red.');offBar.hidden=false}else if(offBar){offBar.hidden=true;toast(L10('Conexión recuperada: cambios enviados.'))}});
+/* para pruebas automáticas */
+window.WFX={get t(){return T()},save:t=>save(t),render:()=>render(),get trips(){return trips},open(id){cur=id;home=false;render()},home(){home=true;render()},pending:()=>W.pendingCount(FID),get people(){return FMETA.people||[]}};
