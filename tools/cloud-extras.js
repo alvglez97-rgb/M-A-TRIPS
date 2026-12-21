@@ -70,7 +70,7 @@ function wxOf(t,d){const s=wxSpot(t,d);if(!s)return null;const w=WX['wx.'+s.lat+
 const deg=v=>v==null?'–':Math.round(v)+'°';
 const snowTxt=w=>[w.sn>=.5?`${Math.round(w.sn)} cm nuevos`:'',w.sd>0.05?`${w.sd>=1?w.sd.toFixed(1).replace('.',',')+' m':Math.round(w.sd*100)+' cm'} de nieve`:''].filter(Boolean).join(' · ');
 function wxHTML(t){if(!wxSpots(t).length)return '';return `<section class="band" id="wx"><div class="wrap"><div class="sh"><div><h2>Tiempo y nieve</h2><p>Previsión día a día donde dormís cada noche. Se actualiza sola cada hora; los días aparecen unas dos semanas antes.</p></div><button type="button" class="btn sun" data-now>⚡ Modo ahora</button></div><div class="wxg" id="wxg"></div><p class="meta wxc">Datos: <a href="https://open-meteo.com" target="_blank" rel="noopener">Open-Meteo</a></p></div></section>`}
-function wxPaint(){const t=T();if(!t||!W)return;const fill=()=>{const g=$('#wxg');if(g){const first=days(t).find(d=>pd(d)>=today())||days(t)[0];g.innerHTML=days(t).map(d=>{const w=wxOf(t,d),x=pd(d),s=wxSpot(t,d);if(!w)return `<div class="wxc0"><span class="wxd">${esc(DIA[x.getDay()].slice(0,3))} ${x.getDate()}</span><span class="wxe">·</span><span class="meta">${pd(d)<today()?'Ya pasó':'Aún sin previsión'}</span><span class="meta">${esc(s?s.name:'')}</span></div>`;const sn=snowTxt(w);
+function wxPaint(){const t=T();if(!t||!W||(FMETA.off||{}).wx)return;const fill=()=>{const g=$('#wxg');if(g){const first=days(t).find(d=>pd(d)>=today())||days(t)[0];g.innerHTML=days(t).map(d=>{const w=wxOf(t,d),x=pd(d),s=wxSpot(t,d);if(!w)return `<div class="wxc0"><span class="wxd">${esc(DIA[x.getDay()].slice(0,3))} ${x.getDate()}</span><span class="wxe">·</span><span class="meta">${pd(d)<today()?'Ya pasó':'Aún sin previsión'}</span><span class="meta">${esc(s?s.name:'')}</span></div>`;const sn=snowTxt(w);
    return `<div class="wxc0${d===first?' now':''}${sn?' snow':''}"><span class="wxd">${esc(DIA[x.getDay()].slice(0,3))} ${x.getDate()}</span><span class="wxe" title="${esc(wmo(w.c)[1])}">${wmo(w.c)[0]}</span><b>${deg(w.hi)} <small>${deg(w.lo)}</small></b><span class="meta">${esc(wmo(w.c)[1])}${w.pp>=30?' · '+w.pp+'%':''}</span>${sn?`<span class="wxs">❄️ ${esc(sn)}</span>`:''}<span class="meta">${esc(w.spot)}</span></div>`}).join('')}
   document.querySelectorAll('[data-wxd]').forEach(el=>{const w=wxOf(t,el.dataset.wxd);el.innerHTML=w?`${wmo(w.c)[0]} ${deg(w.hi)}/${deg(w.lo)}${w.sn>=.5?` · ❄️ ${Math.round(w.sn)} cm`:''}`:''});if($('#nowov'))nowPaint()};
  fill();if(!wxBusy)wxBusy=wxLoad(t).then(()=>{wxBusy=null;if(T()===t)fill()})}
@@ -116,7 +116,7 @@ async function wikiPic(q,name,strict){const want=keyW(name),ok2=new Set(keyW(q))
    return{src:p.thumbnail.source,page:`https://${lang}.wikipedia.org/wiki/${encodeURIComponent(p.title.replace(/ /g,'_'))}`,title:p.title}}}catch(e){fail++}}
  return fail?{fail:1}:null}
 let picBusy=false;
-async function autoPics(t){if(picBusy||!assets||readOnly||!t)return;picBusy=true;let n=0;
+async function autoPics(t){if((FMETA.off||{}).wpics||picBusy||!assets||readOnly||!t)return;picBusy=true;let n=0;
  try{const todo=[];for(const k of ['places','hotels','restaurants'])for(const o of t[k]||[]){const has=k==='hotels'?hImgs(o).length:o.img;if(!has&&!o.wpic&&o.name)todo.push([k,o])}
   for(const[k,o]of todo.slice(0,15)){const name=String(o.name).split(':')[0].trim(),city=String(o.city||'').split('·')[0].trim(),q=k==='places'?name:`${name} ${city}`.trim();
    let w=await wikiPic(q,name,k!=='places');if(!w&&k==='hotels'&&q!==name)w=await wikiPic(name,name,true);if(w&&w.fail)break;o.wpic=1;
@@ -142,11 +142,12 @@ let VIEW=sessionStorage.getItem('wf-view')||'plan',DAYSEL=null;
 function pickDay(t){const ds=days(t),td=iso(today());return ds.includes(td)?td:(ds.find(d=>pd(d)>=today())||ds[0])}
 function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  if(home||!t||!app.querySelector('.hero')){if(bar)bar.remove();document.body.classList.remove('wfv');return}
- document.body.classList.add('wfv');
+ document.body.classList.add('wfv');document.body.classList.toggle('wf-nonow',!!(FMETA.off||{}).now);
  if(!bar){bar=document.createElement('nav');bar.id='vbar';bar.className='vbar';bar.setAttribute('aria-label','Secciones del viaje');document.body.appendChild(bar)}
- bar.innerHTML=`<div class="vbar-in">${VIEWS.map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
- const v=VIEWS.find(x=>x[0]===VIEW)||VIEWS[0],show=new Set(v[2]);
- if(!$('#wfmore')){const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns"><button type="button" class="btn sun" data-now>⚡ Modo ahora</button><button type="button" class="btn" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
+ bar.innerHTML=`<div class="vbar-in">${VIEWS.filter(x=>x[0]==='plan'||x[0]==='info'||x[2].some(id=>!(FMETA.off||{})[id])).map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
+ const OFF=FMETA.off||{},vis=VIEWS.filter(x=>x[2].some(id=>!OFF[id]&&(id!=='wfmore')));if(!vis.some(x=>x[0]===VIEW))VIEW='plan';
+ const v=VIEWS.find(x=>x[0]===VIEW)||VIEWS[0],show=new Set(v[2].filter(id=>!OFF[id]));
+ if(!$('#wfmore')){const nowB=(FMETA.off||{}).now?'':'<button type="button" class="btn sun" data-now>⚡ Modo ahora</button>';const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns">${nowB}<button type="button" class="btn" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
  let vh=$('#vhead');if(!vh){vh=document.createElement('div');vh.id='vhead';vh.className='vhead';app.insertBefore(vh,app.firstChild)}
  vh.innerHTML=`<span>${esc(t.name||'Viaje')} · ${esc(range(t))}</span><h2>${esc(v[1])}</h2>`;
  [...app.children].forEach(el=>{if(el===vh){el.hidden=VIEW==='plan';return}if(el.classList.contains('hero')){el.hidden=VIEW!=='plan';return}if(el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id)});

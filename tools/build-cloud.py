@@ -23,14 +23,14 @@ assert "../ma-trips/lib/jspdf" in s
 
 # configuración de la carpeta
 rep("const FOLDER='ma-trips',FOLDER_NAME='M&A TRIPS',SEALED=false;",
-    "const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,RAW={};\n"
+    "const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};\n"
     "const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');\n"
     "const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};")
 s = re.sub(r"const AVI=\{[^}]*\};const AV=\{\};Object\.keys\(AVI\)[^\n]*?\}\)\);",
     "const AV={get mf(){return IMG((PEOPLE()[0]||{}).face)},get af(){return IMG((PEOPLE()[1]||{}).face)},get maria(){return IMG((PEOPLE()[0]||{}).full)},get alvaro(){return IMG((PEOPLE()[1]||{}).full)}};\n"
     "const duo=c=>{const a=[AV.maria,AV.alvaro].filter(Boolean);return a.length?`<div class=\"${c}\" aria-hidden=\"true\">${a.map(u=>`<img src=\"${u}\" alt=\"\">`).join('')}</div>`:''};", s, count=1)
 assert 'get mf()' in s
-rep("const stk=(who,e,txt)=>{", "const stk=(who,e,txt)=>{if(!AV.mf||(who!=='m'&&!AV.af))return '';txt=pn(txt);")
+rep("const stk=(who,e,txt)=>{", "const stk=(who,e,txt)=>{if((FMETA.off||{}).stk)return '';if(!AV.mf||(who!=='m'&&!AV.af))return '';txt=pn(txt);")
 rep('<div class="duo" aria-hidden="true"><img src="${AV.maria}" alt=""><img src="${AV.alvaro}" alt=""></div>', "${duo('duo')}")
 rep('<div class="pduo" aria-hidden="true"><img src="${AV.maria}" alt=""><img src="${AV.alvaro}" alt=""></div>', "${duo('pduo')}")
 rep('<h1>M&amp;A<span>TRIPS</span></h1><p>Los viajes de Maria y Alvaro: todo lo que planeamos, dónde dormimos, lo que vemos y lo que recordamos.</p>',
@@ -112,6 +112,7 @@ rep("const FID=new URLSearchParams", "(()=>{const B='@@BUILD@@',k='wf-build-relo
 a = s.index(" vDoc=null;\n let remote=null;")
 b = s.index(" useLocal=true;persist();pick();status('');render();\n})();") + len(" useLocal=true;persist();pick();status('');render();\n})();")
 s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No se pudo cargar Wayfold.');return}
+ try{IC=await import('../shared/icon.js');document.head.insertAdjacentHTML('beforeend',`<style>${IC.ICON_CSS}</style>`)}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
@@ -134,7 +135,13 @@ rep("document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock')
 rep("function persist(){", r"""/* ---------- Ajustes de la carpeta ---------- */
 let setD=null;
 function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];
+ const off=FMETA.off||{},sw=(k,l,d)=>`<label class="wfs-sw"><input type="checkbox" data-soff="${k}"${off[k]?'':' checked'}><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></label>`;
  return `<div class="wfs"><h3>Ajustes de ${esc(FOLDER_NAME)}</h3>
+ <h4>Carpeta</h4><div class="wfs-f"><label>Nombre<input value="${esc(FMETA.name||'')}" data-fname maxlength="24" placeholder="VX TRIPS"></label><label>Frase de portada<input value="${esc(FMETA.tagline||'')}" data-ftag maxlength="140" placeholder="Lo que planeamos, dónde dormimos y lo que recordamos."></label>
+ <div class="wfs-col">${(IC?Object.entries(IC.GRADS):[]).map(([k,g])=>`<button type="button" data-fcol="${k}" title="${k}" aria-label="Color ${k}" aria-pressed="${JSON.stringify(FMETA.g)===JSON.stringify(g)}" style="background:linear-gradient(135deg,${g.join(',')})"></button>`).join('')}</div>
+ <div class="wfs-ic" id="wfsIc">${IC?IC.iconHTML(FMETA):''}</div></div>
+ <h4>Secciones</h4><p class="meta">Apaga lo que no uséis en esta carpeta; se puede volver a encender cuando queráis y no se borra nada.</p>
+ <div class="wfs-sws">${sw('money','Presupuesto','Lo previsto y lo pagado del viaje')}${sw('split','Cuentas del grupo','Quién pagó qué y quién debe a quién')}${sw('wx','Tiempo y nieve','Previsión de cada día')}${sw('now','Modo ahora','Pantalla rápida para durante el viaje')}${sw('docs','Documentos','Pasaportes, billetes y reservas cifrados')}${sw('prep','Preparativos','Pendientes y maleta')}${sw('pics','Fotos','Álbum del viaje')}${sw('hist','Historia y curiosidades','')}${sw('cont','Contactos','')}${sw('wpics','Fotos automáticas','Busca en Wikipedia la foto de cada sitio sin foto')}${sw('stk','Pegatinas con frases','Las caras con frases en cada sección')}</div>
  <h4>Personajes</h4><p class="meta">Las caras que aparecen en las pegatinas con frases (los dos primeros). Sube una cara redonda y, si quieres, la ilustración de cuerpo entero.</p>
  <div class="wfs-cast">${c.map((p,i)=>`<div class="wfs-p"><span class="wfs-av">${p.face?`<img src="${IMG(p.face)}" alt="">`:'🙂'}</span><input value="${esc(p.name)}" data-cname="${i}" aria-label="Nombre"><label class="btn alt sm">Cara<input type="file" accept="image/*" data-cface="${i}" hidden></label><label class="btn alt sm">Cuerpo<input type="file" accept="image/*" data-cfull="${i}" hidden></label><button type="button" class="x" data-cdel="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
  <button type="button" class="btn alt" data-cadd>+ Personaje</button>
@@ -150,10 +157,14 @@ document.addEventListener('click',async e=>{
  if(!setD||!setD.contains(e.target))return;
  if(e.target.closest('[data-sclose]')){setD.close();return}
  if(e.target.closest('[data-cadd]')){FMETA.cast=(FMETA.cast||[]).concat({name:'Nuevo'});setPaint();await setSave();return}
+ const fc=e.target.closest('[data-fcol]');if(fc&&IC){FMETA.g=IC.GRADS[fc.dataset.fcol];document.documentElement.style.setProperty('--wfg',`linear-gradient(135deg,${FMETA.g.join(',')})`);setPaint();await setSave('Color cambiado.');return}
  const cd=e.target.closest('[data-cdel]');if(cd){FMETA.cast.splice(+cd.dataset.cdel,1);setPaint();await setSave();return}
  const sd=e.target.closest('[data-sdel]');if(sd){const[a]=FMETA.stickers.splice(+sd.dataset.sdel,1);setPaint();await setSave();W.deleteImg(FID,a).catch(()=>{});return}
 });
 document.addEventListener('change',async e=>{if(!setD||!setD.contains(e.target))return;const t=e.target;
+ if(t.dataset.soff!==undefined){FMETA.off=FMETA.off||{};if(t.checked)delete FMETA.off[t.dataset.soff];else FMETA.off[t.dataset.soff]=true;await setSave();return}
+ if(t.dataset.fname!==undefined){const n=t.value.trim();if(!n)return;FMETA.name=n;Object.assign(FMETA,IC?IC.splitName(n):{});FOLDER_NAME=n;document.title=n;paintFaces();$('#wfsIc').innerHTML=IC?IC.iconHTML(FMETA):'';await setSave('Nombre cambiado.');return}
+ if(t.dataset.ftag!==undefined){FMETA.tagline=t.value.trim();await setSave();return}
  if(t.dataset.sfor!==undefined){FMETA.stickerFor=FMETA.stickerFor||{};if(t.value)FMETA.stickerFor[t.dataset.sfor]=t.value;else delete FMETA.stickerFor[t.dataset.sfor];await setSave();return}
  if(t.dataset.cname!==undefined){FMETA.cast[+t.dataset.cname].name=t.value.trim()||'Sin nombre';await setSave();return}
  const fi=t.dataset.cface??t.dataset.cfull;if(fi!==undefined&&t.files[0]){$('#wfsMsg').textContent='Subiendo…';const id=await upPlain(t.files[0]);FMETA.cast[+fi][t.dataset.cface!==undefined?'face':'full']=id;setPaint();await setSave();return}
@@ -166,6 +177,10 @@ rep("</style>\n</head>", """.wfsd{border:0;border-radius:22px;padding:0;width:mi
 .wfs-av{width:44px;height:44px;border-radius:50%;overflow:hidden;display:grid;place-items:center;background:var(--panel);font-size:22px}.wfs-av img{width:100%;height:100%;object-fit:cover}
 .wfs .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;cursor:pointer}.wfs label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .wfs-stk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.wfs-stk span{position:relative}.wfs-stk span{display:flex;flex-direction:column;gap:4px;width:96px}.wfs-stk select{font:inherit;font-size:12px;width:96px}.wfs-stk img{width:96px;height:84px;object-fit:contain;background:var(--panel);border-radius:10px}.wfs-stk .x{position:absolute;top:-6px;right:-6px}
+.wfs-f{display:grid;gap:10px}.wfs-f label{display:grid;gap:4px;font-weight:600}.wfs-f input{font:inherit;font-weight:400;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
+.wfs-col{display:flex;gap:8px;flex-wrap:wrap}.wfs-col button{width:38px;height:38px;border-radius:10px;border:3px solid transparent;cursor:pointer}.wfs-col button[aria-pressed=true]{border-color:var(--ink)}
+.wfs-ic{width:96px}.wfs-ic .wfi{border-radius:22%}
+.wfs-sws{display:grid;gap:2px}.wfs-sw{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.wfs-sw input{width:22px;height:22px;flex:none;accent-color:var(--ink)}.wfs-sw span{display:flex;flex-direction:column}.wfs-sw small{color:var(--mute);font-size:13px}
 .wfs-msg{min-height:1.3em;color:var(--mute)}.wfs-row{display:flex;justify-content:flex-end}
 </style>
 </head>""")

@@ -149,7 +149,7 @@ import * as W from './shared/wayfold.js';
 import { iconHTML, ICON_CSS, GRADS, splitName } from './shared/icon.js';
 document.head.insertAdjacentHTML('beforeend',`<style>${ICON_CSS}</style>`);
 const $=q=>document.querySelector(q);
-(()=>{const B='p15',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='p16',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
 let LIST=[],ME='';
