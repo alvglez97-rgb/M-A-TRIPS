@@ -81,6 +81,26 @@ rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-extras.css'), e
 rep("const pic=(k,o)=>o.img?`<img src=\"${esc(IMG(o.img))}\" alt=\"\" loading=\"lazy\">`:artSVG(defArt(k,o));", "const pic=(k,o)=>o.img?`<img src=\"${esc(IMG(o.img))}\" alt=\"\" loading=\"lazy\">${o.imgBy?`<small class=\"wcr\">${esc(o.imgBy)}</small>`:''}`:artSVG(defArt(k,o));")
 rep('<figure class="stay-hero"><img src="${esc(IMG(im[0].id))}" alt="${esc(im[0].c||h.name)}">', '<figure class="stay-hero"><img src="${esc(IMG(im[0].id))}" alt="${esc(im[0].c||h.name)}">${h.imgBy&&im[0].id===h.img?`<small class="wcr">${esc(h.imgBy)}</small>`:\'\'}')
 rep("data.img=a.id}catch(err){toast('La foto no se pudo subir.')}", "data.img=a.id;data.imgBy='';data.imgSrc=''}catch(err){toast('La foto no se pudo subir.')}")
+# cabecera con iconos en vez de cajas
+SV=lambda d:'<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'
+IC={'grid':'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/>',
+ 'plus':'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>','home':'<path d="M3.5 11 12 4l8.5 7"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>',
+ 'set':'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>','out':'<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h11"/>'}
+ib=lambda k,lab:SV(IC[k])+'<span>'+lab+'</span>'
+rep('<button class="tchip" id="newTrip" type="button">+ Nuevo viaje</button>', '<button class="ib" id="newTrip" type="button" title="Nuevo viaje" aria-label="Nuevo viaje">'+ib('plus','Nuevo')+'</button>')
+rep('<a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a>', '<a class="ib" href="../" title="Volver a Wayfold, el portal de carpetas" aria-label="Wayfold">'+ib('home','Wayfold')+'</a>')
+rep('<button class="tchip" id="wfSet" type="button" hidden>Ajustes</button>', '<button class="ib" id="wfSet" type="button" hidden title="Ajustes de la carpeta" aria-label="Ajustes">'+ib('set','Ajustes')+'</button>')
+rep('<button class="tchip" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo">Salir</button>', '<button class="ib" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo" aria-label="Salir">'+ib('out','Salir')+'</button>')
+rep('`<button class="backhome" type="button" data-home>← Todos los viajes</button>`+list.map(t=>`<button class="tchip" type="button"', '`<button class="ib" type="button" data-home title="Todos los viajes" aria-label="Todos los viajes">'+ib('grid','Viajes').replace('`','')+'</button>`+list.map(t=>`<button class="ttab" type="button"')
+rep("</style>\n</head>", """.top{gap:6px 14px;align-items:center}
+.ib{display:inline-flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-width:52px;min-height:48px;padding:4px 6px;border:0;border-radius:12px;background:none;color:#fff;font:inherit;font-size:11px;letter-spacing:.02em;text-decoration:none;cursor:pointer;opacity:.85}
+.ib:hover,.ib:focus-visible{opacity:1;background:#ffffff1a}.ib[hidden]{display:none}.ib svg{display:block}
+.ttab{border:0;background:none;color:#ffffffb0;font:inherit;font-size:16px;padding:10px 4px;min-height:44px;border-bottom:2px solid transparent;cursor:pointer}
+.ttab:hover{color:#fff}.ttab[aria-current=true]{color:#fff;font-weight:700;border-bottom-color:var(--wfg-solid,#fff)}
+.wfnav{gap:2px}
+@media(max-width:600px){.top .brand{flex:1 1 100%}.ib{min-width:46px}.wfnav{margin-left:auto}}
+</style>
+</head>""")
 # arranque: carpeta en Supabase
 a = s.index(" vDoc=null;\n let remote=null;")
 b = s.index(" useLocal=true;persist();pick();status('');render();\n})();") + len(" useLocal=true;persist();pick();status('');render();\n})();")
