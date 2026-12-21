@@ -70,7 +70,7 @@ rep("const DECO=t=>t.deco||{},", "const DECO=t=>{const d=t.deco||{},L=(FMETA.sti
 # extras: cuentas del grupo, tiempo y nieve, modo «ahora» (código en tools/cloud-extras.js)
 rep("${hz}\n<section class=\"band\" id=\"cal\">", "${hz}${wxHTML(t)}\n<section class=\"band\" id=\"cal\">")
 rep("${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${contHTML(t)}", "${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${splitHTML(t)}${contHTML(t)}")
-rep(" drawMap();cvUpdate();rmInit();navSpy();\n}", " drawMap();cvUpdate();rmInit();navSpy();wxPaint();autoPics(T());\n}")
+rep(" drawMap();cvUpdate();rmInit();navSpy();\n}", " drawMap();cvUpdate();rmInit();navSpy();applyView();wxPaint();autoPics(T());\n}")
 rep("<small>${h?'Noche en '+esc(h.name):''}</small>", "<small>${h?'Noche en '+esc(h.name):''}</small><span class=\"wxday\" data-wxd=\"${d}\"></span>")
 rep("<button type=\"button\" class=\"tocb\" data-toc aria-label=\"Índice\">☰</button>", "<button type=\"button\" class=\"tocb\" data-toc aria-label=\"Índice\">☰</button><button type=\"button\" class=\"nowb\" data-now>⚡ Ahora</button>")
 rep("[[hasHoy?'hoy':'cal','Resumen'],['map','Mapa'],", "[[hasHoy?'hoy':'cal','Resumen'],['wx','Tiempo'],['map','Mapa'],")

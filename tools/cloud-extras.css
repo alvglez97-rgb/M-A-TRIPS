@@ -36,3 +36,16 @@
 .hdel{flex:none;width:52px;border:0;border-left:1px solid var(--line);background:none;color:var(--mute);cursor:pointer;display:grid;place-items:center;font:inherit;font-size:13px}
 .hdel:hover{color:var(--red)}.hdel.sure{width:84px;background:var(--red);color:#fff;font-weight:700}
 @media(max-width:560px){.hst{display:none}.hph{width:72px;height:56px}.htx b{font-size:17px}}
+body.wfv{padding-bottom:calc(68px + env(safe-area-inset-bottom))}
+.vbar{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,#111 92%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);padding-bottom:env(safe-area-inset-bottom)}
+.vbar-in{max-width:760px;margin:0 auto;display:flex}
+.vbar button{flex:1;border:0;background:none;color:#ffffff99;font:inherit;font-size:11px;font-weight:600;letter-spacing:.02em;padding:9px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:3px;position:relative;cursor:pointer;min-height:60px}
+.vbar button[aria-current=true]{color:#fff}.vbar button[aria-current=true]::before{content:"";position:absolute;top:0;left:30%;right:30%;height:3px;background:var(--wfg,#d9b77a);border-radius:0 0 3px 3px}
+.vhead{padding:28px max(5vw,16px) 6px;max-width:1340px;margin:0 auto}.vhead span{color:var(--mute);font-size:14px}.vhead h2{margin:2px 0 0;font-family:"Cormorant Garamond",Georgia,serif;font-weight:500;font-size:clamp(40px,8vw,64px);line-height:1}
+body.wfv #cal .week{position:sticky;top:0;z-index:4;background:var(--bg);padding:8px 0;margin-bottom:8px;display:flex;overflow-x:auto;gap:8px;scrollbar-width:none;grid-template-columns:none}
+body.wfv #cal .week::-webkit-scrollbar{display:none}
+body.wfv #cal .wd{flex:none;min-width:72px}
+body.wfv #cal .wd[aria-current=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}body.wfv #cal .wd[aria-current=true] .z,body.wfv #cal .wd[aria-current=true] .c{color:inherit;opacity:.8}
+.morebtns{display:flex;flex-wrap:wrap;gap:10px}
+#wfmore{padding-top:18px;padding-bottom:6px}
+body.wfv .hero{min-height:min(58vh,520px)!important}

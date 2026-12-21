@@ -130,3 +130,29 @@ function histHTML(up,past){const row=t=>{const[st]=tripState(t);return `<li clas
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdel]');if(!b)return;e.stopPropagation();const id=b.dataset.tdel,t=trips[id];if(!t)return;
  if(!b.dataset.sure){b.dataset.sure=1;b.classList.add('sure');b.innerHTML='¿Borrar?';setTimeout(()=>{if(b.isConnected&&b.dataset.sure){render()}},4000);return}
  b.disabled=true;b.textContent='Borrando…';try{await W.deleteTrip(FID,id);for(const r of Object.keys(SH))if(r.includes('.'+id+'.')){delete SH[r];delete RAW[r];W.deleteTrip(FID,r).catch(()=>{})}delete trips[id];delete RAW[id];if(cur===id)cur=null;pick();home=true;render();toast(`«${t.name||'Viaje'}» borrado.`)}catch(err){toast('No se pudo borrar. Reintenta en un momento.');render()}},true);
+
+/* ---------- vistas por pestañas (abajo), como una app: Plan · Reservas · Lugares · Cuentas · Info ----------
+   El viaje ya no es una tira larga: cada pestaña enseña solo sus secciones y el Plan enseña un día cada vez. */
+const VIEWS=[['plan','Plan',['hoy','wx','cal'],'<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],
+ ['res','Reservas',['stay','log','food','docs'],'<path d="M4 8a2 2 0 0 0 0 4v4h16v-4a2 2 0 0 1 0-4V4H4z" transform="translate(0 2)"/><path d="M14 6v12" stroke-dasharray="2 2.5"/>'],
+ ['lug','Lugares',['map','see','pics'],'<path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>'],
+ ['cue','Cuentas',['money','split'],'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16.5" cy="14.5" r="1.5"/>'],
+ ['info','Info',['wfmore','prep','cont','info','hist','tips'],'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>']];
+let VIEW=sessionStorage.getItem('wf-view')||'plan',DAYSEL=null;
+function pickDay(t){const ds=days(t),td=iso(today());return ds.includes(td)?td:(ds.find(d=>pd(d)>=today())||ds[0])}
+function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
+ if(home||!t||!app.querySelector('.hero')){if(bar)bar.remove();document.body.classList.remove('wfv');return}
+ document.body.classList.add('wfv');
+ if(!bar){bar=document.createElement('nav');bar.id='vbar';bar.className='vbar';bar.setAttribute('aria-label','Secciones del viaje');document.body.appendChild(bar)}
+ bar.innerHTML=`<div class="vbar-in">${VIEWS.map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
+ const v=VIEWS.find(x=>x[0]===VIEW)||VIEWS[0],show=new Set(v[2]);
+ if(!$('#wfmore')){const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns"><button type="button" class="btn sun" data-now>⚡ Modo ahora</button><button type="button" class="btn" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
+ let vh=$('#vhead');if(!vh){vh=document.createElement('div');vh.id='vhead';vh.className='vhead';app.insertBefore(vh,app.firstChild)}
+ vh.innerHTML=`<span>${esc(t.name||'Viaje')} · ${esc(range(t))}</span><h2>${esc(v[1])}</h2>`;
+ [...app.children].forEach(el=>{if(el===vh){el.hidden=VIEW==='plan';return}if(el.classList.contains('hero')){el.hidden=VIEW!=='plan';return}if(el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id)});
+ if(VIEW==='plan'){if(!DAYSEL||!days(t).includes(DAYSEL))DAYSEL=pickDay(t);document.querySelectorAll('#cal .day').forEach(d=>d.hidden=d.id!=='d'+DAYSEL);document.querySelectorAll('#cal .wd').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go==='d'+DAYSEL)))}
+ if(VIEW==='lug'&&typeof rmFit==='function')setTimeout(()=>{try{rmFit();drawMap()}catch(e){}},30)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b){VIEW=b.dataset.view;sessionStorage.setItem('wf-view',VIEW);applyView();window.scrollTo(0,0);return}
+ const g=e.target.closest('[data-go]');if(!g||!document.body.classList.contains('wfv'))return;const id=g.dataset.go;
+ if(id.startsWith('d2')){e.stopImmediatePropagation();VIEW='plan';DAYSEL=id.slice(1);applyView();const w=$('#cal .week');w&&w.scrollIntoView({behavior:'smooth',block:'start'});return}
+ const v=VIEWS.find(x=>x[2].includes(id));if(v&&v[0]!==VIEW){VIEW=v[0];applyView()}},true);
