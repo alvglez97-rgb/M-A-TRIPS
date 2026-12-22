@@ -131,6 +131,7 @@ footer a{color:inherit}
 .ib{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:#ffffff1c;color:#fff;cursor:pointer}.ib:hover,.ib:focus-visible{background:#ffffff38}.ib svg{display:block}.ib span{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .dlg-in .inl{display:flex;gap:8px}.dlg-in .inl input{flex:1;min-width:0}.dlg-in .ok{font-size:13px;color:#1a7f4b;font-weight:600;margin-left:6px}
 .dlg-in details.sub summary{cursor:pointer;font-weight:600;margin:4px 0 8px}.dlg-in .pref{display:flex;gap:10px;align-items:center;margin:6px 0;font-weight:400}.dlg-in .pref input{width:20px;height:20px;flex:none}
+.fbtns{display:flex;gap:8px;flex-wrap:wrap}.lock.del{color:#c62828;border-color:#c6282855}
 </style>
 </head>
 <body>
@@ -161,7 +162,7 @@ import * as W from './shared/wayfold.js';
 import { iconHTML, ICON_CSS, GRADS, splitName } from './shared/icon.js';
 document.head.insertAdjacentHTML('beforeend',`<style>${ICON_CSS}</style>`);
 const $=q=>document.querySelector(q);
-(()=>{const B='p19',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='p20',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const LANG=()=>(window.WFI18N?WFI18N.lang():'es'),LOC=()=>LANG()==='en'?'en-GB':'es-ES',T=t=>window.WFI18N?WFI18N.t(t):t,setLang=l=>{window.WFI18N&&WFI18N.set(l)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
@@ -170,7 +171,7 @@ function loginHTML(msg){return `<section class="login"><div><h2>Entra en Wayfold
 <form id="lf" autocomplete="on"><label>Usuario<input type="text" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Contraseña<input type="password" name="pw" required autocomplete="current-password"></label><button type="submit">Entrar</button><p class="err" id="lmsg" role="alert">${esc(msg||'')}</p><p class="alt">¿Aún no tienes usuario? <a href="crear/">Créalo aquí</a>.<br><button type="button" class="out" id="forgot">¿Olvidaste la contraseña?</button></p></form></section>`}
 function recoverHTML(){return `<section class="login"><div><h2>Recupera tu cuenta</h2><p>Con el código de recuperación que guardaste al crear tu usuario puedes poner una contraseña nueva. No se pierde nada.</p></div>
 <form id="rf" autocomplete="on"><label>Usuario<input type="text" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label>Código de recuperación<input type="text" name="code" required autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"></label><label>Contraseña nueva<input type="password" name="pw" required minlength="10" autocomplete="new-password"></label><button type="submit">Poner contraseña nueva</button><p class="err" id="rmsg" role="alert"></p><p class="alt"><button type="button" class="out" id="back">← Volver a entrar</button></p></form></section>`}
-const card=f=>`<div class="folder"><a class="ic" href="f/?c=${esc(f.id)}" aria-label="Abrir ${esc(f.name)}">${iconHTML(f)}</a><div class="meta"><div><strong>${esc(f.name)}</strong><span>${esc((f.people||[]).map(p=>p.name).join(', '))}</span></div>${f.owner?`<button class="lock ghost" type="button" data-manage="${esc(f.id)}">Miembros</button>`:`<button class="lock ghost" type="button" data-leave="${esc(f.id)}">Salir</button>`}</div></div>`;
+const card=f=>`<div class="folder"><a class="ic" href="f/?c=${esc(f.id)}" aria-label="Abrir ${esc(f.name)}">${iconHTML(f)}</a><div class="meta"><div><strong>${esc(f.name)}</strong><span>${esc((f.people||[]).map(p=>p.name).join(', '))}</span></div><div class="fbtns">${f.owner?`<button class="lock ghost" type="button" data-manage="${esc(f.id)}">Miembros</button><button class="lock ghost del" type="button" data-fdel="${esc(f.id)}">Eliminar</button>`:`<button class="lock ghost" type="button" data-leave="${esc(f.id)}">Salir de la carpeta</button>`}</div></div></div>`;
 function foldersHTML(s){return `<div class="sh"><h2>Hola, ${esc(s.name)}</h2><p>${LIST.length?'Estas son tus carpetas.':'Crea tu primera carpeta para empezar a diseñar viajes.'}</p></div>${W.isOffline()?'<p class="nudge off">Sin conexión: ves la última copia guardada en este dispositivo.</p>':''}
 <div class="grid">${LIST.map(card).join('')}<button class="folder add" type="button" id="newF"><div class="ic"><b>+ Nueva carpeta</b><span>Ponle nombre y color, y añade a quien viaja contigo.</span></div></button></div>`}
 async function paint(msg){
@@ -240,7 +241,8 @@ document.addEventListener('click',async e=>{
  if(e.target.id==='forgot'){$('#me').innerHTML=recoverHTML();$('#rf').user.focus();return}
  if(e.target.id==='back'){paint();return}
  if(e.target.closest('#acct')){acctDlg();return}
- const lv=e.target.closest('[data-leave]');if(lv){if(!lv.dataset.sure){lv.dataset.sure=1;lv.textContent='Toca otra vez para salir';lv.classList.add('warn');return}lv.disabled=true;lv.textContent='Saliendo…';try{await W.leaveFolder(lv.dataset.leave);LIST=await W.folders();$('#me').innerHTML=foldersHTML(await W.session())}catch(err){lv.textContent=err.message||String(err)}return}
+ const fd=e.target.closest('[data-fdel]');if(fd){const f=LIST.find(x=>x.id===fd.dataset.fdel);if(!f)return;dlg(`<h3>Eliminar ${esc(f.name)}</h3><p class="hint">Se borran todos sus viajes, fotos y documentos para todos los miembros. No se puede deshacer.</p><form id="fdelf" data-id="${esc(f.id)}"><label>Escribe «${esc(f.name)}» para confirmar<input type="text" name="confirm" required autocapitalize="none" spellcheck="false"></label><p class="err" id="fdelmsg" role="alert"></p><div class="row"><button type="button" class="ghost" data-close>Cancelar</button><button type="submit" class="warn">Eliminar para siempre</button></div></form>`);return}
+ const lv=e.target.closest('[data-leave]');if(lv){if(!lv.dataset.sure){lv.dataset.sure=1;lv.textContent='Toca otra vez para confirmar';lv.classList.add('warn');return}lv.disabled=true;lv.textContent='Saliendo…';try{await W.leaveFolder(lv.dataset.leave);LIST=await W.folders();$('#me').innerHTML=foldersHTML(await W.session())}catch(err){lv.textContent=err.message||String(err)}return}
  if(e.target.closest('[data-rec]')){recDlg(false);return}
  const sl=e.target.closest('[data-setlang]');if(sl){setLang(sl.dataset.setlang);return}
  if(e.target.closest('[data-lang]')){setLang(LANG()==='en'?'es':'en');return}
