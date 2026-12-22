@@ -98,12 +98,12 @@ export async function folders() {
 }
 export async function folder(id) {
   const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
-  let { data: m, error } = await sb.from('members').select('folder_id,epk,salt,key,folders(id,owner,meta)').eq('user_id', s.id).eq('folder_id', id).maybeSingle();
+  let { data: m, error } = await sb.from('members').select('folder_id,epk,salt,key,folders(id,owner,meta,created_at)').eq('user_id', s.id).eq('folder_id', id).maybeSingle();
   if (error) { const ms = isNetErr(error) && await cget('m:' + s.id); if (ms) { setOff(true); m = ms.find(x => x.folder_id === id) || null } else throw err('No se pudo cargar la carpeta: ' + error.message, 'net') }
   else if (m) { setOff(false); const ms = (await cget('m:' + s.id)) || []; cput('m:' + s.id, ms.filter(x => x.folder_id !== id).concat(m)) }
   if (!m) throw err('No estás en esta carpeta.', 'not-member');
   const k = await folderKey(s, m);
-  return { id, owner: m.folders.owner === s.id, ...(await decJ(k.key, m.folders.meta)) };
+  return { id, owner: m.folders.owner === s.id, created: m.folders.created_at, ...(await decJ(k.key, m.folders.meta)) };
 }
 export async function createFolder(meta) {
   const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
@@ -115,13 +115,24 @@ export async function createFolder(meta) {
   if (error) throw err('No se pudo crear la carpeta: ' + error.message, 'net');
   keys.set(id, { raw, key }); return id;
 }
-export async function updateFolder(id, meta) {
+export async function updateFolder(id, full) {
+  const { id: _i, owner: _o, created: _c, ...meta } = full;
   const k = keys.get(id) || (await folder(id), keys.get(id));
   const enc = await encJ(k.key, meta);
   const { error } = await sb.from('folders').update({ meta: enc }).eq('id', id);
   if (error) throw err(isNetErr(error) ? 'Sin conexión: los ajustes se guardarán cuando vuelvas a tener red.' : 'No se pudo guardar la carpeta: ' + error.message, 'net');
   const s = await session(); if (s) { const ms = (await cget('m:' + s.id)) || []; ms.forEach(x => { if (x.folder_id === id && x.folders) x.folders.meta = enc }); cput('m:' + s.id, ms) }
 }
+/* Cambiar el nombre o la portada: parte de lo último guardado, para no pisar cambios de otros miembros.
+   Un campo con valor null se borra. */
+export async function editFolder(id, patch) {
+  const old = await folder(id), meta = { ...old, ...patch };
+  for (const k in patch) if (patch[k] === null) delete meta[k];
+  await updateFolder(id, meta);
+  if (old.coverImg && old.coverImg !== meta.coverImg) deleteImg(id, old.coverImg).catch(() => {});
+}
+/* Quién puede cambiar la carpeta: quien la creó y los administradores que nombró */
+export const canEditFolder = (f, uid) => !!(f.owner || (uid && (f.admins || []).includes(uid)));
 export async function deleteFolder(id) { const { error } = await sb.from('folders').delete().eq('id', id); if (error) throw err('No se pudo borrar: ' + error.message, 'net') }
 /* Añadir a alguien por su nombre de usuario (tiene que haberse creado el usuario antes).
    alias: el nombre con el que sale en los viajes (si no se pone, el de usuario) */
