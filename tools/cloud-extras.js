@@ -154,7 +154,7 @@ function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  bar.innerHTML=`<div class="vbar-in">${VIEWS.filter(x=>x[0]==='plan'||x[0]==='info'||(x[0]==='now'?!OFFS().now:x[2].some(id=>!OFFS()[id]))).map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
  const OFF=OFFS(),vis=VIEWS.filter(x=>x[2].some(id=>!OFF[id]&&(id!=='wfmore')));if(!vis.some(x=>x[0]===VIEW))VIEW='plan';
  const v=VIEWS.find(x=>x[0]===VIEW)||VIEWS[0],show=new Set(v[2].filter(id=>!OFF[id]));
- if(!$('#wfmore')){const nowB='';const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns">${nowB}<button type="button" class="btn" data-tset>⚙️ Secciones y pegatinas</button><button type="button" class="btn" data-share>👪 Enlace para la familia</button><button type="button" class="btn alt" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
+ if(!$('#wfmore')){const nowB='';const m=document.createElement('section');m.id='wfmore';m.className='band';m.innerHTML=`<div class="wrap"><div class="morebtns">${nowB}<button type="button" class="btn" data-share>👪 Enlace para la familia</button><button type="button" class="btn alt" data-pdf>Descargar PDF</button><button type="button" class="btn alt" data-ics>📅 Sincronizar con Calendario</button></div></div>`;app.appendChild(m)}
  let vh=$('#vhead');if(!vh){vh=document.createElement('div');vh.id='vhead';vh.className='vhead';app.insertBefore(vh,app.firstChild)}
  vh.innerHTML=`<span>${esc(t.name||'Viaje')} · ${esc(range(t))}</span><h2>${esc(VNAME[v[0]]||v[1])}</h2>`;
  remPaint();[...app.children].forEach(el=>{if(el.id==='rem'){el.hidden=VIEW!=='plan'||!!el.dataset.empty;return}if(el===vh){el.hidden=VIEW==='plan';return}if(el.classList.contains('hero')){el.hidden=VIEW!=='plan';return}if(el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id);const h=el.querySelector(':scope>.wrap>.sh h2,:scope>.wrap>h2');if(h)h.classList.toggle('wf-dup',h.textContent.trim()===vh.querySelector('h2').textContent.trim())});
@@ -199,7 +199,7 @@ function newTripOpen(){const P=(FMETA.people||[]);
  <p class="wfs-msg" id="ntMsg" role="alert"></p>
  <div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Crear viaje</button></div></form>`);
  const f=$('#ntf');f.start.addEventListener('change',()=>{if(!f.end.value||f.end.value<f.start.value)f.end.value=f.start.value});f.name.focus()}
-function addTrip(t){trips[t.id]=t;cur=t.id;home=false;location.hash=t.id;save(t);VIEW='plan';sessionStorage.setItem('wf-view','plan');render();window.scrollTo(0,0)}
+function addTrip(t){if(ME){t.creator=ME.uid;t.roles=Object.assign({},t.roles||{});delete t.roles[ME.uid]}trips[t.id]=t;cur=t.id;home=false;location.hash=t.id;save(t);VIEW='plan';sessionStorage.setItem('wf-view','plan');render();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{if(e.target.closest('#newTrip,[data-newtrip]')){e.stopImmediatePropagation();e.preventDefault();newTripOpen()}},true);
 document.addEventListener('submit',e=>{if(e.target.id==='ntf'){e.preventDefault();const f=e.target;if(f.end.value<f.start.value){$('#ntMsg').textContent=L10('La vuelta no puede ser antes de la ida.');return}
   const who=[...f.querySelectorAll('[name=who]:checked')].map(x=>x.value);const name=f.name.value.trim();
@@ -420,11 +420,18 @@ const isAirport=p=>/aeropuerto|airport|a[eé]roport|flughafen|aeroporto|空港|�
 /* ---------- administradores y modo viaje / modo editar ---------- */
 const FADM=()=>!!(FMETA.owner||(ME&&(FMETA.admins||[]).includes(ME.uid)));
 /* Quién edita: quien creó la carpeta siempre; en cada viaje, los que elija como editores */
-const ADM=()=>{if(FMETA.owner)return true;if(!ME)return false;const t=!home&&typeof T==='function'?T():null;if(t&&Array.isArray(t.editors))return t.editors.includes(ME.uid);return (FMETA.admins||[]).includes(ME.uid)};
+/* Papeles en cada viaje: administrador (quien lo creó y a quien él nombre), editor o solo lectura.
+   Quien creó la carpeta es administrador de todos sus viajes. */
+const FOWN=u=>!!u&&(u===FMETA.ownerUid||(FMETA.owner&&ME&&u===ME.uid));
+const ROLE=(t,u)=>{if(!t||!u)return 'read';if(FOWN(u)||u===t.creator)return 'admin';const r=(t.roles||{})[u];if(r)return r;
+ if(Array.isArray(t.editors))return t.editors.includes(u)?'editor':'read';return (FMETA.admins||[]).includes(u)?'editor':'read'};
+const CUR=()=>!home&&typeof T==='function'?T():null;
+const TADM=()=>{const t=CUR();return !!(t&&ME&&ROLE(t,ME.uid)==='admin')};
+const ADM=()=>{if(FMETA.owner)return true;if(!ME)return false;const t=CUR();if(t)return ROLE(t,ME.uid)!=='read';return (FMETA.admins||[]).includes(ME.uid)};
 let EDIT=localStorage.getItem('wf-edit-'+FID)!=='0';
 const EDITING=()=>ADM()&&EDIT;
 function adminsHTML(){const ps=FMETA.people||[];if(!ps.length)return '';
- return `<h4>Miembros con acceso</h4><p class="meta">Pueden abrir la carpeta y ver sus viajes. Quién viaja y quién puede editar se elige dentro de cada viaje (Info → Secciones y pegatinas). Para añadir o quitar miembros, ve al inicio y toca «Miembros».</p>
+ return `<h4>Miembros con acceso</h4><p class="meta">Pueden abrir la carpeta y ver sus viajes. Quién viaja y quién edita se elige en cada viaje: ábrelo y toca Ajustes. Para añadir o quitar miembros, ve al inicio y toca «Miembros».</p>
  <ul class="wfs-mem">${ps.map(p=>`<li><b>${esc(p.name)}</b><small>${p.uid===FMETA.ownerUid||(FMETA.owner&&ME&&p.uid===ME.uid)?'Creó la carpeta · edita todo':p.uid?'@'+esc(p.user||p.name):'Sin usuario'}</small></li>`).join('')}</ul>`}
 const PEN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 function applyMode(){if(FMETA.owner&&ME&&FMETA.ownerUid!==ME.uid&&W){FMETA.ownerUid=ME.uid;const{id:_i,owner:_o,...m}=FMETA;W.updateFolder(FID,m).catch(()=>{})}
@@ -444,37 +451,42 @@ const SECS=[['money','Presupuesto','Lo previsto y lo pagado'],['split','Cuentas 
 const STKP={tropical:['¡Pura vida!','Rumbo a {d}','Modo playa','Sol y sal','Modo aventura','Una más y nos vamos'],nieve:['Modo nieve','Rumbo a {d}','¡A por la pista!','¿Frío? ¡Qué va!','Après-ski','Una más y nos vamos'],japon:['Konnichiwa!','Rumbo a {d}','Modo ramen','Arigato!','Kawaii mode','Una más y nos vamos'],ciudad:['Rumbo a {d}','Perdidos en {d}','Modo turista','Café y paseo','Foto, foto, foto','Una más y nos vamos']};
 const STKE={tropical:['🌴','🌺','🌊','☀️','🦜','🥥'],nieve:['❄️','⛷️','🏔️','☃️','🧣','🔥'],japon:['🗻','🍣','🌸','⛩️','🍜','🎌'],ciudad:['🏙️','☕','📸','🗺️','🥐','🎒']};
 let tsD=null;
-function tsHTML(t){const off=t.off||FMETA.off||{},mine=(FMETA.stickers||[]).filter(a=>(FMETA.stickerFor||{})[a]===t.id),free=(FMETA.stickers||[]).filter(a=>!(FMETA.stickerFor||{})[a]);
- return `<div class="wfs"><h3>${esc(t.name||'Viaje')}: secciones y pegatinas</h3>
- ${tripPeopleHTML(t)}
- <h4>Secciones de este viaje</h4><p class="meta">Apaga lo que no uséis en este viaje. Se puede volver a encender y no se borra nada.</p>
+function tsHTML(t){const off=t.off||FMETA.off||{},mine=(FMETA.stickers||[]).filter(a=>(FMETA.stickerFor||{})[a]===t.id),free=(FMETA.stickers||[]).filter(a=>!(FMETA.stickerFor||{})[a]),ed=ADM();
+ return `<div class="wfs-trip"><h3 tabindex="-1" autofocus>${esc(t.name||'Viaje')}</h3><nav class="wfs-nav" aria-label="Secciones de ajustes">${[['ws-perm','Permisos'],['ws-who','Quién viaja'],...(ed?[['ws-secs','Secciones'],['ws-stk','Pegatinas']]:[]),['ws-fold','Carpeta']].map(([i,l])=>`<a href="#${i}" data-wsgo="${i}">${l}</a>`).join('')}</nav>
+ <section hidden>${tripPeopleHTML(t)}
+ </section>${ed?`<section class="wfs-sec" id="ws-secs"><h4>🧩 Secciones</h4><p class="meta">Apaga lo que no uséis en este viaje. Se puede volver a encender y no se borra nada.</p>
  <div class="wfs-sws">${SECS.map(([k,l,d])=>`<label class="wfs-sw"><input type="checkbox" data-toff="${k}"${off[k]?'':' checked'}><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></label>`).join('')}</div>
- <h4>Pegatinas de este viaje</h4><p class="meta">Salen repartidas por las secciones de este viaje. Mejor PNG con fondo transparente.</p>
+ </section><section class="wfs-sec" id="ws-stk"><h4>✨ Pegatinas</h4><p class="meta">Salen repartidas por las secciones de este viaje. Mejor PNG con fondo transparente.</p>
  <div class="wfs-stk">${mine.map(a=>`<span><img src="${IMG(a)}" alt=""><button type="button" class="x" data-tsout="${esc(a)}" aria-label="Quitar de este viaje">×</button></span>`).join('')||'<p class="meta">Aún no hay pegatinas en este viaje.</p>'}</div>
  <div class="wfs-row" style="justify-content:flex-start;gap:8px;flex-wrap:wrap"><label class="btn">+ Subir pegatinas<input type="file" accept="image/*" multiple data-tsadd hidden></label><button type="button" class="btn sun" data-tsgen>✨ Crear con vuestras caras</button></div>
  ${free.length?`<h4>Sin usar en la carpeta</h4><p class="meta">Toca una para añadirla a este viaje.</p><div class="wfs-stk">${free.map(a=>`<span><button type="button" class="stkadd" data-tsin="${esc(a)}"><img src="${IMG(a)}" alt="Añadir"></button><button type="button" class="x" data-tsdel="${esc(a)}" aria-label="Borrar">×</button></span>`).join('')}</div>`:''}
- <details class="ts-ai"><summary>¿Las quieres ilustradas, como las de Costa Rica?</summary><p class="meta">Las ilustraciones tipo cómic necesitan una IA de imágenes (ChatGPT o Gemini). Copia este texto, pégalo allí junto a las fotos de cuerpo entero de cada uno y sube aquí las pegatinas que te dé.</p><textarea readonly rows="6" data-noi18n>${esc(aiPrompt(t))}</textarea><button type="button" class="btn alt" data-tsai>Copiar texto</button></details>
- <p class="wfs-msg" id="tsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-tsclose>Hecho</button></div></div>`}
-function tripPeopleHTML(t){const ps=(FMETA.people||[]);if(!ps.length)return '';const tv=t.travelers,ed=t.editors,own=u=>u&&(u===FMETA.ownerUid||(FMETA.owner&&ME&&u===ME.uid));
- const key=p=>p.uid||p.name,go=p=>!Array.isArray(tv)||tv.includes(key(p)),can=p=>own(p.uid)||(Array.isArray(ed)?ed.includes(p.uid):(FMETA.admins||[]).includes(p.uid));
- return `<h4>Quién viaja</h4><p class="meta">Salen en la portada y en las cuentas de este viaje.</p><div class="wfs-sws">${ps.map(p=>`<label class="wfs-sw"><input type="checkbox" data-ttrav="${esc(key(p))}"${go(p)?' checked':''}><span><b>${esc(p.name)}</b></span></label>`).join('')}</div>
- <h4>Quién puede editar este viaje</h4><p class="meta">El resto lo ve en modo viaje: puede apuntar gastos, subir fotos y documentos y marcar la maleta, pero no cambiar el plan.</p><div class="wfs-sws">${ps.filter(p=>p.uid).map(p=>`<label class="wfs-sw"><input type="checkbox" data-tedit="${esc(p.uid)}"${can(p)?' checked':''}${own(p.uid)?' disabled':''}><span><b>${esc(p.name)}</b><small>${own(p.uid)?'Creó la carpeta':can(p)?'Puede editar':'Solo ve el viaje'}</small></span></label>`).join('')}</div>`}
+ <details class="ts-ai"><summary>¿Las quieres ilustradas, como las de Costa Rica?</summary><p class="meta">Las ilustraciones tipo cómic necesitan una IA de imágenes (ChatGPT o Gemini). Copia este texto, pégalo allí junto a las fotos de cuerpo entero de cada uno y sube aquí las pegatinas que te dé.</p><textarea readonly rows="6" data-noi18n>${esc(aiPrompt(t))}</textarea><button type="button" class="btn alt" data-tsai>Copiar texto</button></details></section>`:''}
+ <p class="wfs-msg" id="tsMsg" role="status"></p></div>`}
+const RL={admin:['Administrador','Edita el viaje y decide los permisos'],editor:['Editor','Edita el viaje'],read:['Solo lectura','Ve el viaje, apunta gastos y sube fotos']};
+function tripPeopleHTML(t){const ps=(FMETA.people||[]);if(!ps.length)return '';const tv=t.travelers,me=ME&&ME.uid,boss=TADM();
+ const key=p=>p.uid||p.name,go=p=>!Array.isArray(tv)||tv.includes(key(p));
+ const row=p=>{const r=ROLE(t,p.uid),fixed=FOWN(p.uid)||p.uid===t.creator||p.uid===me;const why=FOWN(p.uid)?'Creó la carpeta':p.uid===t.creator?'Creó este viaje':p.uid===me?'Tú':'';
+  return `<li><span><b>${esc(p.name)}</b><small>${why?why+' · ':''}${RL[r][1]}</small></span>${boss&&!fixed?`<span class="rolesel" role="radiogroup" aria-label="Permiso de ${esc(p.name)}">${['admin','editor','read'].map(k=>`<button type="button" data-trole="${esc(p.uid)}" data-r="${k}" aria-pressed="${r===k}">${RL[k][0]}</button>`).join('')}</span>`:`<span class="rolechip r-${r}">${RL[r][0]}</span>`}</li>`};
+ return `</section><section class="wfs-sec" id="ws-perm"><h4>🔐 Permisos</h4><p class="meta">${boss?'Elige el papel de cada uno. Solo los administradores cambian los permisos. El interruptor «Editar» solo les sale a administradores y editores.':'Solo los administradores de este viaje pueden cambiar los permisos.'}</p>
+ <ul class="wfs-roles">${ps.filter(p=>p.uid).map(row).join('')}</ul>
+ </section><section class="wfs-sec" id="ws-who"><h4>🧳 Quién viaja</h4><p class="meta">Salen en la portada y en las cuentas de este viaje.</p><div class="wfs-sws">${ps.map(p=>`<label class="wfs-sw"><input type="checkbox" data-ttrav="${esc(key(p))}"${go(p)?' checked':''}${ADM()?'':' disabled'}><span><b>${esc(p.name)}</b></span></label>`).join('')}</div>`}
 function aiPrompt(t){const th=albKey(t),d=String(t.name||'el viaje').trim(),ps=CASTB().map(c=>c.name).filter(Boolean),ph=(STKP[th]||STKP.ciudad).map(x=>x.replace('{d}',d.split(/\s+/)[0]));
  return `Crea 9 pegatinas tipo cómic, con borde blanco grueso y fondo transparente, de ${ps.length?ps.join(', '):'estas personas'} (te adjunto una imagen de cuerpo entero de cada una; respeta caras, pelo y ropa). Tema: viaje a ${d}${t.subtitle?' ('+t.subtitle+')':''}. Escenas típicas del destino y frases cortas en letras grandes de colores: ${ph.join(', ')}. Algunas sin texto. Estilo alegre, colores vivos, una pegatina por imagen en PNG.`}
 async function tsSave(msg){const{id:_i,owner:_o,...meta}=FMETA;const m=$('#tsMsg');if(m)m.textContent='Guardando…';try{await W.updateFolder(FID,meta);if(m)m.textContent=msg||'Guardado.'}catch(e){if(m)m.textContent=e.message}}
-function tsOpen(){const t=T();if(!t||!ADM())return;if(!tsD){tsD=document.createElement('dialog');tsD.className='wfsd';document.body.appendChild(tsD);tsD.addEventListener('close',()=>render())}tsD.innerHTML=tsHTML(t);if(!tsD.open)tsD.showModal()}
-const tsPaint=()=>{const t=T();if(tsD&&t)tsD.innerHTML=tsHTML(t)};
+function tsOpen(){const b=$('#wfSet');b&&b.click()}
+const tsPaint=()=>{const t=CUR(),w=document.querySelector('.wfsd[open] .wfs-trip');if(t&&w)w.outerHTML=tsHTML(t)};
+document.addEventListener('click',e=>{const a=e.target.closest('[data-wsgo]');if(!a)return;e.preventDefault();const x=document.getElementById(a.dataset.wsgo);x&&x.scrollIntoView({behavior:'smooth',block:'start'})});
 document.addEventListener('click',async e=>{if(e.target.closest('[data-tset]')){tsOpen();return}
- if(!tsD||!tsD.contains(e.target))return;const t=T();
- if(e.target.closest('[data-tsclose]')){tsD.close();return}
+ if(!e.target.closest('.wfs-trip'))return;const t=CUR();if(!t)return;
+ const rb=e.target.closest('[data-trole]');if(rb){if(!TADM())return;const u=rb.dataset.trole,r=rb.dataset.r;if(FOWN(u)||u===t.creator||u===ME.uid)return;t.roles=Object.assign({},t.roles||{});t.roles[u]=r;
+  t.editors=(FMETA.people||[]).filter(p=>p.uid&&ROLE(t,p.uid)!=='read').map(p=>p.uid);save(t);tsPaint();applyMode();$('#tsMsg').textContent={admin:'Ahora es administrador de este viaje.',editor:'Ahora puede editar este viaje.',read:'Ahora solo ve este viaje.'}[r];return}
  if(e.target.closest('[data-tsai]')){try{await navigator.clipboard.writeText(aiPrompt(t));$('#tsMsg').textContent='Texto copiado.'}catch(x){tsD.querySelector('textarea').select()}return}
  const o=e.target.closest('[data-tsout]');if(o){delete FMETA.stickerFor[o.dataset.tsout];tsPaint();await tsSave('Quitada de este viaje.');return}
  const i=e.target.closest('[data-tsin]');if(i){FMETA.stickerFor=FMETA.stickerFor||{};FMETA.stickerFor[i.dataset.tsin]=t.id;tsPaint();await tsSave('Añadida.');return}
  const d=e.target.closest('[data-tsdel]');if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='?';return}FMETA.stickers=FMETA.stickers.filter(a=>a!==d.dataset.tsdel);tsPaint();await tsSave('Borrada.');W.deleteImg(FID,d.dataset.tsdel).catch(()=>{});return}
  const g=e.target.closest('[data-tsgen]');if(g){g.disabled=true;g.textContent='Creando…';try{const n=await stkGen(t,x=>$('#tsMsg').textContent=x);tsPaint();await tsSave(n?`${n} pegatinas nuevas en este viaje.`:'Sube antes la cara o el cuerpo de cada uno en Ajustes de la carpeta.')}catch(x){$('#tsMsg').textContent='No se pudieron crear.'}finally{g.disabled=false;g.textContent='✨ Crear con vuestras caras'}}});
-document.addEventListener('change',async e=>{if(!tsD||!tsD.contains(e.target))return;const t=T(),x=e.target;
+document.addEventListener('change',async e=>{if(!e.target.closest('.wfs-trip'))return;const t=CUR(),x=e.target;if(!t||!ADM())return;
  if(x.dataset.ttrav!==undefined){const ps=FMETA.people||[],key=p=>p.uid||p.name;let L=Array.isArray(t.travelers)?t.travelers.slice():ps.map(key);L=L.filter(k=>k!==x.dataset.ttrav);if(x.checked)L.push(x.dataset.ttrav);t.travelers=ps.map(key).filter(k=>L.includes(k));const nm=ps.filter(p=>t.travelers.includes(key(p))).map(p=>p.name);t.travellers=nm.length>1?nm.slice(0,-1).join(', ')+' y '+nm[nm.length-1]:nm.join('');save(t);$('#tsMsg').textContent='Guardado.';return}
- if(x.dataset.tedit!==undefined){if(!FMETA.owner&&x.dataset.tedit===ME.uid&&!x.checked){x.checked=true;$('#tsMsg').textContent='No puedes quitarte a ti mismo.';return}let L=Array.isArray(t.editors)?t.editors.slice():(FMETA.admins||[]).slice();L=L.filter(u=>u!==x.dataset.tedit);if(x.checked)L.push(x.dataset.tedit);t.editors=L;save(t);tsPaint();$('#tsMsg').textContent=x.checked?'Ahora puede editar este viaje.':'Ya solo ve este viaje.';return}
  if(x.dataset.toff!==undefined){t.off=Object.assign({},t.off||FMETA.off||{});if(x.checked)delete t.off[x.dataset.toff];else t.off[x.dataset.toff]=true;save(t);$('#tsMsg').textContent='Guardado.';return}
  if(x.dataset.tsadd!==undefined&&x.files.length){const fs=[...x.files];FMETA.stickers=FMETA.stickers||[];FMETA.stickerFor=FMETA.stickerFor||{};let n=0;for(const f of fs){$('#tsMsg').textContent=`Subiendo ${++n} de ${fs.length}…`;if(f.size>4*1048576)continue;const id=await upPlain(f);FMETA.stickers.push(id);FMETA.stickerFor[id]=t.id}tsPaint();await tsSave(`${n} pegatinas subidas.`)}});
 /* Pegatinas automáticas: el cuerpo (o la cara) de cada uno con una frase del destino, recortadas con borde blanco */

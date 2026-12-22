@@ -194,9 +194,9 @@ rep("document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock')
 # ajustes de la carpeta: personajes (para las pegatinas con caras) y pegatinas
 rep("function persist(){", r"""/* ---------- Ajustes de la carpeta ---------- */
 let setD=null;
-function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];if(!FADM())return `<div class="wfs"><h3>Ajustes de ${esc(FOLDER_NAME)}</h3><p class="meta">Solo los administradores de la carpeta pueden cambiar sus ajustes y editar los viajes. Pídeselo a quien la creó.</p><h4>Idioma</h4><div class="wfs-row" style="justify-content:flex-start;gap:8px" data-noi18n><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'alt':''}" data-wflang="es">Español</button><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'':'alt'}" data-wflang="en">English</button></div><p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`;
+function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[],tr=CUR(),TB=tr?tsHTML(tr):'';if(!FADM())return `<div class="wfs">${TB}<h3 id="ws-fold"${tr?' class="wfs-fh"':' tabindex="-1" autofocus'}>${tr?'📁 Carpeta: ':'Ajustes de '}${esc(FOLDER_NAME)}</h3><p class="meta">Solo quien creó la carpeta cambia su nombre, color y personajes.</p><h4>Idioma</h4><div class="wfs-row" style="justify-content:flex-start;gap:8px" data-noi18n><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'alt':''}" data-wflang="es">Español</button><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'':'alt'}" data-wflang="en">English</button></div><p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`;
  const off=FMETA.off||{},sw=(k,l,d)=>`<label class="wfs-sw"><input type="checkbox" data-soff="${k}"${off[k]?'':' checked'}><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></label>`;
- return `<div class="wfs"><h3>Ajustes de ${esc(FOLDER_NAME)}</h3>
+ return `<div class="wfs">${TB}<h3 id="ws-fold"${tr?' class="wfs-fh"':' tabindex="-1" autofocus'}>${tr?'📁 Carpeta: ':'Ajustes de '}${esc(FOLDER_NAME)}</h3>
  <h4>Carpeta</h4><div class="wfs-f"><label>Nombre<input value="${esc(FMETA.name||'')}" data-fname maxlength="24" placeholder="VX TRIPS"></label><label>Frase de portada<input value="${esc(FMETA.tagline||'')}" data-ftag maxlength="140" placeholder="Lo que planeamos, dónde dormimos y lo que recordamos."></label>
  <div class="wfs-col">${(IC?Object.entries(IC.GRADS):[]).map(([k,g])=>`<button type="button" data-fcol="${k}" title="${k}" aria-label="Color ${k}" aria-pressed="${JSON.stringify(FMETA.g)===JSON.stringify(g)}" style="background:linear-gradient(135deg,${g.join(',')})"></button>`).join('')}</div>
  <div class="wfs-ic" id="wfsIc">${IC?IC.iconHTML(FMETA):''}</div></div>
@@ -205,13 +205,13 @@ function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];if(!FADM())retur
  <h4>Personajes</h4><p class="meta">Cada miembro con su cara y su cuerpo entero. Salen en las pegatinas con frases de todos los viajes de la carpeta.</p>
  <div class="wfs-cast">${c.map((p,i)=>`<div class="wfs-p"><span class="wfs-av">${p.face?`<img src="${IMG(p.face)}" alt="">`:'🙂'}</span><input value="${esc(p.name)}" data-cname="${i}" aria-label="Nombre"><label class="btn alt sm">Cara<input type="file" accept="image/*" data-cface="${i}" hidden></label><label class="btn alt sm">Cuerpo<input type="file" accept="image/*" data-cfull="${i}" hidden></label><button type="button" class="x" data-cdel="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
  <button type="button" class="btn alt" data-cadd>+ Personaje</button>
- <h4>Pegatinas temáticas</h4><p class="meta">Ahora se suben y se eligen dentro de cada viaje: abre el viaje y, en Info, toca «Secciones y pegatinas».</p>
+ <h4>Pegatinas temáticas</h4><p class="meta">Se suben y se eligen en cada viaje: abre el viaje y toca Ajustes.</p>
  <p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`}
 async function setSave(msg){const{id:_i,owner:_o,...meta}=FMETA;$('#wfsMsg').textContent='Guardando…';try{await W.updateFolder(FID,meta);$('#wfsMsg').textContent=msg||'Guardado.'}catch(e){$('#wfsMsg').textContent=e.message}}
 function setPaint(){setD.innerHTML=setHTML()}
 async function upPlain(f){const id=await W.uploadImg(FID,f);BLOBS[id]=URL.createObjectURL(f);return id}
 document.addEventListener('click',async e=>{
- if(e.target.closest('#wfSet')){if(!setD){setD=document.createElement('dialog');setD.className='wfsd';document.body.appendChild(setD);setD.addEventListener('close',()=>{paintFaces();render()})}setPaint();setD.showModal();return}
+ if(e.target.closest('#wfSet')){if(!setD){setD=document.createElement('dialog');setD.className='wfsd';document.body.appendChild(setD);setD.addEventListener('close',()=>{paintFaces();render()})}setPaint();setD.showModal();const h=setD.querySelector('[autofocus]');h&&h.focus({preventScroll:true});setD.scrollTop=0;return}
  if(!setD||!setD.contains(e.target))return;
  if(e.target.closest('[data-sclose]')){setD.close();return}
  const wl=e.target.closest('[data-wflang]');if(wl&&window.WFI18N){WFI18N.set(wl.dataset.wflang);return}
