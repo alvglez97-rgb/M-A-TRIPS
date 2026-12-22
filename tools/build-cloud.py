@@ -42,6 +42,7 @@ rep('Maria y Alvaro · M&amp;A trips', '${esc(WHO()||FOLDER_NAME)}')
 for a in ['Maria y Alvaro · ${esc(t.name)}', ' · Maria y Alvaro</div>']:
     rep(a, a.replace('Maria y Alvaro', '${esc(WHO()||FOLDER_NAME)}'))
 rep("document.title='M&A trips';", "document.title=FOLDER_NAME;")
+rep("$('#app').innerHTML=portalHTML();document.title=FOLDER_NAME;return}", "$('#app').innerHTML=portalHTML();document.title=FOLDER_NAME;applyView();return}")
 rep("document.title=(t.name||'Viaje')+' · M&A trips';", "document.title=(t.name||'Viaje')+' · '+FOLDER_NAME;")
 rep("const PKG=['Todo el viaje','Arenal','Papagayo'];", "const PKG=['Todo el viaje'];")
 rep('<span class="faces"><img data-av="mf" alt="Maria"><img data-av="af" alt="Alvaro"></span>Los Viajes de Maria y Alvaro</span>', '<span class="faces" id="faces"></span><span id="bname">Wayfold</span></span>')

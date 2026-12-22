@@ -504,7 +504,7 @@ body.wfv .edsw{bottom:calc(84px + env(safe-area-inset-bottom))}.edsw[hidden]{dis
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='cbc960810570',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='1b54d2d3c243',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -691,7 +691,7 @@ const tag=s=>s?`<span class="tag ${s==='confirmado'||s==='reservado'||s==='hecho
 function render(){STKN=0;
  const list=Object.values(trips).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
  $('#tlist').innerHTML='';
- if(home&&list.length){$('#app').innerHTML=portalHTML();document.title=FOLDER_NAME;return}
+ if(home&&list.length){$('#app').innerHTML=portalHTML();document.title=FOLDER_NAME;applyView();return}
  const t=T();if(t)document.title=(t.name||'Viaje')+' · '+FOLDER_NAME;
  if(!t){$('#app').innerHTML=`<section class="band"><div class="wrap">${histHTML([],[])}</div></section>`;applyView();return}
  const ds=days(t),left=Math.round((pd(t.start)-today())/864e5);
@@ -1254,8 +1254,9 @@ function adminsHTML(){const ps=FMETA.people||[];if(!ps.length)return '';
 const PEN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 function applyMode(){if(FMETA.owner&&ME&&FMETA.ownerUid!==ME.uid&&W){FMETA.ownerUid=ME.uid;const{id:_i,owner:_o,...m}=FMETA;W.updateFolder(FID,m).catch(()=>{})}
  if(!$('#wfEdit')){document.body.insertAdjacentHTML('beforeend',`<button class="edsw" id="wfEdit" type="button" role="switch" aria-checked="false"><span class="edsw-l">Editar</span><span class="edsw-t"><i></i></span></button>`)}
- const b=$('#wfEdit');if(b){b.hidden=!ADM()||!$('#app>.hero,#app .hist2,#app .first');b.setAttribute('aria-checked',String(EDITING()));b.classList.toggle('on',EDITING());b.title=EDITING()?'Modo editar encendido':'Modo editar apagado';b.setAttribute('aria-label',b.title)}
- document.body.classList.toggle('wf-ro',!EDITING());document.body.classList.toggle('wf-adm',ADM())}
+ const b=$('#wfEdit');if(b){b.hidden=!ADM();b.setAttribute('aria-checked',String(EDITING()));b.classList.toggle('on',EDITING());b.title=EDITING()?'Modo editar encendido':'Modo editar apagado';b.setAttribute('aria-label',b.title)}
+ const inTrip=!home&&!!$('#app>.hero')&&!$('#app .hist2,#app .first');if(b&&!inTrip)b.hidden=true;
+ document.body.classList.toggle('wf-ro',inTrip?!EDITING():!FADM());document.body.classList.toggle('wf-adm',ADM())}
 document.addEventListener('click',e=>{if(e.target.closest('#wfEdit')){EDIT=!EDITING();localStorage.setItem('wf-edit-'+FID,EDIT?'1':'0');applyMode();toast(EDIT?'Modo editar: toca cualquier cosa para cambiarla.':'Modo viaje: todo queda fijo.');return}
  if(!document.body.classList.contains('wf-ro'))return;
  const b=e.target.closest('[data-k],[data-new],[data-edit],[data-lx],[data-tdel],[data-tdup],[data-newtrip],#newTrip,[data-photo],[data-sample],[data-alok],[data-tset],[data-share],[data-rz]');
