@@ -429,8 +429,9 @@ function adminsHTML(){const ps=FMETA.people||[];if(!ps.length)return '';
 const PEN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 function applyMode(){if(FMETA.owner&&ME&&FMETA.ownerUid!==ME.uid&&W){FMETA.ownerUid=ME.uid;const{id:_i,owner:_o,...m}=FMETA;W.updateFolder(FID,m).catch(()=>{})}
  if(!$('#wfEdit')){document.body.insertAdjacentHTML('beforeend',`<button class="edsw" id="wfEdit" type="button" role="switch" aria-checked="false"><span class="edsw-l">Editar</span><span class="edsw-t"><i></i></span></button>`)}
- const b=$('#wfEdit');if(b){b.hidden=!ADM()||!$('#app>.hero,#app .hist2,#app .first');b.setAttribute('aria-checked',String(EDITING()));b.classList.toggle('on',EDITING());b.title=EDITING()?'Modo editar encendido':'Modo editar apagado';b.setAttribute('aria-label',b.title)}
- document.body.classList.toggle('wf-ro',!EDITING());document.body.classList.toggle('wf-adm',ADM())}
+ const b=$('#wfEdit');if(b){b.hidden=!ADM();b.setAttribute('aria-checked',String(EDITING()));b.classList.toggle('on',EDITING());b.title=EDITING()?'Modo editar encendido':'Modo editar apagado';b.setAttribute('aria-label',b.title)}
+ const inTrip=!home&&!!$('#app>.hero')&&!$('#app .hist2,#app .first');if(b&&!inTrip)b.hidden=true;
+ document.body.classList.toggle('wf-ro',inTrip?!EDITING():!FADM());document.body.classList.toggle('wf-adm',ADM())}
 document.addEventListener('click',e=>{if(e.target.closest('#wfEdit')){EDIT=!EDITING();localStorage.setItem('wf-edit-'+FID,EDIT?'1':'0');applyMode();toast(EDIT?'Modo editar: toca cualquier cosa para cambiarla.':'Modo viaje: todo queda fijo.');return}
  if(!document.body.classList.contains('wf-ro'))return;
  const b=e.target.closest('[data-k],[data-new],[data-edit],[data-lx],[data-tdel],[data-tdup],[data-newtrip],#newTrip,[data-photo],[data-sample],[data-alok],[data-tset],[data-share],[data-rz]');
