@@ -2,7 +2,7 @@
 /* ---------- Wayfold: papel, tinta y DM Sans dentro de las carpetas ---------- */
 @font-face{font-family:"DM Sans";src:url(../shared/fuentes/DMSans_400Regular.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(../shared/fuentes/DMSans_700Bold.woff) format("woff");font-weight:700;font-display:swap}
-:root,:root[data-theme]{color-scheme:light;--bg:#FAF9F6;--ink:#141414;--mute:#5E5C57;--line:#DCD9D2;--panel:#F1EFEA;--jungle:#10444B;--deep:#141414;--sea:#10444B;--sun:#141414;--red:#A32A1C;--gold:#141414;--chip:#ECE9E2}
+:root,:root[data-theme]{color-scheme:light;--bg:#FAF9F6;--ink:#152022;--mute:#5E5C57;--line:#DCD9D2;--panel:#F1EFEA;--jungle:#10444B;--deep:#152022;--sea:#10444B;--sun:#152022;--red:#A32A1C;--gold:#152022;--chip:#ECE9E2}
 body{-webkit-font-smoothing:antialiased}
 :focus-visible{outline:3px solid var(--ink)!important;outline-offset:3px}
 h1,h2,h3{letter-spacing:-.02em}
@@ -35,7 +35,7 @@ input,select,textarea{border-radius:6px}
 .top .brand{font-size:17px!important;font-weight:700!important;color:var(--ink);gap:10px;letter-spacing:-.01em}
 .top .faces img{width:32px;height:32px;border-color:var(--bg)}
 .wfhome{display:inline-flex;align-items:center;gap:10px;min-height:44px;margin-left:-4px;padding:0 4px;color:var(--ink);flex:none;border-radius:6px}.wfhome img{width:36px;height:auto}
-.ib{background:none;color:var(--ink);border-radius:6px}.ib:hover,.ib:focus-visible{background:#1414140d}
+.ib{background:none;color:var(--ink);border-radius:6px}.ib:hover,.ib:focus-visible{background:#1520220d}
 @media(max-width:560px){.wfnav{gap:0;margin-right:-10px}.ib{width:44px;height:44px}.top .brand{font-size:16px!important}}
 /* portada de la carpeta */
 .wf-card,.portal-h{background-color:var(--color,#10444B)}
@@ -48,7 +48,7 @@ input,select,textarea{border-radius:6px}
 .feat .k,.feat .cd,.wflock .wfl-k{color:#fff}
 .feat .k{text-transform:none;letter-spacing:0;font-size:16px}
 .feat>svg{position:absolute;inset:0;width:100%;height:100%}
-.feat .btn.sun{background:#fff;color:#141414}
+.feat .btn.sun{background:#fff;color:#152022}
 .hrow{background:none}.hph{border-radius:4px}.htx b{font-size:17px}
 .wf-card{display:grid;place-items:center;width:100%;aspect-ratio:2.2;position:relative;overflow:hidden;border-radius:6px;color:#fff;container-type:inline-size}
 .wf-card>*{position:relative}.wf-card .lg{width:35%;max-width:180px;height:auto;margin:0}
@@ -68,7 +68,7 @@ input,select,textarea{border-radius:6px}
 .edsw.on .edsw-t{background:#3E7F6B}
 .rem{background:var(--panel);color:var(--ink);border:1px solid var(--line)}.rem h3{color:var(--ink)}.rem small{color:var(--mute)}
 .offbar{background:#F5ECDD}
-#wfEdit[aria-pressed=true],.st-ch button[aria-pressed=true]{background:#fff;color:#141414;border-color:#fff}
+#wfEdit[aria-pressed=true],.st-ch button[aria-pressed=true]{background:#fff;color:#152022;border-color:#fff}
 .vseg button,.wfs-nav a,.wfs-who label{border-radius:6px}.vseg button{min-height:44px}
 /* ajustes */
 .wfs h3{font-size:24px}.wfs h4{font-size:16px}.wfs-l{font-size:16px}

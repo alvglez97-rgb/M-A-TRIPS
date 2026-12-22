@@ -1,7 +1,7 @@
 /* Wayfold · copia de la web en el dispositivo para abrirla sin conexión.
    Siempre intenta la red primero (así llegan las versiones nuevas) y, si no hay, usa la copia.
    Los datos de los viajes no pasan por aquí: los guarda cifrados la propia web. */
-const V = 'wf-shell-2', FONTS = 'wf-fonts-1';
+const V = 'wf-shell-3', FONTS = 'wf-fonts-1';
 const SHELL = ['./', 'f/', 'crear/', 'v/', 'privacidad/', 'shared/wayfold.js', 'shared/wf-lock.js', 'shared/config.js', 'shared/cover.js', 'shared/map.js', 'shared/wayfold.css', 'shared/marca/wayfold-negro.svg', 'shared/marca/mapa-negro.svg', 'shared/marca/mapa-blanco.svg', 'shared/marca/ma-blanco.svg', 'shared/marca/vx-blanco.svg', 'shared/marca/favicon.svg', 'shared/fuentes/DMSans_400Regular.woff', 'shared/fuentes/DMSans_700Bold.woff', 'shared/fondos/petroleo.webp', 'shared/fondos/terracota.webp', 'shared/fondos/oliva.webp', 'shared/fondos/azul.webp', 'shared/fondos/ciruela.webp', 'shared/fondos/arena.webp', 'shared/i18n.js', 'shared/lib/supabase.js', 'manifest.webmanifest', 'portal/icon-192.png', 'portal/icon-512.png', 'portal/apple-touch-icon.png', 'portal/favicon-32.png'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(V).then(c => Promise.all(SHELL.map(u => c.add(new Request(u, { cache: 'reload' })).catch(() => {}))))) });
 self.addEventListener('activate', e => e.waitUntil((async () => {
