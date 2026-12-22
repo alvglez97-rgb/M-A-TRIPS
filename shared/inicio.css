@@ -1,0 +1,90 @@
+/* Portal de entrada de Wayfold (shared/inicio.js) y «Volver al inicio» en la cabecera de Travel */
+.cl-me,.cl-av{display:none}
+.cl-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:6px;text-decoration:none;white-space:nowrap;font-size:14px}
+.cl-back:hover{background:#1520220d}
+.cl-back .ico{width:20px;height:20px}
+.cl-l{display:none}
+@media(max-width:899px){.hd .wrap{gap:8px}}
+@media(max-width:359px){.hd .marca img{width:138px}.cl-back{padding:0 6px}}
+@media(min-width:900px){.cl-l{display:inline}.cl-s{display:none}.cl-back{font-size:16px;margin-right:-16px}}
+
+/* cabecera del portal */
+body.ini{--fondo:#FAF9F5;--suave:#515E5C;background:var(--fondo)}
+body.ini .hd nav,body.ini .tab,body.ini .cl-back,body.ini #mnB>.ico{display:none!important}
+body.ini .wrap{width:min(1200px,100% - 36px)}
+body.ini .hd .wrap{min-height:66px;border-bottom:1px solid #DEDFD8}
+body.ini .hd .marca{display:flex;align-items:center;min-height:44px;padding:0}
+body.ini .hd .marca img{width:139px}
+body.ini .mn{margin-right:0}
+body.ini #mnB{display:flex;align-items:center;justify-content:flex-end;gap:19px;width:auto;min-width:44px;font:400 15px/1.5 "DM Sans",system-ui,sans-serif}
+body.ini #mnB:hover{background:none}
+body.ini .cl-av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#10444B;color:#fff;font-weight:700;font-size:13px;line-height:1;transition:box-shadow .2s}
+body.ini #mnB:hover .cl-av{box-shadow:0 0 0 3px #10444B26}
+body.ini main{padding-bottom:max(20px,env(safe-area-inset-bottom))!important}
+body.ini .ioshint{bottom:calc(12px + env(safe-area-inset-bottom))}
+
+/* bienvenida */
+.inicio h1{font-size:clamp(26px,7.45vw,29px);line-height:1.2;letter-spacing:-.034em;padding-top:15px}
+.cl-hi{margin:4px 0 0;min-height:1.5em;font-size:15px;line-height:1.5;color:var(--suave);overflow-wrap:anywhere}
+
+/* Travel: toda la tarjeta es un enlace */
+.cl-travel{position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;min-height:243px;margin-top:22px;padding:18px 22px 27px;border-radius:13px;background:#0B3A43;color:#fff;text-decoration:none}
+.cl-pic{position:absolute;inset:0;z-index:-2;width:100%;height:100%;object-fit:cover;object-position:77% 50%}
+.cl-travel::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(115deg,#031E21D9,#02222880 58%,#00232924)}
+.cl-travel .cl-ic{width:54px;height:auto;margin:0 0 -3px -3px;transform-origin:20% 80%}
+.cl-travel h2{margin-top:9px;font-size:39px;line-height:1.25;letter-spacing:0}
+.cl-travel p{margin:1px 0 18px;font-size:15px;line-height:1.5}
+.cl-go{display:inline-flex;align-items:center;gap:7px;min-height:46px;margin-top:auto;padding:0 20px;border-radius:23px;background:#FAF9F5;color:var(--tinta);font-weight:700;font-size:15px}
+.cl-go svg{overflow:visible;fill:none;stroke:currentColor;stroke-width:1.7}
+.cl-travel:focus-visible{outline-offset:4px}
+
+/* Próximamente: fichas informativas, sin enlace */
+.cl-soon{margin:27px 0 12px;font-size:12px;line-height:18px;letter-spacing:.15em;text-transform:uppercase;color:var(--suave)}
+.cl-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(max(8.25rem,calc(50% - 5px)),1fr));gap:10px;list-style:none;margin:0;padding:0}
+.cl-grid li{display:flex;flex-direction:column;min-width:0;padding:0 13px 14px;border-radius:10px;overflow:hidden;background:#fff;cursor:default}
+.cl-tapa{display:grid;place-items:center;height:92px;margin:0 -13px;background:var(--c) var(--t) center/cover}
+.cl-tapa img{width:90px;height:auto}
+.cl-plans{--c:#893C21;--t:url(fondos/terracota.webp)}.cl-dining{--c:#4C2F43;--t:url(fondos/ciruela.webp)}.cl-directory{--c:#5A6236;--t:url(fondos/oliva.webp)}.cl-community{--c:#2F4356;--t:url(fondos/azul.webp)}
+.cl-grid h3{margin-top:11px;font-size:18px;line-height:1.3;letter-spacing:0;overflow-wrap:anywhere}
+.cl-grid p{margin:1px 0 12px;font-size:12.5px;line-height:16px;color:var(--suave)}
+.cl-grid .cl-st{display:flex;align-items:center;gap:5px;margin:auto 0 0;font-size:12px}
+.cl-st img{width:14px;height:14px}
+.cl-ft{margin:32px 0 0;text-align:center;font-size:13px;line-height:20px;letter-spacing:.5px;color:var(--suave)}
+
+@media(max-width:359px){.cl-travel::after{background:linear-gradient(115deg,#031E21E6,#022228B8 60%,#00232966)}}
+@media(max-width:279px){.hd .marca img,body.ini .hd .marca img{width:96px}.cl-s{display:none}.cl-travel{padding-inline:14px}.cl-go{padding:0 14px}}
+
+@media(min-width:768px){
+ body.ini .wrap{width:min(1200px,100% - 64px)}
+ body.ini .hd .wrap{min-height:83px}
+ body.ini .hd .marca img{width:184px}
+ body.ini .cl-me{display:block}
+ .inicio h1{font-size:46px;letter-spacing:-.022em;padding-top:20px}
+ .cl-hi{margin-top:2px;font-size:19px}
+ .cl-travel{min-height:300px;margin-top:20px;padding:24px 42px 27px}
+ .cl-travel::after{background:linear-gradient(90deg,#031E21D9,#00232900 64%)}
+ .cl-travel .cl-ic{width:74px;margin-bottom:-8px}
+ .cl-travel h2{margin-top:7px;font-size:55px}
+ .cl-travel p{margin-top:0;font-size:19px}
+ .cl-soon{margin:36px 0 12px}
+ .cl-grid{gap:16px;grid-template-columns:repeat(auto-fit,minmax(max(8.25rem,calc(50% - 8px)),1fr))}
+ .cl-grid li{padding:0 21px 18px}
+ .cl-tapa{height:140px;margin:0 -21px}.cl-tapa img{width:136px}
+ .cl-grid h3{margin-top:16px;font-size:24px}
+ .cl-grid p{margin-top:5px;font-size:14px;line-height:20px}
+ .cl-grid .cl-st{font-size:13px}.cl-st img{width:17px;height:17px}
+ .cl-ft{margin-top:40px;font-size:15px}
+}
+@media(min-width:1000px){.cl-pic{object-position:50% 50%}.cl-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:1100px){body.ini .wrap{width:min(1200px,100% - 132px)}}
+
+/* movimiento: entrada breve, foto al 2 % y flecha a 3 px */
+@media(prefers-reduced-motion:no-preference){
+ @keyframes cl-in{from{opacity:0;transform:translateY(8px)}}
+ .cl-pic,.cl-go svg{transition:transform .2s ease-out}
+ .inicio>*{animation:cl-in .45s cubic-bezier(.2,.7,.2,1) backwards}
+ .inicio>.cl-travel{animation-delay:.05s}.inicio>.cl-soon,.inicio>.cl-grid{animation-delay:.1s}.inicio>.cl-ft{animation-delay:.15s}
+ .cl-travel:focus-visible .cl-pic{transform:scale(1.02)}.cl-travel:focus-visible .cl-go svg{transform:translateX(3px)}
+}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.cl-travel:hover .cl-pic{transform:scale(1.02)}.cl-travel:hover .cl-go svg{transform:translateX(3px)}}
+html.quieto .inicio *{animation:none!important;transition:none!important;transform:none!important}
