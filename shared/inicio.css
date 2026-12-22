@@ -38,7 +38,9 @@ body.ini .ioshint{bottom:calc(12px + env(safe-area-inset-bottom))}
 .cl-foto::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#060E14B8,#060E1455 34%,transparent 66%)}
 .cl-travel .cl-foto::after{background:linear-gradient(0deg,#060E14EF,#060E1499 40%,transparent 80%)}
 .cl-travel{--p:77% 50%;--c:#0B3A43;cursor:pointer}
-.cl-plans{--p:70% 8%;--c:#2B1712}.cl-dining{--p:65% 58%;--c:#17100E}.cl-directory{--p:65% 27%;--c:#161A10}.cl-community{--p:62% 28%;--c:#141D30}.cl-talks{--p:67% 26%;--c:#1C0F1C}
+.cl-plans{--p:70% 8%;--c:#2B1712}.cl-dining{--p:55% 45%;--c:#17100E}.cl-directory{--p:50% 45%;--c:#161A10}.cl-community{--p:62% 28%;--c:#141D30}.cl-talks{--p:67% 26%;--c:#1C0F1C}
+/* en desarrollo: foto en blanco y negro y difuminada; el margen negativo esconde el borde del desenfoque */
+.cl-card:not(.cl-travel) .cl-pic{inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);max-width:none;filter:grayscale(1) blur(3px)}
 .cl-foto p{margin:0}
 .cl-travel p{margin-bottom:14px;font-size:clamp(20px,2vw,24px);font-weight:700;line-height:1.15;letter-spacing:-.03em;text-wrap:balance}
 .cl-go,.cl-st{display:inline-flex;align-items:center;gap:7px;border-radius:30px;font-size:13px;line-height:18px}
