@@ -11,7 +11,7 @@ create table if not exists public.secciones (
   autorizado_en timestamptz,
   constraint abierto_solo_autorizado check (estado <> 'abierto' or (implementado and autorizado_en is not null))
 );
-insert into public.secciones (id) values ('plans'), ('dining'), ('directory'), ('community') on conflict (id) do nothing;
+insert into public.secciones (id) values ('plans'), ('dining'), ('directory'), ('community'), ('talks') on conflict (id) do nothing;
 
 -- Qué usuario puede entrar en qué sección
 create table if not exists public.secciones_acceso (

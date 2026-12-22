@@ -7,7 +7,7 @@ Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea 
 - `f/?c=<id>`: la app de viajes de una carpeta. Se genera con `python3 tools/build-cloud.py` a partir de `ma-trips/index.html`.
 - `shared/wayfold.js`: cuentas, carpetas, miembros, viajes y fotos. `shared/wf-lock.js`: el cifrado (ECDH P-256, PBKDF2, HKDF, AES-GCM). `shared/cover.js`: las portadas (seis texturas o una foto). `shared/map.js`: el mapa del portal.
 - `shared/wayfold.css`: estilo común. `shared/marca`, `shared/fondos` y `shared/fuentes`: logos, texturas y DM Sans (licencia OFL). `tools/cloud-theme.css`: el mismo estilo dentro de las carpetas.
-- `shared/inicio.js`, `shared/inicio.css` y `shared/inicio/`: el portal de entrada. Solo Travel tiene enlace; Plans, Dining, Directory y Community son fichas fijas «En desarrollo».
+- `shared/inicio.js`, `shared/inicio.css` y `shared/inicio/`: el portal de entrada. Solo Travel tiene enlace; Plans, Dining, Directory, Community y Talks son tarjetas fijas «En desarrollo», sin frase propia hasta que se desarrollen.
 - `shared/config.js`: URL y clave publishable de Supabase (públicas por diseño).
 - `supabase/schema.sql`: tablas, reglas de acceso y alta de usuarios. Se pega en el SQL Editor.
 - `supabase/secciones.sql`: cierre en el servidor de las secciones nuevas. Se pega en el SQL Editor antes de desarrollar la primera (ver abajo).
@@ -15,7 +15,7 @@ Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea 
 
 ## Abrir una sección
 
-Las cuatro secciones pendientes no tienen código, ruta ni datos, así que hoy no hay nada a lo que entrar. `supabase/secciones.sql` deja preparado el control en el servidor: cada sección empieza en `en_desarrollo`, y ningún usuario de la web, tampoco un administrador de carpetas, puede cambiarlo.
+Las cinco secciones pendientes no tienen código, ruta ni datos, así que hoy no hay nada a lo que entrar. `supabase/secciones.sql` deja preparado el control en el servidor: cada sección empieza en `en_desarrollo`, y ningún usuario de la web, tampoco un administrador de carpetas, puede cambiarlo.
 
 La web no tiene un papel de «propietario de la web». Por eso la apertura solo se puede autorizar desde el SQL Editor de Supabase, al que entra el propietario del proyecto. Da ese acceso solo a quien deba poder abrir secciones.
 
