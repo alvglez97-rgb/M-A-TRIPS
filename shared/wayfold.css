@@ -2,7 +2,7 @@
    Papel, tinta, DM Sans y seis texturas de papel plegado. Las portadas están en shared/cover.js. */
 @font-face{font-family:"DM Sans";src:url(fuentes/DMSans_400Regular.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(fuentes/DMSans_700Bold.woff) format("woff");font-weight:700;font-display:swap}
-:root{color-scheme:light;--papel:#FAF9F6;--tinta:#141414;--mute:#5E5C57;--line:#D9D6CF;--campo:#76736C;--bad:#A32A1C}
+:root{color-scheme:light;--papel:#FAF9F6;--tinta:#152022;--mute:#5E5C57;--line:#D9D6CF;--campo:#76736C;--bad:#A32A1C}
 *{box-sizing:border-box}
 html,body{margin:0}
 body{font:400 16px/1.5 "DM Sans",system-ui,sans-serif;background:var(--papel);color:var(--tinta);-webkit-font-smoothing:antialiased;-webkit-text-size-adjust:100%}
@@ -22,10 +22,10 @@ h4{font-size:16px;line-height:24px;letter-spacing:0}
 /* iconos y botones */
 .ico{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .ibt{display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:6px;background:none;color:inherit;cursor:pointer;text-decoration:none}
-.ibt:hover{background:#1414140d}
+.ibt:hover{background:#1520220d}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;font:700 16px/24px "DM Sans",sans-serif;min-height:48px;padding:11px 22px;border:1px solid var(--tinta);border-radius:6px;background:var(--tinta);color:#fff;cursor:pointer;text-decoration:none}
 .btn:hover{background:#2c2c2c}
-.btn.alt{background:none;color:var(--tinta)}.btn.alt:hover{background:#1414140d}
+.btn.alt{background:none;color:var(--tinta)}.btn.alt:hover{background:#1520220d}
 .btn.warn{background:var(--bad);border-color:var(--bad)}
 .btn.sm{min-height:44px;padding:9px 14px;font-size:14px}
 .btn:disabled{opacity:.55;cursor:progress}
@@ -46,8 +46,8 @@ input[type=checkbox]{width:20px;height:20px;flex:none;margin:2px 0 0;accent-colo
 .phead{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:max(16px,env(safe-area-inset-top)) 0 0;min-height:76px}
 .phead .ibt{margin-left:-10px}
 .phead .marca{justify-self:center}
-.marca{display:block;padding:9px 0}.marca img{width:168px;height:auto}
-@media(min-width:1024px){.marca img{width:208px}}
+.marca{display:block;padding:9px 0}.marca img{width:176px;height:auto}
+@media(min-width:1024px){.marca img{width:216px}}
 .page{width:min(560px,100% - 32px);margin-inline:auto;padding:24px 0 max(64px,env(safe-area-inset-bottom))}
 .page>h1{margin-bottom:12px}
 

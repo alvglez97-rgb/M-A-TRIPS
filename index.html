@@ -26,12 +26,12 @@ body.in main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .hd .marca{margin-right:auto}
 .hd nav{display:none;gap:4px}
 .hd nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;text-decoration:none;border-radius:6px}
-.hd nav a:hover{background:#1414140d}
+.hd nav a:hover{background:#1520220d}
 .hd nav a[aria-current=page]{font-weight:700}
 .mn{position:relative;margin-right:-10px}
-.mn-p{position:absolute;right:0;top:52px;z-index:30;min-width:240px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;box-shadow:0 18px 40px -20px #14141459}
+.mn-p{position:absolute;right:0;top:52px;z-index:30;min-width:240px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;box-shadow:0 18px 40px -20px #15202259}
 .mn-p>*{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:4px;background:none;font:inherit;text-align:left;text-decoration:none;color:inherit;cursor:pointer}
-.mn-p>*:hover{background:#1414140d}
+.mn-p>*:hover{background:#1520220d}
 body.in .guest,body:not(.in) .member,body.solo .hd,body.solo .tab,body.solo .ft{display:none!important}
 /* navegación inferior del móvil */
 .tab{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--papel);padding:0 16px env(safe-area-inset-bottom)}
@@ -72,7 +72,7 @@ body.in .guest,body:not(.in) .member,body.solo .hd,body.solo .tab,body.solo .ft{
 .sw:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:7px}
 .pht{display:grid;gap:8px}
 .pht label{position:relative;display:flex;align-items:center;gap:20px;min-height:56px;padding:0 24px;border:1px solid var(--campo);border-radius:6px;cursor:pointer}
-.pht label:hover{background:#14141408}
+.pht label:hover{background:#15202208}
 .pht label:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:3px}
 .pht input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer}
 .cf .btn.main{width:100%;min-height:56px;font-size:16px}
@@ -121,7 +121,7 @@ body.in .how{display:none}
 body.in .ft{display:none}
 /* diálogos */
 dialog#dlg{border:0;border-radius:6px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 32px);background:var(--papel);color:var(--tinta);box-shadow:0 30px 80px -20px #0008}
-dialog#dlg::backdrop{background:#14141480}
+dialog#dlg::backdrop{background:#15202280}
 .dlg-in{padding:28px 24px;display:grid;gap:16px}
 .dlg-in>*,.dlg-in form>*{min-width:0}
 .dlg-in h4{margin-top:12px}
@@ -144,7 +144,7 @@ dialog#dlg::backdrop{background:#14141480}
 </head>
 <body>
 <header class="hd"><div class="wrap">
- <a class="marca" href="./" aria-label="Wayfold, inicio"><img src="shared/marca/wayfold-negro.svg" alt="" width="730" height="116"></a>
+ <a class="marca" href="./" aria-label="Wayfold, inicio"><img src="shared/marca/wayfold-negro.svg" alt="" width="510" height="67"></a>
  <nav class="member" aria-label="Principal"><a href="#" data-nav="carpetas">Carpetas</a><a href="#mapa" data-nav="mapa">Mapa</a><a href="#perfil" data-nav="perfil">Perfil</a></nav>
  <a class="btn alt sm guest" href="crear/">Crear usuario</a>
  <div class="mn member"><button class="ibt" type="button" id="mnB" aria-expanded="false" aria-controls="mnP" aria-label="Menú"><svg class="ico" style="width:30px;height:30px" viewBox="0 0 30 24" aria-hidden="true"><path d="M1 8h28M1 16h28"/></svg></button>
@@ -175,7 +175,7 @@ dialog#dlg::backdrop{background:#14141480}
 import * as W from './shared/wayfold.js';
 import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js';
 const $=q=>document.querySelector(q);
-(()=>{const B='p23',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='p24',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const LANG=()=>(window.WFI18N?WFI18N.lang():'es'),LOC=()=>LANG()==='en'?'en-GB':'es-ES',T=t=>window.WFI18N?WFI18N.t(t):t,setLang=l=>{window.WFI18N&&WFI18N.set(l)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
@@ -209,7 +209,7 @@ function fillPhotos(){document.querySelectorAll('[data-cv]').forEach(async el=>{
 
 /* ---------- crear y editar carpeta ---------- */
 let CF=null;
-function folderFormHTML(f){const ed=!!f;return `<section class="cf"><div class="phead"><a class="ibt" href="#" aria-label="Volver a Mis carpetas">${I(ICO.back)}</a><span class="marca"><img src="shared/marca/wayfold-negro.svg" alt="Wayfold" width="730" height="116"></span></div>
+function folderFormHTML(f){const ed=!!f;return `<section class="cf"><div class="phead"><a class="ibt" href="#" aria-label="Volver a Mis carpetas">${I(ICO.back)}</a><span class="marca"><img src="shared/marca/wayfold-negro.svg" alt="Wayfold" width="510" height="67"></span></div>
 <h1 tabindex="-1">${ed?'Editar carpeta':'Nueva carpeta'}</h1>
 <form id="cf" novalidate><div class="wf-card" id="pv" aria-hidden="true"></div><div class="fields">
 <label class="f">Nombre de la carpeta<input type="text" name="name" maxlength="60" autocomplete="off" value="${esc(ed?f.name:'')}" aria-describedby="cfmsg"></label>
