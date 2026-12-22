@@ -498,7 +498,7 @@ body.wf-ro :is(.card,.pass,.legend button)[data-k]{cursor:default}
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='6312ba6d3603',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='de6028a492c7',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -1094,14 +1094,14 @@ function stkAll(who,e,txt){if(OFFS().stk)return '';const C=CASTF();if(!C.length)
 function bodyAt(i){const B=CASTB();return B.length?IMG(B[(tripSeed()+i)%B.length].full):''}
 function duoAll(c){const B=CASTB();if(!B.length)return '';const s=tripSeed()%B.length,L=B.slice(s).concat(B.slice(0,s)).slice(0,4);return `<div class="${c}${L.length>2?' many':''}" aria-hidden="true">${L.map(m=>`<img src="${IMG(m.full)}" alt="">`).join('')}</div>`}
 
-/* ---------- mapa real de cada viaje: se arma solo con los sitios del viaje (teselas de OpenStreetMap/CARTO) ---------- */
+/* ---------- mapa real de cada viaje: se arma solo con los sitios del viaje (teselas de OpenStreetMap) ---------- */
 function autoBM(t){const P=allPts(t).filter(p=>isFinite(p.lat)&&isFinite(p.lng));if(!P.length)return null;
  const tx=(lng,z)=>(lng+180)/360*Math.pow(2,z),ty=(lat,z)=>{const r=lat*Math.PI/180;return (1-Math.log(Math.tan(r)+1/Math.cos(r))/Math.PI)/2*Math.pow(2,z)};
  const la=P.map(p=>+p.lat),ln=P.map(p=>+p.lng);let z=15;
  for(;z>2;z--){const w=tx(Math.max(...ln),z)-tx(Math.min(...ln),z),h=ty(Math.min(...la),z)-ty(Math.max(...la),z);if(w<=3.2&&h<=3.2)break}
  const x0=Math.floor(tx(Math.min(...ln),z))-1,x1=Math.floor(tx(Math.max(...ln),z))+1,y0=Math.floor(ty(Math.max(...la),z))-1,y1=Math.floor(ty(Math.min(...la),z))+1;
- return {z,x0,y0,w:x1-x0+1,h:y1-y0+1,tiles:true,credit:'© OpenStreetMap · © CARTO'}}
-function tilesHTML(b){let s='';const n=Math.pow(2,b.z);for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){const x=((b.x0+i)%n+n)%n,y=b.y0+j;if(y<0||y>=n)continue;s+=`<img src="https://basemaps.cartocdn.com/rastertiles/voyager/${b.z}/${x}/${y}@2x.png" crossorigin="anonymous" alt="" draggable="false" loading="lazy" style="position:absolute;left:${i*256}px;top:${j*256}px;width:256px;height:256px">`}return s}
+ return {z,x0,y0,w:x1-x0+1,h:y1-y0+1,tiles:true,credit:'© OpenStreetMap'}}
+function tilesHTML(b){let s='';const n=Math.pow(2,b.z);for(let j=0;j<b.h;j++)for(let i=0;i<b.w;i++){const x=((b.x0+i)%n+n)%n,y=b.y0+j;if(y<0||y>=n)continue;s+=`<img src="https://tile.openstreetmap.org/${b.z}/${x}/${y}.png" crossorigin="anonymous" alt="" draggable="false" loading="lazy" style="position:absolute;left:${i*256}px;top:${j*256}px;width:256px;height:256px">`}return s}
 
 /* ---------- documentos por apartados ---------- */
 const VSEGS=[['id','Pasaportes y DNI',['Pasaporte','DNI','Carnet de conducir','ESTA / visado']],['res','Reservas',['Reserva','Seguro']],['otros','Otros',null]];
