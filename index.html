@@ -175,7 +175,7 @@ dialog#dlg::backdrop{background:#15202280}
 <script src="shared/lib/supabase.js"></script>
 <script type="module">
 import * as W from './shared/wayfold.js';
-import { inicioHTML, saludo, initials } from './shared/inicio.js';
+import { inicioHTML, saludo, initials, fotos } from './shared/inicio.js';
 import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js';
 const $=q=>document.querySelector(q);
 (()=>{const B='p26',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
@@ -274,7 +274,7 @@ async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURICom
 /* ---------- portal de entrada ----------
    El nombre sale de las carpetas (cifrado); se recuerda en el dispositivo para no esperar a la red. */
 const nombreInicio=()=>{if(LIST.length)return myName().trim();try{const o=JSON.parse(localStorage.getItem('wf-nombre'));if(o&&o.uid===ME)return o.n}catch(e){}return ''};
-function inicioPaint(done){document.documentElement.classList.toggle('quieto',!PREF('motion'));if(!$('#inicio'))$('#me').innerHTML=inicioHTML();
+function inicioPaint(done){document.documentElement.classList.toggle('quieto',!PREF('motion'));if(!$('#inicio')){$('#me').innerHTML=inicioHTML();fotos($('#me'))}
  const n=nombreInicio()||(done?myName().trim():'');if(LIST.length)localStorage.setItem('wf-nombre',JSON.stringify({uid:ME,n}));
  if(n||done)$('#iniHi').textContent=saludo(n);$('#clAv').textContent=initials(n||(done&&SES&&SES.name))}
 
@@ -287,7 +287,10 @@ async function paint(msg,nav){
  document.body.classList.toggle('in',!!s);document.body.classList.toggle('solo',!!s&&FORMV());document.body.classList.toggle('ini',v==='inicio');
  $('#mnB').setAttribute('aria-label',T(v==='inicio'?'Mi cuenta':'Menú'));
  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(LAST!==v){window.scrollTo(0,0);LAST=v}
+ if(LAST!==v){window.scrollTo(0,0);
+  // fundido breve al pasar de una vista a otra; el portal ya trae su propia entrada
+  if(LAST&&v&&v!=='inicio'&&PREF('motion')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#me').animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
+  LAST=v}
  $('#me').className='wrap';
  if(!s){localStorage.removeItem('wf-nombre');$('#me').innerHTML=loginHTML(msg);return}
  ME=s.uid;
