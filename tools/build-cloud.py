@@ -31,7 +31,7 @@ s = re.sub(r"const AVI=\{[^}]*\};const AV=\{\};Object\.keys\(AVI\)[^\n]*?\}\)\);
     "const AV={get mf(){return IMG((PEOPLE()[0]||{}).face)},get af(){return IMG((PEOPLE()[1]||{}).face)},get maria(){return IMG((PEOPLE()[0]||{}).full)},get alvaro(){return IMG((PEOPLE()[1]||{}).full)}};\n"
     "const duo=c=>{const a=[AV.maria,AV.alvaro].filter(Boolean);return a.length?`<div class=\"${c}\" aria-hidden=\"true\">${a.map(u=>`<img src=\"${u}\" alt=\"\">`).join('')}</div>`:''};", s, count=1)
 assert 'get mf()' in s
-rep("const stk=(who,e,txt)=>{", "const stk=(who,e,txt)=>{if((FMETA.off||{}).stk)return '';if(!AV.mf||(who!=='m'&&!AV.af))return '';txt=pn(txt);")
+rep("const stk=(who,e,txt)=>{", "const stk=(who,e,txt)=>{if(OFFS().stk)return '';if(!AV.mf||(who!=='m'&&!AV.af))return '';txt=pn(txt);")
 rep('<div class="duo" aria-hidden="true"><img src="${AV.maria}" alt=""><img src="${AV.alvaro}" alt=""></div>', "${duo('duo')}")
 rep('<div class="pduo" aria-hidden="true"><img src="${AV.maria}" alt=""><img src="${AV.alvaro}" alt=""></div>', "${duo('pduo')}")
 rep('<h1>M&amp;A<span>TRIPS</span></h1><p>Los viajes de Maria y Alvaro: todo lo que planeamos, dónde dormimos, lo que vemos y lo que recordamos.</p>',
@@ -142,7 +142,10 @@ rep("const duo=c=>{const a=[AV.maria,AV.alvaro].filter(Boolean);return a.length?
 rep("$('#faces').innerHTML=[AV.mf,AV.af].filter(Boolean).map(", "$('#faces').innerHTML=CASTF().slice(0,4).map(c=>IMG(c.face)).filter(Boolean).map(")
 rep("function render(){", "function render(){STKN=0;")
 # mapa real de cada viaje
-rep("const BM=t=>t.basemap&&t.basemap.asset?t.basemap:null;", "const BM=t=>t.basemap&&t.basemap.asset?t.basemap:autoBM(t);")
+rep("const BM=t=>t.basemap&&t.basemap.asset?t.basemap:null;", "const BM=t=>autoBM(t)||(t.basemap&&t.basemap.asset?t.basemap:null);")
+rep("add(t.places,'places');add(t.hotels", "add((t.places||[]).filter(p=>!isAirport(p)),'places');add(t.hotels")
+rep("<div class=\"see\">${(t.places||[]).map(p=>", "<div class=\"see\">${(t.places||[]).filter(p=>!isAirport(p)).map(p=>")
+rep("const route=(t.places||[]).filter(p=>isFinite(parseFloat(p.lat)))", "const route=(t.places||[]).filter(p=>!isAirport(p)&&isFinite(parseFloat(p.lat)))", 2)
 rep('<img src="${esc(IMG(b.asset))}" alt="Mapa de la ruta" draggable="false" style="width:100%;height:100%">', '${b.tiles?tilesHTML(b):`<img src="${esc(IMG(b.asset))}" alt="Mapa de la ruta" draggable="false" style="width:100%;height:100%">`}')
 rep('<img src="${esc(IMG(b.asset))}" style="width:100%;height:100%;display:block">', '${b.tiles?tilesHTML(b).replace(/ loading="lazy"/g,""):`<img src="${esc(IMG(b.asset))}" style="width:100%;height:100%;display:block">`}')
 # documentos por apartados
@@ -162,7 +165,7 @@ blk=blk.replace('<img src="${AV.maria}" style="position:absolute;left:40px;botto
 s=s[:a0]+blk+s[a1:]
 rep('<span class="alb-n">1 / ${ps.length}</span><button type="button" class="btn sun" data-albpdf>', '<span class="alb-n">1 / ${ps.length}</span><label class="alb-th">Estilo <select data-albtheme><option value="">Automático (${esc(ALB[albAuto(t)].n)})</option>${Object.entries(ALB).map(([k,v])=>`<option value="${k}"${t.albumTheme===k?\' selected\':\'\'}>${esc(v.n)}</option>`).join(\'\')}</select></label><button type="button" class="btn sun" data-albpdf>')
 rep('<button type="button" class="btn sun" data-album>Abrir el álbum</button></div>', '<button type="button" class="btn sun" data-album>Abrir el álbum</button></div><div class="albcta"><div><b>📱 Stories para Instagram</b><span class="meta">Una imagen vertical por día con vuestras fotos y el estilo del álbum, lista para subir a tu historia.</span></div><button type="button" class="btn" data-stories>Preparar stories</button></div><div class="albcta"><div><b>✨ Resumen del viaje</b><span class="meta">Días, kilómetros, cuentas y vuestros mejores momentos en un carrusel para Instagram.</span></div><button type="button" class="btn" data-recap>Ver resumen</button></div>')
-rep("family=Inter:wght@900&family=Fraunces", "family=Inter:wght@900&family=Amatic+SC:wght@700&family=Shippori+Mincho:wght@600&family=Fraunces")
+rep("family=Inter:wght@900&family=Fraunces", "family=Inter:wght@900&family=Amatic+SC:wght@700&family=Shippori+Mincho:wght@600&family=Playfair+Display:ital,wght@0,700;1,400;1,700&family=Pinyon+Script&family=Fraunces")
 
 # arranque: carpeta en Supabase
 a = s.index(" vDoc=null;\n let remote=null;")
@@ -190,21 +193,18 @@ rep("document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock')
 # ajustes de la carpeta: personajes (para las pegatinas con caras) y pegatinas
 rep("function persist(){", r"""/* ---------- Ajustes de la carpeta ---------- */
 let setD=null;
-function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];
+function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[];if(!ADM())return `<div class="wfs"><h3>Ajustes de ${esc(FOLDER_NAME)}</h3><p class="meta">Solo los administradores de la carpeta pueden cambiar sus ajustes y editar los viajes. Pídeselo a quien la creó.</p><h4>Idioma</h4><div class="wfs-row" style="justify-content:flex-start;gap:8px" data-noi18n><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'alt':''}" data-wflang="es">Español</button><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'':'alt'}" data-wflang="en">English</button></div><p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`;
  const off=FMETA.off||{},sw=(k,l,d)=>`<label class="wfs-sw"><input type="checkbox" data-soff="${k}"${off[k]?'':' checked'}><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></label>`;
  return `<div class="wfs"><h3>Ajustes de ${esc(FOLDER_NAME)}</h3>
  <h4>Carpeta</h4><div class="wfs-f"><label>Nombre<input value="${esc(FMETA.name||'')}" data-fname maxlength="24" placeholder="VX TRIPS"></label><label>Frase de portada<input value="${esc(FMETA.tagline||'')}" data-ftag maxlength="140" placeholder="Lo que planeamos, dónde dormimos y lo que recordamos."></label>
  <div class="wfs-col">${(IC?Object.entries(IC.GRADS):[]).map(([k,g])=>`<button type="button" data-fcol="${k}" title="${k}" aria-label="Color ${k}" aria-pressed="${JSON.stringify(FMETA.g)===JSON.stringify(g)}" style="background:linear-gradient(135deg,${g.join(',')})"></button>`).join('')}</div>
  <div class="wfs-ic" id="wfsIc">${IC?IC.iconHTML(FMETA):''}</div></div>
- <h4>Secciones</h4><p class="meta">Apaga lo que no uséis en esta carpeta; se puede volver a encender cuando queráis y no se borra nada.</p>
- <div class="wfs-sws">${sw('money','Presupuesto','Lo previsto y lo pagado del viaje')}${sw('split','Cuentas del grupo','Quién pagó qué y quién debe a quién')}${sw('wx','Tiempo','Previsión de cada día')}${sw('now','Modo ahora','Pantalla rápida para durante el viaje')}${sw('docs','Documentos','Pasaportes, billetes y reservas cifrados')}${sw('prep','Preparativos','Pendientes y maleta')}${sw('pics','Fotos','Álbum del viaje')}${sw('hist','Historia y curiosidades','')}${sw('cont','Contactos','')}${sw('wpics','Fotos automáticas','Busca en Wikipedia la foto de cada sitio sin foto')}${sw('stk','Pegatinas con frases','Las caras con frases en cada sección')}</div>
+ ${adminsHTML()}
  <h4>Idioma</h4><div class="wfs-row" style="justify-content:flex-start;gap:8px" data-noi18n><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'alt':''}" data-wflang="es">Español</button><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'':'alt'}" data-wflang="en">English</button></div>
- <h4>Personajes</h4><p class="meta">Las caras que aparecen en las pegatinas con frases (los dos primeros). Sube una cara redonda y, si quieres, la ilustración de cuerpo entero.</p>
+ <h4>Personajes</h4><p class="meta">Cada miembro con su cara y su cuerpo entero. Salen en las pegatinas con frases de todos los viajes de la carpeta.</p>
  <div class="wfs-cast">${c.map((p,i)=>`<div class="wfs-p"><span class="wfs-av">${p.face?`<img src="${IMG(p.face)}" alt="">`:'🙂'}</span><input value="${esc(p.name)}" data-cname="${i}" aria-label="Nombre"><label class="btn alt sm">Cara<input type="file" accept="image/*" data-cface="${i}" hidden></label><label class="btn alt sm">Cuerpo<input type="file" accept="image/*" data-cfull="${i}" hidden></label><button type="button" class="x" data-cdel="${i}" aria-label="Quitar">×</button></div>`).join('')}</div>
  <button type="button" class="btn alt" data-cadd>+ Personaje</button>
- <h4>Pegatinas</h4><p class="meta">Mejor PNG con fondo transparente. Elige debajo de cada una en qué viaje sale; solo se reparte por ese viaje. Las caras de los personajes salen en todos.</p>
- <div class="wfs-stk">${st.map((a,i)=>`<span><img src="${IMG(a)}" alt=""><button type="button" class="x" data-sdel="${i}" aria-label="Quitar">×</button><select data-sfor="${esc(a)}" aria-label="Viaje de esta pegatina"><option value="">Sin usar</option>${Object.values(trips).map(t=>`<option value="${esc(t.id)}"${(FMETA.stickerFor||{})[a]===t.id?' selected':''}>${esc(t.name||'Viaje')}</option>`).join('')}</select></span>`).join('')}</div>
- <label class="btn">+ Subir pegatinas<input type="file" accept="image/*" multiple data-sadd hidden></label>
+ <h4>Pegatinas temáticas</h4><p class="meta">Ahora se suben y se eligen dentro de cada viaje: abre el viaje y, en Info, toca «Secciones y pegatinas».</p>
  <p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`}
 async function setSave(msg){const{id:_i,owner:_o,...meta}=FMETA;$('#wfsMsg').textContent='Guardando…';try{await W.updateFolder(FID,meta);$('#wfsMsg').textContent=msg||'Guardado.'}catch(e){$('#wfsMsg').textContent=e.message}}
 function setPaint(){setD.innerHTML=setHTML()}
@@ -220,6 +220,7 @@ document.addEventListener('click',async e=>{
  const sd=e.target.closest('[data-sdel]');if(sd){const[a]=FMETA.stickers.splice(+sd.dataset.sdel,1);setPaint();await setSave();W.deleteImg(FID,a).catch(()=>{});return}
 });
 document.addEventListener('change',async e=>{if(!setD||!setD.contains(e.target))return;const t=e.target;
+ if(t.dataset.sadm!==undefined){if(!FMETA.owner)return;const u=t.dataset.sadm;FMETA.admins=(FMETA.admins||[]).filter(x=>x!==u);if(t.checked)FMETA.admins.push(u);await setSave(t.checked?'Ahora es administrador.':'Ya no es administrador.');return}
  if(t.dataset.soff!==undefined){FMETA.off=FMETA.off||{};if(t.checked)delete FMETA.off[t.dataset.soff];else FMETA.off[t.dataset.soff]=true;await setSave();return}
  if(t.dataset.fname!==undefined){const n=t.value.trim();if(!n)return;FMETA.name=n;Object.assign(FMETA,IC?IC.splitName(n):{});FOLDER_NAME=n;document.title=n;paintFaces();$('#wfsIc').innerHTML=IC?IC.iconHTML(FMETA):'';await setSave('Nombre cambiado.');return}
  if(t.dataset.ftag!==undefined){FMETA.tagline=t.value.trim();await setSave();return}

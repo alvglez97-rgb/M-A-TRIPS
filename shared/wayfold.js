@@ -348,3 +348,36 @@ export async function deleteAccount(say = () => {}) {
   try { const ks = (await tx('readonly', st => st.getAllKeys())) || []; for (const k of ks) if (String(k).startsWith('c:')) await tx('readwrite', st => st.delete(k)) } catch (e) {}
   await logout();
 }
+
+/* ---------- cuenta: contraseña, nombre visible, carpetas ---------- */
+/* Cambiar la contraseña: se vuelve a cifrar la llave privada con la nueva y se cambia la de entrada. */
+export async function changePassword(oldPw, newPw) {
+  const { s, p } = await myProfile();
+  const raw = await openRaw(p, oldPw);
+  const w = await sealRaw(raw, newPw, p.pub);
+  const { error } = await sb.from('profiles').update({ kdf: w.kdf, wrap: w.wrap }).eq('id', s.id);
+  if (error) throw err('No se pudo cambiar: ' + error.message, 'net');
+  const { error: e2 } = await sb.auth.updateUser({ password: await authPw(s.name, newPw) });
+  if (e2) { await sb.from('profiles').update({ kdf: p.kdf, wrap: p.wrap }).eq('id', s.id); throw err('No se pudo cambiar: ' + e2.message, 'net') }
+}
+/* El nombre con el que sales en los viajes, en todas tus carpetas */
+export async function setDisplayName(name) {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const nm = String(name || '').trim(); if (!nm) return 0;
+  let n = 0;
+  for (const f of await folders()) { const i = (f.people || []).findIndex(x => x.uid === s.uid); if (i >= 0 && f.people[i].name !== nm) { await renameMember(f.id, i, nm); n++ } }
+  return n;
+}
+/* Borrar una carpeta con todos sus viajes y fotos (solo quien la creó) */
+export async function deleteFolderAll(id) {
+  try { const { data } = await sb.storage.from('wayfold').list(id, { limit: 1000 }); const ps = (data || []).map(o => id + '/' + o.name); for (let i = 0; i < ps.length; i += 100) await sb.storage.from('wayfold').remove(ps.slice(i, i + 100)) } catch (e) {}
+  await deleteFolder(id);
+}
+/* Salir de una carpeta de otra persona */
+export async function leaveFolder(id) {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  try { const f = await folder(id); const { id: _i, owner: _o, ...meta } = f; await updateFolder(id, { ...meta, people: (f.people || []).filter(x => x.uid !== s.uid), admins: (f.admins || []).filter(u => u !== s.uid) }) } catch (e) {}
+  const { error } = await sb.from('members').delete().eq('folder_id', id).eq('user_id', s.id);
+  if (error) throw err('No se pudo salir: ' + error.message, 'net');
+  keys.delete(id);
+}
