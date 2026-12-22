@@ -2,11 +2,36 @@
 
 Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea carpetas (o la añaden a ellas) y diseña sus viajes. Todo se guarda en Supabase **cifrado en el navegador**: ni Supabase ni el dueño del proyecto pueden leer los viajes ni ven las contraseñas.
 
-- `index.html`: el portal. Entrar, Mis carpetas (`#`), Mapa (`#mapa`), Perfil (`#perfil`), crear y editar carpetas (`#nueva`, `#editar=<id>`) y gestionar miembros. `?importar=ma` pasa la carpeta antigua de M&A a tu cuenta.
+- `index.html`: la entrada. Tras iniciar sesión, el portal de entrada (`#`); dentro de Travel, Mis carpetas (`#travel`), Mapa (`#mapa`), Perfil (`#perfil`), crear y editar carpetas (`#nueva`, `#editar=<id>`) y gestionar miembros. `?importar=ma` pasa la carpeta antigua de M&A a tu cuenta.
 - `crear/`: alta de usuario.
 - `f/?c=<id>`: la app de viajes de una carpeta. Se genera con `python3 tools/build-cloud.py` a partir de `ma-trips/index.html`.
 - `shared/wayfold.js`: cuentas, carpetas, miembros, viajes y fotos. `shared/wf-lock.js`: el cifrado (ECDH P-256, PBKDF2, HKDF, AES-GCM). `shared/cover.js`: las portadas (seis texturas o una foto). `shared/map.js`: el mapa del portal.
 - `shared/wayfold.css`: estilo común. `shared/marca`, `shared/fondos` y `shared/fuentes`: logos, texturas y DM Sans (licencia OFL). `tools/cloud-theme.css`: el mismo estilo dentro de las carpetas.
+- `shared/inicio.js`, `shared/inicio.css` y `shared/inicio/`: el portal de entrada. Solo Travel tiene enlace; Plans, Dining, Directory y Community son fichas fijas «En desarrollo».
 - `shared/config.js`: URL y clave publishable de Supabase (públicas por diseño).
 - `supabase/schema.sql`: tablas, reglas de acceso y alta de usuarios. Se pega en el SQL Editor.
+- `supabase/secciones.sql`: cierre en el servidor de las secciones nuevas. Se pega en el SQL Editor antes de desarrollar la primera (ver abajo).
 - `ma-trips/`: la app antigua de M&A (estática), hasta pasarla a la cuenta.
+
+## Abrir una sección
+
+Las cuatro secciones pendientes no tienen código, ruta ni datos, así que hoy no hay nada a lo que entrar. `supabase/secciones.sql` deja preparado el control en el servidor: cada sección empieza en `en_desarrollo`, y ningún usuario de la web, tampoco un administrador de carpetas, puede cambiarlo.
+
+La web no tiene un papel de «propietario de la web». Por eso la apertura solo se puede autorizar desde el SQL Editor de Supabase, al que entra el propietario del proyecto. Da ese acceso solo a quien deba poder abrir secciones.
+
+Para abrir una sección, cuando llegue el momento:
+
+1. Desarrollarla. Sus tablas y funciones tienen que exigir `public.puede_entrar('<sección>')` en las reglas de acceso (RLS). La web solo pinta lo que el servidor permita.
+2. En el SQL Editor, el propietario la autoriza:
+   ```sql
+   update public.secciones
+      set implementado = true, autorizado_en = now(), estado = 'abierto'
+    where id = 'plans';
+   ```
+3. Y da permiso a cada usuario (`user_id` es su id en Supabase → Authentication):
+   ```sql
+   insert into public.secciones_acceso (module_id, user_id) values ('plans', '<user_id>');
+   ```
+4. Cambiar su ficha en `shared/inicio.js` por un enlace.
+
+Para cerrarla: `update public.secciones set estado = 'en_desarrollo', autorizado_en = null where id = 'plans';`. Nada se abre por fecha.

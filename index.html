@@ -16,6 +16,7 @@
 <meta name="description" content="Wayfold: carpetas de viaje privadas para organizar y compartir tus viajes con quien viaja contigo.">
 <link rel="preload" href="shared/fuentes/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin>
 <link rel="stylesheet" href="shared/wayfold.css">
+<link rel="stylesheet" href="shared/inicio.css">
 <style>
 body{min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;padding-bottom:48px}
@@ -30,7 +31,7 @@ body.in main{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 .hd nav a[aria-current=page]{font-weight:700}
 .mn{position:relative;margin-right:-10px}
 .mn-p{position:absolute;right:0;top:52px;z-index:30;min-width:240px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:8px;box-shadow:0 18px 40px -20px #15202259}
-.mn-p>*{display:flex;align-items:center;gap:14px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:4px;background:none;font:inherit;text-align:left;text-decoration:none;color:inherit;cursor:pointer}
+.mn-p>*{display:flex;align-items:center;justify-content:flex-start;gap:14px;width:100%;min-height:48px;padding:0 12px;border:0;border-radius:4px;background:none;font:inherit;text-align:left;text-decoration:none;color:inherit;cursor:pointer}
 .mn-p>*:hover{background:#1520220d}
 body.in .guest,body:not(.in) .member,body.solo .hd,body.solo .tab,body.solo .ft{display:none!important}
 /* navegación inferior del móvil */
@@ -144,10 +145,11 @@ dialog#dlg::backdrop{background:#15202280}
 </head>
 <body>
 <header class="hd"><div class="wrap">
- <a class="marca" href="./" aria-label="Wayfold, inicio"><img src="shared/marca/wayfold-negro.svg" alt="" width="510" height="67"></a>
- <nav class="member" aria-label="Principal"><a href="#" data-nav="carpetas">Carpetas</a><a href="#mapa" data-nav="mapa">Mapa</a><a href="#perfil" data-nav="perfil">Perfil</a></nav>
+ <a class="marca" href="#" aria-label="Wayfold, inicio"><img src="shared/marca/wayfold-negro.svg" alt="" width="510" height="67"></a>
+ <a class="cl-back member" href="#" aria-label="Volver al inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12H3.5M10 5l-7 7 7 7"/></svg><span class="cl-l">Volver al inicio</span><span class="cl-s">Inicio</span></a>
+ <nav class="member" aria-label="Principal"><a href="#travel" data-nav="carpetas">Carpetas</a><a href="#mapa" data-nav="mapa">Mapa</a><a href="#perfil" data-nav="perfil">Perfil</a></nav>
  <a class="btn alt sm guest" href="crear/">Crear usuario</a>
- <div class="mn member"><button class="ibt" type="button" id="mnB" aria-expanded="false" aria-controls="mnP" aria-label="Menú"><svg class="ico" style="width:30px;height:30px" viewBox="0 0 30 24" aria-hidden="true"><path d="M1 8h28M1 16h28"/></svg></button>
+ <div class="mn member"><button class="ibt" type="button" id="mnB" aria-expanded="false" aria-controls="mnP" aria-label="Menú"><svg class="ico" style="width:30px;height:30px" viewBox="0 0 30 24" aria-hidden="true"><path d="M1 8h28M1 16h28"/></svg><span class="cl-me">Mi cuenta</span><span class="cl-av" id="clAv" data-noi18n></span></button>
   <div class="mn-p" id="mnP" hidden>
    <a href="#perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>Ajustes</a>
    <button type="button" class="btn" data-lang><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5.4 5 11.6 0 17M12 3.5c-5 5.4-5 11.6 0 17"/></svg>English</button>
@@ -164,7 +166,7 @@ dialog#dlg::backdrop{background:#15202280}
  </section>
 </main>
 <nav class="tab member" aria-label="Principal"><div>
- <a href="#" data-nav="carpetas"><svg class="ico" viewBox="0 0 28 24" aria-hidden="true"><circle cx="10" cy="7.5" r="3.8"/><path d="M2.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/><path d="M17 4.2a3.8 3.8 0 1 1 1 7.1M19.5 14c3.5.3 5.7 2.6 6 6.5h-4"/></svg><span>Carpetas</span></a>
+ <a href="#travel" data-nav="carpetas"><svg class="ico" viewBox="0 0 28 24" aria-hidden="true"><circle cx="10" cy="7.5" r="3.8"/><path d="M2.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/><path d="M17 4.2a3.8 3.8 0 1 1 1 7.1M19.5 14c3.5.3 5.7 2.6 6 6.5h-4"/></svg><span>Carpetas</span></a>
  <a href="#mapa" data-nav="mapa"><svg class="ico" viewBox="0 0 160 116" style="stroke-width:7;stroke-linejoin:miter" aria-hidden="true"><path d="M6 8L44 34 80 9 116 34 154 8V77L116 108 80 79 44 108 6 77Z M44 34V108M80 9V79M116 34V108"/></svg><span>Mapa</span></a>
  <a href="#perfil" data-nav="perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/></svg><span>Perfil</span></a>
 </div></nav>
@@ -173,15 +175,16 @@ dialog#dlg::backdrop{background:#15202280}
 <script src="shared/lib/supabase.js"></script>
 <script type="module">
 import * as W from './shared/wayfold.js';
+import { inicioHTML, saludo, initials } from './shared/inicio.js';
 import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js';
 const $=q=>document.querySelector(q);
-(()=>{const B='p24',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='p25',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const LANG=()=>(window.WFI18N?WFI18N.lang():'es'),LOC=()=>LANG()==='en'?'en-GB':'es-ES',T=t=>window.WFI18N?WFI18N.t(t):t,setLang=l=>{window.WFI18N&&WFI18N.set(l)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
 let LIST=[],ME='',TRIPS=null,SES=null,PAINT=0;
-/* Vistas: #  carpetas · #mapa · #perfil · #nueva · #editar=<id> */
-const VIEW=()=>{const h=location.hash.slice(1);return h==='mapa'||h==='perfil'||h==='nueva'?h:h.startsWith('editar=')?'editar':'carpetas'},FORMV=()=>['nueva','editar'].includes(VIEW());
+/* Vistas: #  portal de entrada · #travel  carpetas · #mapa · #perfil · #nueva · #editar=<id> */
+const VIEW=()=>{const h=location.hash.slice(1);return h==='mapa'||h==='perfil'||h==='nueva'?h:h.startsWith('editar=')?'editar':h==='travel'||h==='carpetas'?'carpetas':'inicio'},FORMV=()=>['nueva','editar'].includes(VIEW());
 const I=d=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICO={ar:'<path d="M6 18L18 6M8.5 6H18v9.5"/>',ppl:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4.3 1.6 5 4.3"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',del:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',out:'<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h11"/>',plus:'<path d="M12 4v16M4 12h16"/>',back:'<path d="M21 12H3.5M10 5l-7 7 7 7"/>',cam:'<path d="M3 7.5h4.5L9.2 5h5.6l1.7 2.5H21V19H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 function menu(on){const b=$('#mnB'),p=$('#mnP');p.hidden=!on;b.setAttribute('aria-expanded',String(!!on))}
@@ -209,7 +212,7 @@ function fillPhotos(){document.querySelectorAll('[data-cv]').forEach(async el=>{
 
 /* ---------- crear y editar carpeta ---------- */
 let CF=null;
-function folderFormHTML(f){const ed=!!f;return `<section class="cf"><div class="phead"><a class="ibt" href="#" aria-label="Volver a Mis carpetas">${I(ICO.back)}</a><span class="marca"><img src="shared/marca/wayfold-negro.svg" alt="Wayfold" width="510" height="67"></span></div>
+function folderFormHTML(f){const ed=!!f;return `<section class="cf"><div class="phead"><a class="ibt" href="#travel" aria-label="Volver a Mis carpetas">${I(ICO.back)}</a><span class="marca"><img src="shared/marca/wayfold-negro.svg" alt="Wayfold" width="510" height="67"></span></div>
 <h1 tabindex="-1">${ed?'Editar carpeta':'Nueva carpeta'}</h1>
 <form id="cf" novalidate><div class="wf-card" id="pv" aria-hidden="true"></div><div class="fields">
 <label class="f">Nombre de la carpeta<input type="text" name="name" maxlength="60" autocomplete="off" value="${esc(ed?f.name:'')}" aria-describedby="cfmsg"></label>
@@ -218,7 +221,7 @@ function folderFormHTML(f){const ed=!!f;return `<section class="cf"><div class="
 <div><p class="err" id="cfmsg" role="alert"></p><button type="submit" class="btn main">${ed?'Guardar cambios':'Crear carpeta'}</button></div></div></form></section>`}
 async function openFolderForm(id){
  const f=id?LIST.find(x=>x.id===id):null;
- if(id&&(!f||!W.canEditFolder(f,ME))){history.replaceState(null,'',location.pathname);paint();return}
+ if(id&&(!f||!W.canEditFolder(f,ME))){history.replaceState(null,'',location.pathname+'#travel');paint();return}
  /* photo: dirección de la foto que se ve; blob: foto nueva sin subir; asset: foto ya guardada */
  CF={id:f?f.id:null,f,cover:f?coverKey(f):'petroleo',photo:'',blob:null,asset:f&&f.coverImg||null,shade:f&&f.coverShade,busy:false};
  const me=CF;if(CF.asset){CF.photo=await photoURL(f.id,CF.asset);if(CF!==me||VIEW()!=='editar')return}
@@ -246,7 +249,7 @@ async function saveFolderForm(form){
   if(me.blob&&!me.asset){b.textContent='Subiendo la foto…';me.asset=await W.uploadImg(me.id,me.blob)}
   if(!isNew||me.asset||me.dirty)await W.editFolder(me.id,{name,mono:null,sub:null,cover:me.cover,coverImg:me.asset,coverShade:me.asset?me.shade:null});
   if(isNew){location.href='f/?c='+me.id;return}
-  if(CF===me)location.hash='';
+  if(CF===me)location.hash='travel';
  }catch(err){me.dirty=!!me.id;me.busy=false;if(CF!==me||!$('#cf'))return;form.inert=false;b.disabled=false;b.textContent=lab;
   msg.textContent=isNew&&me.id?'La carpeta ya está creada, pero no se ha podido guardar la foto. Prueba otra vez o quita la foto.':navigator.onLine===false?'Sin conexión. Vuelve a intentarlo cuando tengas red.':(err.message||String(err))}}
 
@@ -262,11 +265,18 @@ async function mapView(tk){
   if(tk!==PAINT)return;const all=L.flat().sort((a,b)=>String(b.t.start||'').localeCompare(String(a.t.start||'')));if(bad){$('#mapn').textContent='No se han podido cargar todos los viajes. Vuelve a intentarlo en un momento.';if(!all.length)return}else TRIPS=all;mapDraw(all,bad)}
  else mapDraw(TRIPS,0)}
 async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURIComponent(x.id)}`,col=f=>COVERS[coverKey(f)].hex,n=$('#mapn');
- if(!all.length){n.outerHTML=`<div class="empty"><p>Cuando crees viajes en tus carpetas, los verás aquí.</p><a class="btn" href="#">Ver mis carpetas</a></div>`;return}
+ if(!all.length){n.outerHTML=`<div class="empty"><p>Cuando crees viajes en tus carpetas, los verás aquí.</p><a class="btn" href="#travel">Ver mis carpetas</a></div>`;return}
  if(!bad)n.remove();
  $('#me').insertAdjacentHTML('beforeend',`<div class="mp" id="mp" role="region" aria-label="Mapa de tus viajes"></div><ul class="tl">${all.map(x=>`<li><a href="${url(x)}" style="--c:${col(x.f)}"><i></i><span data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><small>${esc([x.f.name,dstr(x.t),x.p?'':T('Sin ubicación en el mapa')].filter(Boolean).join(' · '))}</small></span>${I(ICO.ar)}</a></li>`).join('')}</ul>`);
  const {mountMap}=await import('./shared/map.js');if(!$('#mp'))return;
  mountMap($('#mp'),all.filter(x=>x.p).map(x=>({lat:x.p[0],lng:x.p[1],html:`<a href="${url(x)}" style="--c:${col(x.f)}" data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><i></i></a>`})))}
+
+/* ---------- portal de entrada ----------
+   El nombre sale de las carpetas (cifrado); se recuerda en el dispositivo para no esperar a la red. */
+const nombreInicio=()=>{if(LIST.length)return myName().trim();try{const o=JSON.parse(localStorage.getItem('wf-nombre'));if(o&&o.uid===ME)return o.n}catch(e){}return ''};
+function inicioPaint(done){document.documentElement.classList.toggle('quieto',!PREF('motion'));if(!$('#inicio'))$('#me').innerHTML=inicioHTML();
+ const n=nombreInicio()||(done?myName().trim():'');if(LIST.length)localStorage.setItem('wf-nombre',JSON.stringify({uid:ME,n}));
+ if(n||done)$('#iniHi').textContent=saludo(n);$('#clAv').textContent=initials(n||(done&&SES&&SES.name))}
 
 /* ---------- pintar la vista actual ---------- */
 let LAST='';
@@ -274,16 +284,19 @@ async function paint(msg,nav){
  const tk=++PAINT;
  if(!W.ready){$('#me').innerHTML='<p class="note">Wayfold se está conectando a su base de datos. Vuelve en un rato.</p>';return}
  const s=SES=await W.session();if(tk!==PAINT)return;const v=s?VIEW():'';
- document.body.classList.toggle('in',!!s);document.body.classList.toggle('solo',!!s&&FORMV());
+ document.body.classList.toggle('in',!!s);document.body.classList.toggle('solo',!!s&&FORMV());document.body.classList.toggle('ini',v==='inicio');
+ $('#mnB').setAttribute('aria-label',T(v==='inicio'?'Mi cuenta':'Menú'));
  document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
  if(LAST!==v){window.scrollTo(0,0);LAST=v}
  $('#me').className='wrap';
- if(!s){$('#me').innerHTML=loginHTML(msg);return}
+ if(!s){localStorage.removeItem('wf-nombre');$('#me').innerHTML=loginHTML(msg);return}
  ME=s.uid;
  if(next&&/^\/[^/]/.test(next)&&!msg){location.replace(next);return}
- if(!LIST.length)$('#me').innerHTML='<p class="note">Cargando tus carpetas…</p>';
+ if(v!=='inicio'&&!LIST.length)$('#me').innerHTML='<p class="note">Cargando tus carpetas…</p>';
  if(await joinPending())return;
- try{const L=await W.folders();if(tk!==PAINT)return;LIST=L}catch(e){if(tk===PAINT)$('#me').innerHTML=`<p class="note">${esc(e.message)}</p>`;return}
+ if(v==='inicio')inicioPaint();
+ try{const L=await W.folders();if(tk!==PAINT)return;LIST=L}catch(e){if(tk===PAINT){if(v==='inicio')inicioPaint(true);else $('#me').innerHTML=`<p class="note">${esc(e.message)}</p>`}return}
+ if(v==='inicio'){inicioPaint(true);return}
  if(v==='nueva'){openFolderForm(null);return}
  if(v==='editar'){openFolderForm(location.hash.slice(8));return}
  if(v==='mapa'){mapView(tk);return}
@@ -335,7 +348,7 @@ async function perfilHTML(){const s=SES,has=await W.hasRecovery(),me=myName();
 /* Invitación por enlace: ?unirse=<id>#k=<clave>. Si aún no hay sesión, se guarda y se usa al entrar. */
 async function joinPending(){const p=JSON.parse(sessionStorage.getItem('wf-invite')||'null');if(!p)return false;sessionStorage.removeItem('wf-invite');
  $('#me').innerHTML='<p class="note">Entrando en la carpeta…</p>';
- try{const fid=await W.joinInvite(p.i,p.k);location.href='f/?c='+fid;return true}catch(e){$('#me').innerHTML=`<p class="note">${esc(e.message||e)}</p><p><a href="./">Ver mis carpetas</a></p>`;return true}}
+ try{const fid=await W.joinInvite(p.i,p.k);location.href='f/?c='+fid;return true}catch(e){$('#me').innerHTML=`<p class="note">${esc(e.message||e)}</p><p><a href="./#travel">Ver mis carpetas</a></p>`;return true}}
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-out]')){menu(false);await W.logout();LIST=[];TRIPS=null;history.replaceState(null,'',location.pathname);paint();return}
  if(e.target.id==='forgot'){$('#me').innerHTML=recoverHTML();$('#rf').user.focus();return}
@@ -410,7 +423,7 @@ async function importTrip(name,k){const box=$('#me'),say=t=>box.innerHTML=`<p cl
   const key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
   const data=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))));
   LIST=await W.folders();const names=Object.values(data.trips).map(t=>t.name).join(', ');
-  box.innerHTML=`<div class="vh"><div><h1>¿Dónde guardo «${esc(names)}»?</h1><p class="hint">Elige la carpeta. <a href="./">Cancelar</a></p></div></div><div class="wf-grid">${LIST.map(f=>`<button class="wf-card" type="button" data-imp="${esc(f.id)}" data-cv="${esc(f.id)}" aria-label="${esc(f.name)}" style="${esc(coverVars(f))}">${coverFace(f)}</button>`).join('')}</div>`;fillPhotos();
+  box.innerHTML=`<div class="vh"><div><h1>¿Dónde guardo «${esc(names)}»?</h1><p class="hint">Elige la carpeta. <a href="./#travel">Cancelar</a></p></div></div><div class="wf-grid">${LIST.map(f=>`<button class="wf-card" type="button" data-imp="${esc(f.id)}" data-cv="${esc(f.id)}" aria-label="${esc(f.name)}" style="${esc(coverVars(f))}">${coverFace(f)}</button>`).join('')}</div>`;fillPhotos();
   box.onclick=async e=>{const b=e.target.closest('[data-imp]');if(!b)return;box.onclick=null;say('Guardando el viaje cifrado en tu carpeta…');
    const old=await W.trips(b.dataset.imp);for(const id in data.trips){const t=data.trips[id],o=old[id];if(o){['todos','packing'].forEach(k=>{const dn=new Set((o[k]||[]).filter(x=>x.done).map(x=>x.id));(t[k]||[]).forEach(x=>{if(dn.has(x.id))x.done=true})});if(o.photos&&o.photos.length)t.photos=o.photos;if(o.diary)t.diary=o.diary}await W.saveTrip(b.dataset.imp,id,t)}
    location.href='f/?c='+b.dataset.imp+'#'+Object.keys(data.trips)[0]}}
