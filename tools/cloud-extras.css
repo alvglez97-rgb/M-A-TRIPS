@@ -124,3 +124,9 @@ body.wf-ro :is(.card,.pass,.legend button)[data-k]{cursor:default}
 .nstops .nx{padding:6px 12px}.nstops .nadd{justify-self:start;background:none;border:2px dashed #ffffffaa;color:inherit}
 .ntr input{flex:1;min-width:0;font:inherit;font-size:17px;padding:10px 14px;border-radius:999px;border:0}.tr-res{display:block;font-size:28px;line-height:1.3;margin:4px 0 8px}
 .dp-l{display:grid;gap:4px;max-height:55vh;overflow:auto}
+/* interruptor de modo editar, a un lado */
+.edsw{position:fixed;right:10px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:45;display:flex;align-items:center;gap:8px;padding:6px 6px 6px 12px;border:0;border-radius:999px;background:#111111e6;color:#fff;font:inherit;font-size:13px;font-weight:600;box-shadow:0 6px 18px #0004;cursor:pointer;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+body.wfv .edsw{bottom:calc(84px + env(safe-area-inset-bottom))}.edsw[hidden]{display:none}
+.edsw-t{width:42px;height:24px;border-radius:999px;background:#ffffff40;position:relative;transition:background .2s}.edsw-t i{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
+.edsw.on .edsw-t{background:#34c759}.edsw.on .edsw-t i{transform:translateX(18px)}
+.wfs-mem{list-style:none;padding:0;margin:0}.wfs-mem li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line)}.wfs-mem small{color:var(--mute)}
