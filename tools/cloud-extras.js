@@ -583,3 +583,13 @@ document.addEventListener('click',e=>{const a=e.target.closest('[data-dpadd]');i
  if(e.target.closest('[data-trbig]')){const r=$('.tr-res');if(!r)return;const d=document.createElement('div');d.className='taxi';d.innerHTML=`<b lang="${r.lang}">${esc(r.textContent)}</b><p class="tx-es">${esc(($('#trIn')||{}).value||'')}</p><small>Toca para cerrar</small>`;d.onclick=()=>d.remove();document.body.appendChild(d)}});
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='trIn'){e.preventDefault();trGo()}});
 document.addEventListener('change',e=>{const c=e.target.closest('[data-dp]');if(!c)return;const t=T(),d=c.dataset.day,v=c.dataset.dp.split('|');t.dayPlaces=t.dayPlaces||{};const L=(t.dayPlaces[d]||[]).filter(p=>p.join('|')!==c.dataset.dp);if(c.checked)L.push(v);t.dayPlaces[d]=L;save(t);nowPaint()});
+
+/* ---------- portada de la carpeta (shared/cover.js) ---------- */
+const coverStyle=()=>IC?IC.coverVars(FMETA,IMG(FMETA.coverImg)):'';
+function coverTheme(){if(!IC)return;const c=IC.COVERS[IC.coverKey(FMETA)];document.documentElement.style.setProperty('--wfg',c.deep)}
+function coverHead(){const l=IC?IC.logoOf(FMETA):'';return l?`<h1 class="lgo"><img src="${l}" alt="${esc(FOLDER_NAME)}" width="400" height="195"></h1>`:`<h1 data-noi18n>${esc(FOLDER_NAME)}</h1>`}
+async function coverSave(p,msg){const old=FMETA.coverImg;for(const k in p)if(p[k]===null)delete FMETA[k];else FMETA[k]=p[k];coverTheme();setPaint();await setSave(msg||'Portada cambiada.');
+ if(old&&old!==FMETA.coverImg&&$('#wfsMsg').textContent===(msg||'Portada cambiada.'))W.deleteImg(FID,old).catch(()=>{})}
+/* Dibujo para los viajes sin foto: pliegues de papel en el color de la carpeta. Va en vectores para que también salga en el PDF */
+function foldSVG(id){const c=IC?IC.COVERS[IC.coverKey(FMETA)].deep:'#10444B';let h=0;String(id).split('').forEach(x=>h=(h*31+x.charCodeAt(0))|0);const f=Math.abs(h)%2;
+ return `<svg viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="1200" height="520" fill="${c}"/><g${f?' transform="translate(1200 0) scale(-1 1)"':''}><path d="M520 0H1200V300Z" fill="#fff" opacity=".16"/><path d="M1200 300L520 0 0 420V520H380Z" fill="#000" opacity=".12"/><path d="M1200 300V520H380Z" fill="#000" opacity=".34"/><path d="M520 0L1200 300 380 520" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/></g></svg>`}

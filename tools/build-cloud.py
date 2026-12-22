@@ -16,7 +16,10 @@ def rep(a, b, cnt=1):
 rep('<link rel="manifest" href="manifest.webmanifest">', '')
 rep('<link rel="apple-touch-icon" href="apple-touch-icon.png">', '<link rel="apple-touch-icon" href="../portal/apple-touch-icon.png">')
 rep('family=Instrument+Sans:wght@400;500;600;700&', 'family=Instrument+Sans:wght@400;500;600;700&family=Inter:wght@900&family=Fraunces:opsz,wght,SOFT@144,900,100&')
-rep('<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">', '<link rel="icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">')
+rep('<link rel="icon" type="image/png" sizes="32x32" href="img/favicon-32.png">', '<link rel="icon" type="image/svg+xml" href="../shared/marca/favicon.svg"><link rel="alternate icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">')
+rep('<meta name="theme-color" content="#111111">', '<meta name="theme-color" content="#FAF9F6">')
+rep('<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">', '<meta name="apple-mobile-web-app-status-bar-style" content="default">')
+s = re.sub(r'<meta name="claude:search"[^>]*>\n', '', s, count=1)
 rep('<meta name="apple-mobile-web-app-title" content="M&amp;A Trips">', '<meta name="apple-mobile-web-app-title" content="Wayfold">')
 rep('<title>M&amp;A Trips</title>', '<title>Wayfold</title>')
 s = s.replace("'lib/html2canvas.min.js'", "'../ma-trips/lib/html2canvas.min.js'").replace("'lib/jspdf.umd.min.js'", "'../ma-trips/lib/jspdf.umd.min.js'")
@@ -35,7 +38,7 @@ rep("const stk=(who,e,txt)=>{", "const stk=(who,e,txt)=>{if(OFFS().stk)return ''
 rep('<div class="duo" aria-hidden="true"><img src="${AV.maria}" alt=""><img src="${AV.alvaro}" alt=""></div>', "${duo('duo')}")
 rep('<div class="pduo" aria-hidden="true"><img src="${AV.maria}" alt=""><img src="${AV.alvaro}" alt=""></div>', "${duo('pduo')}")
 rep('<h1>M&amp;A<span>TRIPS</span></h1><p>Los viajes de Maria y Alvaro: todo lo que planeamos, dónde dormimos, lo que vemos y lo que recordamos.</p>',
-    "<h1>${esc(FMETA.mono||FOLDER_NAME)}<span>${esc(FMETA.sub||'')}</span></h1><p>${esc(FMETA.tagline||(WHO()?WHO()+': todo':'Todo')+' lo que planeamos, dónde dormimos, lo que vemos y lo que recordamos.')}</p>")
+    "${coverHead()}<p>${esc(FMETA.tagline||(WHO()?WHO()+': todo':'Todo')+' lo que planeamos, dónde dormimos, lo que vemos y lo que recordamos.')}</p>")
 s = s.replace("${stk('m','🗺️','Maria lleva el mapa')}</p></div>${sk(t,'see','ssk')||`<img class=\"peek\" src=\"${AV.maria}\" alt=\"\">`}", "${stk('m','🗺️','Maria lleva el mapa')}</p></div>${sk(t,'see','ssk')||(AV.maria?`<img class=\"peek\" src=\"${AV.maria}\" alt=\"\">`:'')}")
 rep('M&amp;A</b> · Los Viajes de Maria y Alvaro', "${esc(FOLDER_NAME)}</b>${WHO()?' · '+esc(WHO()):''}", 2)
 rep('Maria y Alvaro · M&amp;A trips', '${esc(WHO()||FOLDER_NAME)}')
@@ -54,9 +57,9 @@ rep("const IMG=a=>a?(BLOBS&&BLOBS[a]||'img/'+a):'';", "const IMG=a=>a&&BLOBS&&BL
 
 rep('<option>Maria</option><option>Alvaro</option><option>Los dos</option>', "${(FMETA.people||[]).map(p=>`<option>${esc(p.name)}</option>`).join('')}${(FMETA.people||[]).length>1?'<option>Todos</option>':''}")
 rep('placeholder="Ej.: Pasaporte de Maria"', 'placeholder="Ej.: Pasaporte"')
-# escena por defecto sin Costa Rica: el degradado de la carpeta con la ruta y el avión
-rep("function scene(id){", """function scene(id){const g=FMETA.g||['#ff4470','#ff7a25 50%','#ffb81c'],st=g.map((c,i)=>{const[col,pos]=c.split(' ');return `<stop offset="${pos?parseFloat(pos)/100:i/(g.length-1)}" stop-color="${col}"/>`}).join('');
- return `<svg viewBox="0 0 1200 520" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"><defs><linearGradient id="wg${id}" x1="0" y1="0" x2="1" y2="1">${st}</linearGradient></defs><rect width="1200" height="520" fill="url(#wg${id})"/><circle cx="930" cy="150" r="230" fill="#fff" opacity=".08"/><circle cx="930" cy="150" r="140" fill="#fff" opacity=".08"/><path d="M160 560 C220 420 470 420 640 360 C850 290 950 220 1000 90" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="7" stroke-linecap="round" stroke-dasharray="18 20"/><text x="1000" y="80" font-size="96" transform="rotate(-22 1000 80)" text-anchor="middle" dominant-baseline="middle" font-family="Apple Color Emoji,Noto Color Emoji,sans-serif">✈️</text></svg>`}
+rep('<section class="portal-h">', '<section class="portal-h" style="${esc(coverStyle())}">')
+# escena por defecto sin Costa Rica: papel plegado en el color de la carpeta (tools/cloud-extras.js)
+rep("function scene(id){", """function scene(id){return foldSVG(id)}
 function sceneCR(id){""")
 # documentos: en una carpeta en la nube ya van cifrados con la clave de la carpeta, sin segunda contraseña
 rep("function vLock(msg){", "function vLock(msg){return;")
@@ -90,7 +93,8 @@ IC={'grid':'<rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" 
  'set':'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>','out':'<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h11"/>'}
 ib=lambda k,lab:SV(IC[k])+'<span>'+lab+'</span>'
 rep('<span id="tlist" style="display:contents"></span><button class="tchip" id="newTrip" type="button">+ Nuevo viaje</button><span class="wfnav">', '<span class="wfnav"><span id="tlist" style="display:contents"></span><button class="ib" id="newTrip" type="button" title="Nuevo viaje" aria-label="Nuevo viaje">'+ib('plus','Nuevo')+'</button>')
-rep('<a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a>', '<a class="ib" href="../" title="Volver a Wayfold, el portal de carpetas" aria-label="Wayfold">'+ib('home','Wayfold')+'</a>')
+rep('<a class="tchip" href="../" title="Volver a Wayfold, el portal de carpetas">Wayfold</a>', '')
+rep('<header class="top" id="top">', '<header class="top" id="top"><a class="wfhome" href="../" title="Volver a Mis carpetas" aria-label="Volver a Mis carpetas"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12H3.5M10 5l-7 7 7 7"/></svg><img src="../shared/marca/mapa-negro.svg" alt="" width="160" height="116"></a>')
 rep('<button class="tchip" id="wfSet" type="button" hidden>Ajustes</button>', '<button class="ib" id="wfSet" type="button" hidden title="Ajustes de la carpeta" aria-label="Ajustes">'+ib('set','Ajustes')+'</button>')
 rep('<button class="tchip" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo">Salir</button>', '<button class="ib" id="wfLock" type="button" hidden title="Cerrar sesión en este dispositivo" aria-label="Salir">'+ib('out','Salir')+'</button>')
 rep("$('#tlist').innerHTML=home?'':`<button class=\"backhome\" type=\"button\" data-home>← Todos los viajes</button>`+list.map(t=>`<button class=\"tchip\" type=\"button\" data-trip=\"${esc(t.id)}\" aria-current=\"${t.id===cur}\">${esc(t.name||'Viaje')}</button>`).join('');", "$('#tlist').innerHTML='';")
@@ -126,7 +130,7 @@ rep("new Intl.NumberFormat('es-ES',", "new Intl.NumberFormat(EN?'en-GB':'es-ES',
 
 # carpeta sin viajes: primer viaje guiado o viaje de ejemplo
 rep("if(!t){$('#app').innerHTML=`<section class=\"band\"><div class=\"wrap\"><h2>Tu primer viaje</h2><p class=\"empty\">Aún no hay viajes guardados. Pulsa “Nuevo viaje” arriba para empezar.</p></div></section>`;return}",
-    "if(!t){$('#app').innerHTML=`<section class=\"band\"><div class=\"wrap\">${histHTML([],[])}</div></section>`;applyView();return}")
+    "if(!t){if(!FMETA.name){$('#app').innerHTML='';return}$('#app').innerHTML=`<section class=\"portal-h\" style=\"${esc(coverStyle())}\">${coverHead()}<p>${esc(FMETA.tagline||WHO())}</p>${duoAll('pduo')}</section><section class=\"band\"><div class=\"wrap\">${histHTML([],[])}</div></section>`;applyView();return}")
 
 # textos personales de M&A que no deben salir en otras carpetas
 rep("font-size:22px\">Los Viajes de Maria y Alvaro</span>", "font-size:22px\">${esc(FOLDER_NAME)}</span>")
@@ -172,13 +176,13 @@ rep("family=Inter:wght@900&family=Fraunces", "family=Inter:wght@900&family=Amati
 a = s.index(" vDoc=null;\n let remote=null;")
 b = s.index(" useLocal=true;persist();pick();status('');render();\n})();") + len(" useLocal=true;persist();pick();status('');render();\n})();")
 s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No se pudo cargar Wayfold.');return}
- try{IC=await import('../shared/icon.js');document.head.insertAdjacentHTML('beforeend',`<style>${IC.ICON_CSS}</style>`)}catch(e){}
+ try{IC=await import('../shared/cover.js')}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
  try{FMETA=await W.folder(FID);RAW=await W.trips(FID)}catch(e){status(e.message||'No se pudo abrir la carpeta.');return}
  FOLDER_NAME=FMETA.name||'Wayfold';document.title=FOLDER_NAME;
- if(FMETA.g)document.documentElement.style.setProperty('--wfg',`linear-gradient(135deg,${FMETA.g.join(',')})`);
+ coverTheme();
  db={doc:p=>{const[c,i]=p.split('/'),tid=c==='vault'?'__vault':i;return{set:async o=>{RAW[tid]=o;await W.saveTrip(FID,tid,o);shareSync(tid,o)},get:async()=>RAW[tid]||null}}};
  assets={upload:async b=>{const id=await W.uploadImg(FID,b);BLOBS[id]=URL.createObjectURL(b);return{id}},delete:a=>W.deleteImg(FID,a),get:a=>W.img(FID,a)};
  ME=await W.session();trips={};SH={};for(const k in RAW){if(/^__[pvx]\./.test(k))SH[k]=RAW[k];else if(!k.startsWith('__')){trips[k]=RAW[k];trips[k].id=k}}
@@ -197,9 +201,10 @@ let setD=null;
 function setHTML(){const c=FMETA.cast||[],st=FMETA.stickers||[],tr=CUR(),TB=tr?tsHTML(tr):'';if(!FADM())return `<div class="wfs">${TB}<h3 id="ws-fold"${tr?' class="wfs-fh"':' tabindex="-1" autofocus'}>${tr?'📁 Carpeta: ':'Ajustes de '}${esc(FOLDER_NAME)}</h3><p class="meta">Solo quien creó la carpeta cambia su nombre, color y personajes.</p><h4>Idioma</h4><div class="wfs-row" style="justify-content:flex-start;gap:8px" data-noi18n><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'alt':''}" data-wflang="es">Español</button><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'':'alt'}" data-wflang="en">English</button></div><p class="wfs-msg" id="wfsMsg" role="status"></p><div class="wfs-row"><button type="button" class="btn" data-sclose>Hecho</button></div></div>`;
  const off=FMETA.off||{},sw=(k,l,d)=>`<label class="wfs-sw"><input type="checkbox" data-soff="${k}"${off[k]?'':' checked'}><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></label>`;
  return `<div class="wfs">${TB}<h3 id="ws-fold"${tr?' class="wfs-fh"':' tabindex="-1" autofocus'}>${tr?'📁 Carpeta: ':'Ajustes de '}${esc(FOLDER_NAME)}</h3>
- <h4>Carpeta</h4><div class="wfs-f"><label>Nombre<input value="${esc(FMETA.name||'')}" data-fname maxlength="24" placeholder="VX TRIPS"></label><label>Frase de portada<input value="${esc(FMETA.tagline||'')}" data-ftag maxlength="140" placeholder="Lo que planeamos, dónde dormimos y lo que recordamos."></label>
- <div class="wfs-col">${(IC?Object.entries(IC.GRADS):[]).map(([k,g])=>`<button type="button" data-fcol="${k}" title="${k}" aria-label="Color ${k}" aria-pressed="${JSON.stringify(FMETA.g)===JSON.stringify(g)}" style="background:linear-gradient(135deg,${g.join(',')})"></button>`).join('')}</div>
- <div class="wfs-ic" id="wfsIc">${IC?IC.iconHTML(FMETA):''}</div></div>
+ <h4>Carpeta</h4><div class="wfs-f"><label>Nombre<input value="${esc(FMETA.name||'')}" data-fname maxlength="60"></label><label>Frase de portada<input value="${esc(FMETA.tagline||'')}" data-ftag maxlength="140" placeholder="Lo que planeamos, dónde dormimos y lo que recordamos."></label>
+ <b class="wfs-l">Portada</b><div class="wf-card" id="wfsIc" aria-hidden="true" style="${esc(coverStyle())}">${IC?IC.coverFace(FMETA):''}</div>
+ <div class="wfs-col" role="group" aria-label="Color de portada">${IC?IC.swatchesHTML(FMETA.coverImg?'':IC.coverKey(FMETA),(k,c,on)=>`<button type="button" data-fcol="${k}" title="${c.name}" aria-label="${c.name}" aria-pressed="${on}" style="background:${c.hex}">${on?IC.CHECK:''}</button>`):''}</div>
+ <div class="wfs-row" style="justify-content:flex-start;gap:8px"><label class="btn alt">${FMETA.coverImg?'Cambiar la foto':'Subir una foto'}<input type="file" accept="image/*" data-fphoto class="wfs-file"></label>${FMETA.coverImg?'<button type="button" class="btn alt" data-fphx>Quitar la foto</button>':''}</div></div>
  ${adminsHTML()}
  <h4>Idioma</h4><div class="wfs-row" style="justify-content:flex-start;gap:8px" data-noi18n><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'alt':''}" data-wflang="es">Español</button><button type="button" class="btn ${window.WFI18N&&WFI18N.lang()==='en'?'':'alt'}" data-wflang="en">English</button></div>
  <h4>Personajes</h4><p class="meta">Cada miembro con su cara y su cuerpo entero. Salen en las pegatinas con frases de todos los viajes de la carpeta.</p>
@@ -216,14 +221,16 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-sclose]')){setD.close();return}
  const wl=e.target.closest('[data-wflang]');if(wl&&window.WFI18N){WFI18N.set(wl.dataset.wflang);return}
  if(e.target.closest('[data-cadd]')){FMETA.cast=(FMETA.cast||[]).concat({name:'Nuevo'});setPaint();await setSave();return}
- const fc=e.target.closest('[data-fcol]');if(fc&&IC){FMETA.g=IC.GRADS[fc.dataset.fcol];document.documentElement.style.setProperty('--wfg',`linear-gradient(135deg,${FMETA.g.join(',')})`);setPaint();await setSave('Color cambiado.');return}
+ const fc=e.target.closest('[data-fcol]');if(fc&&IC){await coverSave({cover:fc.dataset.fcol,coverImg:null,coverShade:null});return}
+ if(e.target.closest('[data-fphx]')){await coverSave({coverImg:null,coverShade:null});return}
  const cd=e.target.closest('[data-cdel]');if(cd){FMETA.cast.splice(+cd.dataset.cdel,1);setPaint();await setSave();return}
  const sd=e.target.closest('[data-sdel]');if(sd){const[a]=FMETA.stickers.splice(+sd.dataset.sdel,1);setPaint();await setSave();W.deleteImg(FID,a).catch(()=>{});return}
 });
 document.addEventListener('change',async e=>{if(!setD||!setD.contains(e.target))return;const t=e.target;
  if(t.dataset.sadm!==undefined){if(!FMETA.owner)return;const u=t.dataset.sadm;FMETA.admins=(FMETA.admins||[]).filter(x=>x!==u);if(t.checked)FMETA.admins.push(u);await setSave(t.checked?'Ahora es administrador.':'Ya no es administrador.');return}
  if(t.dataset.soff!==undefined){FMETA.off=FMETA.off||{};if(t.checked)delete FMETA.off[t.dataset.soff];else FMETA.off[t.dataset.soff]=true;await setSave();return}
- if(t.dataset.fname!==undefined){const n=t.value.trim();if(!n)return;FMETA.name=n;Object.assign(FMETA,IC?IC.splitName(n):{});FOLDER_NAME=n;document.title=n;paintFaces();$('#wfsIc').innerHTML=IC?IC.iconHTML(FMETA):'';await setSave('Nombre cambiado.');return}
+ if(t.dataset.fname!==undefined){const n=t.value.trim();if(!n)return;FMETA.name=n;delete FMETA.mono;delete FMETA.sub;FOLDER_NAME=n;document.title=n;paintFaces();$('#wfsIc').innerHTML=IC?IC.coverFace(FMETA):'';await setSave('Nombre cambiado.');return}
+ if(t.dataset.fphoto!==undefined&&t.files[0]){const file=t.files[0];t.value='';$('#wfsMsg').textContent='Preparando la foto…';try{const r=await IC.preparePhoto(file);$('#wfsMsg').textContent='Subiendo la foto…';const id=await upPlain(r.blob);await coverSave({coverImg:id,coverShade:r.shade},'Foto de portada guardada.')}catch(err){$('#wfsMsg').textContent=err.message||String(err)}return}
  if(t.dataset.ftag!==undefined){FMETA.tagline=t.value.trim();await setSave();return}
  if(t.dataset.sfor!==undefined){FMETA.stickerFor=FMETA.stickerFor||{};if(t.value)FMETA.stickerFor[t.dataset.sfor]=t.value;else delete FMETA.stickerFor[t.dataset.sfor];await setSave();return}
  if(t.dataset.cname!==undefined){FMETA.cast[+t.dataset.cname].name=t.value.trim()||'Sin nombre';await setSave();return}
@@ -238,12 +245,15 @@ rep("</style>\n</head>", """.wfsd{border:0;border-radius:22px;padding:0;width:mi
 .wfs .btn.sm{min-height:36px;padding:6px 12px;font-size:14px;cursor:pointer}.wfs label.btn{display:inline-flex;align-items:center;cursor:pointer}
 .wfs-stk{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:12px}.wfs-stk span{position:relative}.wfs-stk span{display:flex;flex-direction:column;gap:4px;width:96px}.wfs-stk select{font:inherit;font-size:12px;width:96px}.wfs-stk img{width:96px;height:84px;object-fit:contain;background:var(--panel);border-radius:10px}.wfs-stk .x{position:absolute;top:-6px;right:-6px}
 .wfs-f{display:grid;gap:10px}.wfs-f label{display:grid;gap:4px;font-weight:600}.wfs-f input{font:inherit;font-weight:400;padding:9px 11px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--ink)}
-.wfs-col{display:flex;gap:8px;flex-wrap:wrap}.wfs-col button{width:38px;height:38px;border-radius:10px;border:3px solid transparent;cursor:pointer}.wfs-col button[aria-pressed=true]{border-color:var(--ink)}
-.wfs-ic{width:96px}.wfs-ic .wfi{border-radius:22%}
 .wfs-sws{display:grid;gap:2px}.wfs-sw{display:flex;gap:12px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line);cursor:pointer}.wfs-sw input{width:22px;height:22px;flex:none;accent-color:var(--ink)}.wfs-sw span{display:flex;flex-direction:column}.wfs-sw small{color:var(--mute);font-size:13px}
 .wfs-msg{min-height:1.3em;color:var(--mute)}.wfs-row{display:flex;justify-content:flex-end}
 </style>
 </head>""")
+# tipografía de la interfaz: DM Sans local. El dosier en PDF (.pg), el álbum y las stories conservan sus letras.
+i=s.index('<style>');j=s.index('</style>',i);css=s[i:j].split('\n')
+css=[l if l.startswith('.pg') else re.sub(r'''(["'])(?:Cormorant Garamond|Instrument Sans)\1[^;}!]*''','"DM Sans",system-ui,sans-serif',l) for l in css]
+s=s[:i]+'\n'.join(css)+s[j:]
+rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-theme.css'), encoding='utf-8').read() + "</style>\n</head>")
 # sin service worker ni copia local: los datos viven en Supabase
 s = re.sub(r"if\('serviceWorker'in navigator\)window\.addEventListener\('load'.*?\n", "", s, count=1)
 s = s.replace('<script>\n{', '<script src="../shared/lib/supabase.js"></script>\n<script>\n{', 1)
