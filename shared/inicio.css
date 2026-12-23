@@ -2,7 +2,7 @@
 .cl-me,.cl-av{display:none}
 .cl-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 12px;border-radius:6px;text-decoration:none;white-space:nowrap;font-size:14px}
 .cl-back:hover{background:#1520220d}
-.cl-back .ico{width:20px;height:20px}
+.cl-back{justify-content:center;min-width:44px;padding:0 10px}.cl-back .ico{width:24px;height:24px}
 .cl-l{display:none}
 @media(max-width:899px){.hd .wrap{gap:8px}}
 @media(max-width:359px){.hd .marca img{width:138px}.cl-back{padding:0 6px}}

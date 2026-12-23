@@ -1,5 +1,6 @@
 
 /* ---------- Wayfold: papel, tinta y DM Sans dentro de las carpetas ---------- */
+@font-face{font-family:"Jost";src:url(../shared/fuentes/Jost_latin.woff2) format("woff2");font-weight:300 400;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(../shared/fuentes/DMSans_400Regular.woff) format("woff");font-weight:400;font-display:swap}
 @font-face{font-family:"DM Sans";src:url(../shared/fuentes/DMSans_700Bold.woff) format("woff");font-weight:700;font-display:swap}
 :root,:root[data-theme]{color-scheme:light;--bg:#FAF9F6;--ink:#152022;--mute:#5E5C57;--line:#DCD9D2;--panel:#F1EFEA;--jungle:#10444B;--deep:#152022;--sea:#10444B;--sun:#152022;--red:#A32A1C;--gold:#152022;--chip:#ECE9E2}
@@ -88,3 +89,9 @@ input,select,textarea{border-radius:6px}
 /* áreas táctiles de 44 px */
 .edsw{min-height:44px}.ml,#app .lnk{display:inline-flex;align-items:center;min-height:44px}.tl .ml{margin-top:-10px}.legend .ml{margin-top:-14px}.ghost,.x{min-width:44px;min-height:44px}
 .toast{border-radius:6px;width:max-content;max-width:min(520px,calc(100vw - 32px))}body.wfv .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+.wf-card .nm:has(.mk){display:block;-webkit-line-clamp:unset;overflow:visible;max-width:86%}
+.mk{display:flex;flex-direction:column;align-items:center;font-family:Jost,"DM Sans",sans-serif;line-height:1;text-align:center}
+.mk b{font-weight:400;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
+.mk i{font-style:normal;font-weight:400;text-transform:uppercase;letter-spacing:.55em;margin-right:-.55em}
+.wf-card .mk b{font-size:min(12cqw,calc(100cqw / var(--n)))}.wf-card .mk i{font-size:max(10px,3.4cqw);margin-top:2.6cqw}
+.portal-h h1.mkh{max-width:none}.portal-h h1.mkh .mk{align-items:flex-start}.portal-h h1.mkh b{font-size:clamp(44px,calc(560px / var(--n)),96px);letter-spacing:.01em}.portal-h h1.mkh i{font-size:clamp(13px,1.6vw,20px);margin-top:14px;padding-left:.2em}
