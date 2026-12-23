@@ -116,8 +116,9 @@ details{width:100%}details[open] summary{margin-bottom:8px}
 .av-cuerpo{width:110px;border-radius:12px}.av-cuerpo img{object-fit:contain;padding:6px}.av-cuerpo svg{height:78%}
 .up{position:relative;overflow:hidden}.up input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .up:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:3px}
-.pgs{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
-.pgs li{position:relative;aspect-ratio:1;border-radius:12px;background:#EFEDE7;padding:8px}.pgs img{width:100%;height:100%;object-fit:contain}
+.pgs{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 10px}
+.pgs li{position:relative}.pgs img{display:block;width:100%;aspect-ratio:1;object-fit:contain;border-radius:12px;background:#EFEDE7;padding:8px}.pgs li select{margin-top:6px;min-height:44px;padding:6px 8px}
+.vh-s{height:96px;width:auto;margin:-14px 0 -24px auto}
 .pgs .ibt{position:absolute;right:0;top:0;font-size:22px;line-height:1}.pgs .sure{width:auto;padding:0 10px;font-size:14px;font-weight:700;border-radius:12px}
 .ia ol{margin:0 0 16px;padding-left:20px;display:grid;gap:6px}.ia>*+.f,.ia textarea,.ia .row{margin-bottom:14px}
 .pf textarea,.pf select{display:block;width:100%;font:400 15px/1.5 "DM Sans",sans-serif;padding:12px 14px;border:1px solid var(--campo);border-radius:6px;background:var(--papel);color:var(--tinta)}
@@ -193,10 +194,11 @@ dialog#dlg::backdrop{background:#15202280}
 <script type="module">
 import * as W from './shared/wayfold.js';
 import { inicioHTML, saludo, initials, fotos } from './shared/inicio.js';
+import { tipoDeArchivo, elegir } from './shared/stickers.js';
 import { MAX_PEGATINAS, correoHTML, avatarHTML, textoIA, prepararImagen } from './shared/perfil.js';
 import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js';
 const $=q=>document.querySelector(q);
-(()=>{const B='p29',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='p30',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const LANG=()=>(window.WFI18N?WFI18N.lang():'es'),LOC=()=>LANG()==='en'?'en-GB':'es-ES',T=t=>window.WFI18N?WFI18N.t(t):t,setLang=l=>{window.WFI18N&&WFI18N.set(l)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
@@ -322,7 +324,7 @@ async function paint(msg,nav){
  if(v==='editar'){openFolderForm(location.hash.slice(8));return}
  if(v==='mapa'){mapView(tk);return}
  if(v==='perfil'){const h=await perfilHTML();if(tk===PAINT){$('#me').innerHTML=h;misFotos();if(IRA){const x=$(IRA);IRA='';if(x)x.scrollIntoView()}}return}
- $('#me').innerHTML=foldersHTML();fillPhotos();
+ $('#me').innerHTML=foldersHTML();fillPhotos();stickerCarpetas();
 }
 document.addEventListener('submit',async e=>{
  if(e.target.id==='lf'){e.preventDefault();const f=e.target,b=f.querySelector('button');b.disabled=true;b.textContent='Entrando…';$('#lmsg').textContent='';
@@ -377,17 +379,20 @@ async function conAvatar(fn){const s=$('#p-avatar');if(!s||s.inert)return;const 
 const guardarMio=async f=>{const p=await W.editPersonal(f);if(MINE)MINE.p=p};
 document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.av&&t.files[0]){const k=t.dataset.av,file=t.files[0];conAvatar(async di=>{di('Preparando la imagen…');const b=await prepararImagen(file,k);di('Subiendo la imagen…');const a=await W.addMyImg(b);let old;try{await guardarMio(p=>{old=p[k];p[k]=a})}catch(err){W.deleteMyImg(a).catch(()=>{});throw err}if(old)W.deleteMyImg(old).catch(()=>{});return k==='cara'?'Cara guardada.':'Cuerpo guardado.'})}
- if(t.dataset.pg!==undefined&&t.files.length){const fs=[...t.files];conAvatar(async di=>{const libres=MAX_PEGATINAS-(MINE.p.pegatinas||[]).length,L=fs.slice(0,Math.max(0,libres)),ok=[];let mal=0,n=0;
-  for(const f of L){di(`Subiendo ${++n} de ${L.length}…`);try{ok.push(await W.addMyImg(await prepararImagen(f,'pegatina')))}catch(err){mal++}}
-  if(ok.length)try{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).concat(ok)})}catch(err){ok.forEach(a=>W.deleteMyImg(a).catch(()=>{}));throw err}
+ if(t.dataset.pg!==undefined&&t.files.length){const fs=[...t.files];conAvatar(async di=>{const libres=MAX_PEGATINAS-(MINE.p.pegatinas||[]).length,L=fs.slice(0,Math.max(0,libres)),ok=[],tp={};let mal=0,n=0;
+  for(const f of L){di(`Subiendo ${++n} de ${L.length}…`);try{const a=await W.addMyImg(await prepararImagen(f,'pegatina')),k=tipoDeArchivo(f.name);ok.push(a);if(k)tp[a]=k}catch(err){mal++}}
+  if(ok.length)try{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).concat(ok);p.tipos={...(p.tipos||{}),...tp}})}catch(err){ok.forEach(a=>W.deleteMyImg(a).catch(()=>{}));throw err}
   return mal?'Algunas imágenes no se han podido subir.':L.length<fs.length?`Puedes tener hasta ${MAX_PEGATINAS} stickers.`:'Stickers guardados.'})}});
+document.addEventListener('change',async e=>{const t=e.target,a=t.dataset.pgt;if(!a)return;const antes=(MINE.p.tipos||{})[a]||'';t.disabled=true;try{await guardarMio(p=>{p.tipos={...(p.tipos||{})};if(t.value)p.tipos[a]=t.value;else delete p.tipos[a]});dice('#avmsg','Guardado.',true)}catch(err){t.value=antes;dice('#avmsg',err.message||String(err))}t.disabled=false});
+/* El sticker de viajes, junto al título de Mis carpetas */
+async function stickerCarpetas(){if(!PREF('stickers'))return;const uid=ME,m=await cargarMio(),x=elegir(m.p,['viaje'],uid),u=x&&await miURL(x.a),v=$('#hello')&&$('#hello').closest('.vh');if(!u||uid!==ME||!v||v.querySelector('.vh-s'))return;const i=new Image();i.className='vh-s';i.alt='';i.src=u;v.querySelector('.plus').before(i)}
 document.addEventListener('input',e=>{if(e.target.id==='iatema'){TEMA=e.target.value;$('#iatxt').value=textoIA(TEMA,LANG())}});
 document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);
  if(q('[data-ircorreo]')){IRA='#p-correo';return}
  if(q('[data-nocorreo]')){localStorage.setItem('wf-correo-'+ME,'no');$('#pideCorreo').remove();return}
  const c=q('[data-iacopy]');if(c){try{await navigator.clipboard.writeText($('#iatxt').value);c.textContent=T('Copiado')}catch(err){$('#iatxt').focus();$('#iatxt').select()}return}
  const x=q('[data-avx]');if(x){const k=x.dataset.avx;conAvatar(async()=>{let old;await guardarMio(p=>{old=p[k];delete p[k]});if(old)W.deleteMyImg(old).catch(()=>{});return 'Imagen quitada.'});return}
- const g=q('[data-pgx]');if(g){if(!g.dataset.sure){g.dataset.sure=1;g.textContent='¿Borrar?';g.classList.add('sure');return}const a=g.dataset.pgx;conAvatar(async()=>{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).filter(y=>y!==a)});W.deleteMyImg(a).catch(()=>{});return 'Sticker borrado.'});return}
+ const g=q('[data-pgx]');if(g){if(!g.dataset.sure){g.dataset.sure=1;g.textContent='¿Borrar?';g.classList.add('sure');return}const a=g.dataset.pgx;conAvatar(async()=>{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).filter(y=>y!==a);if(p.tipos)delete p.tipos[a]});W.deleteMyImg(a).catch(()=>{});return 'Sticker borrado.'});return}
  const d=q('[data-maildel]');if(d){d.disabled=true;try{await W.removeContact();localStorage.setItem('wf-correo-'+ME,'no');$('#p-correo').outerHTML=correoHTML(null,'ok');dice('#mailmsg','Correo quitado.',true)}catch(err){dice('#mailmsg',err.message||String(err));d.disabled=false}}});
 document.addEventListener('submit',async e=>{const f=e.target;
  if(f.id==='mailf'){e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;dice('#mailmsg','Guardando…',true);try{const c=await W.saveContact({email:f.email.value,alertas:f.alertas.checked,noticias:f.noticias.checked});localStorage.setItem('wf-correo-'+ME,'ok');$('#p-correo').outerHTML=correoHTML(c,'ok');dice('#mailmsg','Correo guardado.',true)}catch(err){dice('#mailmsg',err.message||String(err));b.disabled=false}}
@@ -401,7 +406,7 @@ async function perfilHTML(){const s=SES,[has,[mail,mst]]=await Promise.all([W.ha
  ${correoHTML(mail,mst)}
  <section><h3>Contraseña</h3><details><summary>Cambiar la contraseña</summary><form id="pwf"><label class="f">Contraseña actual<input type="password" name="old" required autocomplete="current-password"></label><label class="f">Contraseña nueva<small>Al menos 10 caracteres. Una frase corta es fácil de recordar.</small><input type="password" name="pw" required minlength="10" autocomplete="new-password"></label><label class="f">Repítela<input type="password" name="pw2" required minlength="10" autocomplete="new-password"></label><p class="err" id="pwmsg" role="alert"></p><div class="row"><button type="submit" class="btn">Cambiar contraseña</button></div></form></details></section>
  <section><h3>Llave de repuesto</h3><p class="hint">Tus viajes van cifrados con tu contraseña: ni nosotros podemos leerlos ni recuperarla. Por eso existe la llave de repuesto, un código que guardas tú (en Notas o en el llavero del iPhone). Si un día olvidas la contraseña, con ese código pones otra nueva y no pierdes nada.</p>${has?'<p style="margin:0">✓ Llave creada</p>':''}<button type="button" class="btn${has?' alt':''}" data-rec>${has?'Crear una nueva':'Crear mi llave de repuesto'}</button></section>
- <section style="gap:4px"><h3>Preferencias</h3><label class="chk"><input type="checkbox" data-pref="autonow"${PREF('autonow')?' checked':''}> Abrir «Ahora» solo al entrar durante un viaje</label><label class="chk"><input type="checkbox" data-pref="motion"${PREF('motion')?' checked':''}> Animaciones y transiciones</label></section>
+ <section style="gap:4px"><h3>Preferencias</h3><label class="chk"><input type="checkbox" data-pref="autonow"${PREF('autonow')?' checked':''}> Abrir «Ahora» solo al entrar durante un viaje</label><label class="chk"><input type="checkbox" data-pref="motion"${PREF('motion')?' checked':''}> Animaciones y transiciones</label><label class="chk"><input type="checkbox" data-pref="stickers"${PREF('stickers')?' checked':''}> Mis stickers en Travel</label></section>
  <section><h3>Idioma</h3><div class="row" data-noi18n><button type="button" class="btn${LANG()==='es'?'':' alt'}" data-setlang="es" aria-pressed="${LANG()==='es'}">Español</button><button type="button" class="btn${LANG()==='en'?'':' alt'}" data-setlang="en" aria-pressed="${LANG()==='en'}">English</button></div></section>
  <section><h3>Privacidad</h3><p class="hint">Qué guardamos y cómo: <a href="privacidad/">política de privacidad</a>.</p></section>
  <section><button type="button" class="btn alt" data-out>Cerrar sesión</button>

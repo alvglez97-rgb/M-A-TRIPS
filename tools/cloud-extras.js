@@ -84,7 +84,7 @@ function nowHTML(t){const ds=days(t),now=new Date(),loc=tripNow(t),td=iso(today(
  const hd=inTrip?td:ds[0],h=sleep(t,hd)||(t.hotels||[]).find(x=>x.checkin>=hd),w=wxOf(t,inTrip?td:ds[0]),s=wxSpot(t,hd),wc=s&&WX['wx.'+s.lat+','+s.lng],cu=wc&&inTrip&&wc.cur;
  const ph=(t.phrases||[]),fr=ph.length?ph[Math.floor(Date.now()/36e5)%ph.length]:null,loc$=Object.keys((t.budget||{}).rates||{})[0];
  const go=x=>{const l=itemLink(t,x.o);return l?`<a class="nbtn" href="${esc(l.u)}" target="_blank" rel="noopener">${esc(l.l)} ›</a>`:''};
- const it=(x,big)=>`<div class="${big?'nnext':'nthen'}"><span class="nlab">${big?'Lo siguiente':esc(fmt(x.d))}${x.o.time?' · '+esc(x.o.time):''}</span><b>${emojiFor(x.o.title+' '+(x.o.o.place||''),x.o.k==='events'?x.o.o.kind:x.o.k)} ${esc(x.o.title)}</b>${big?`<span class="ncd">${esc(durTxt(x.at-now))}</span>`:''}${x.o.sub?`<span class="nsub">${esc(x.o.sub)}</span>`:''}${big?go(x):''}</div>`;
+ const it=(x,big)=>`<div class="${big?'nnext':'nthen'}"><span class="nlab">${big?'Lo siguiente':esc(fmt(x.d))}${x.o.time?' · '+esc(x.o.time):''}</span><b>${emojiFor(x.o.title+' '+(x.o.o.place||''),x.o.k==='events'?x.o.o.kind:x.o.k)} ${esc(x.o.title)}</b>${big?mstNow(x):''}${big?`<span class="ncd">${esc(durTxt(x.at-now))}</span>`:''}${x.o.sub?`<span class="nsub">${esc(x.o.sub)}</span>`:''}${big?go(x):''}</div>`;
  const addr=h&&(h.address||h.name),dir=h&&h.lat?`https://www.google.com/maps/dir/?api=1&destination=${h.lat},${h.lng}`:addr?`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(addr)}`:'';
  return `<div class="nowin"><header><button type="button" class="x" data-nowx aria-label="Cerrar">×</button><span class="nlab">${inTrip?`Día ${di+1} de ${ds.length}`:pd(t.start)>today()?`Faltan ${Math.round((pd(t.start)-today())/864e5)} días`:'Viaje terminado'} · ${esc(t.name)}</span>
  <div class="nclock">${String(loc.getHours()).padStart(2,'0')}:${String(loc.getMinutes()).padStart(2,'0')}<small>${isFinite(+t.utcOffset)?'hora local':''} · ${esc(DIA[loc.getDay()])} ${loc.getDate()}</small></div>
@@ -147,6 +147,24 @@ const VIEWS=[['now','Ahora',[],'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
 const VNAME={plan:'Plan y tiempo',doc:'Documentos'};
 let VIEW=sessionStorage.getItem('wf-view')||'plan',DAYSEL=null;
 function pickDay(t){const ds=days(t),td=iso(today());return ds.includes(td)?td:(ds.find(d=>pd(d)>=today())||ds[0])}
+/* ---------- los stickers de quien está mirando ----------
+   Salen junto a los planes y secciones que encajan (shared/stickers.js). Son personales: no se guardan en la
+   carpeta ni los ven los demás, y no van al PDF ni al enlace para la familia. */
+let MST=null;const MSTU={};
+async function mstLoad(){if(localStorage.getItem('wf-pref-stickers')==='off')return;
+ try{const S=await import('../shared/stickers.js'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
+  await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
+  MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();if($('#nowov'))nowPaint()}catch(e){}}
+const mstPick=(tipos,seed)=>MST&&!OFFS().stk?MST.S.elegir(MST.p,tipos,seed):null;
+const mstPlan=(k,o)=>mstPick(MST?MST.S.tiposDePlan(k,o.kind,[o.title,o.place].filter(Boolean).join(' ')):[],o.id);
+const mstImg=a=>`<img class="mst" src="${esc(MSTU[a])}" alt="">`;
+const mstNow=x=>{const m=mstPlan(x.o.k,x.o.o);return m?mstImg(m.a):''};
+function mstPaint(){const t=T(),vh=$('#vhead');document.querySelectorAll('#app .mst').forEach(i=>i.remove());document.querySelectorAll('.it.con-mst').forEach(b=>b.classList.remove('con-mst'));if(vh)vh.classList.remove('con-mst');
+ if(!MST||home||!t||OFFS().stk)return;
+ days(t).forEach(d=>{const box=document.getElementById('d'+d),ya=new Set();if(!box)return;const bs=[...box.querySelectorAll('.it')];
+  dayItems(t,d).forEach((o,i)=>{if(ya.size>=2||!bs[i])return;const m=mstPlan(o.k,o.o);if(!m||ya.has(m.tipo))return;ya.add(m.tipo);bs[i].classList.add('con-mst');bs[i].insertAdjacentHTML('beforeend',mstImg(m.a))})});
+ const tp={res:RSEG==='food'?['comida']:RSEG==='hot'?['descanso','viaje']:['viaje'],lug:['visita','montana'],fot:['foto'],info:['viaje']}[VIEW];
+ if(vh&&tp){const m=mstPick(tp,t.id),a=m?m.a:VIEW==='fot'&&MSTU[MST.p.cuerpo]?MST.p.cuerpo:null;if(a){vh.classList.add('con-mst');vh.insertAdjacentHTML('afterbegin',mstImg(a))}}}
 function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  if(home||!t||!app.querySelector('.hero')){if(bar)bar.remove();document.body.classList.remove('wfv');try{applyMode()}catch(e){}return}
  document.body.classList.add('wfv');document.body.classList.toggle('wf-nonow',!!OFFS().now);
@@ -159,7 +177,7 @@ function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  vh.innerHTML=`<span>${esc(t.name||'Viaje')} · ${esc(range(t))}</span><h2>${esc(VNAME[v[0]]||v[1])}</h2>`;
  remPaint();[...app.children].forEach(el=>{if(el.id==='rem'){el.hidden=VIEW!=='plan'||!!el.dataset.empty;return}if(el===vh){el.hidden=VIEW==='plan';return}if(el.classList.contains('hero')){el.hidden=VIEW!=='plan';return}if(el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id);const h=el.querySelector(':scope>.wrap>.sh h2,:scope>.wrap>h2');if(h)h.classList.toggle('wf-dup',h.textContent.trim()===vh.querySelector('h2').textContent.trim())});
  if(VIEW==='plan'){if(!DAYSEL||!days(t).includes(DAYSEL))DAYSEL=pickDay(t);document.querySelectorAll('#cal .day').forEach(d=>d.hidden=d.id!=='d'+DAYSEL);document.querySelectorAll('#cal .wd').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go==='d'+DAYSEL)))}
- applyMode();resPaint(t,OFF);if(VIEW==='lug')osmFill(t);
+ applyMode();resPaint(t,OFF);mstPaint();if(VIEW==='lug')osmFill(t);
  if(VIEW==='plan'){wowHero(t);autoNow(t)}
  if(VIEW==='lug'&&typeof rmFit==='function')setTimeout(()=>{try{rmFit();drawMap()}catch(e){}},30)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b&&b.dataset.view==='now'){nowOpen();return}if(b){const nv=b.dataset.view;if(nv===VIEW)return;const ord=VIEWS.map(x=>x[0]),dir=ord.indexOf(nv)>ord.indexOf(VIEW)?'fwd':'back';vt(()=>{VIEW=nv;sessionStorage.setItem('wf-view',VIEW);applyView();window.scrollTo(0,0)},dir);return}
