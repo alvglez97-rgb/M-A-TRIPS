@@ -130,14 +130,14 @@ body.wfv .edsw{bottom:calc(84px + env(safe-area-inset-bottom))}.edsw[hidden]{dis
 .edsw-t{width:42px;height:24px;border-radius:999px;background:#ffffff40;position:relative;transition:background .2s}.edsw-t i{position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s}
 .edsw.on .edsw-t{background:#34c759}.edsw.on .edsw-t i{transform:translateX(18px)}
 .wfs-mem{list-style:none;padding:0;margin:0}.wfs-mem li{display:flex;flex-direction:column;padding:8px 0;border-bottom:1px solid var(--line)}.wfs-mem small{color:var(--mute)}
-.wfs-trip{padding-bottom:8px;margin-bottom:8px;border-bottom:2px solid var(--line)}.wfs h3:focus{outline:none}.wfs-fh{margin-top:18px!important}
+.wfs-trip{padding-bottom:8px;margin-bottom:8px;border-bottom:2px solid var(--line)}.wfs h3:focus{outline:none}
 .wfs-roles{list-style:none;padding:0;margin:0}.wfs-roles li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.wfs-roles li>span:first-child{display:flex;flex-direction:column;min-width:0}.wfs-roles small{color:var(--mute)}
 .rolesel{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;gap:2px;background:var(--panel)}.rolesel button{white-space:nowrap;font:inherit;font-size:13px;border:0;background:none;padding:7px 11px;border-radius:999px;cursor:pointer;color:var(--ink);min-height:34px}.rolesel button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
 .rolechip{font-size:13px;padding:5px 11px;border-radius:999px;background:var(--panel);border:1px solid var(--line)}.rolechip.r-admin{background:var(--ink);color:var(--bg)}
 .wfs-nav{position:sticky;top:-24px;z-index:2;display:flex;gap:6px;overflow-x:auto;margin:6px -24px 10px;padding:10px 24px;background:var(--bg);scrollbar-width:none}.wfs-nav::-webkit-scrollbar{display:none}
 .wfs-nav a{flex:none;font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);padding:7px 13px;border-radius:999px;border:1px solid var(--line);background:var(--panel)}
 .wfs-sec{border:1px solid var(--line);border-radius:16px;padding:4px 16px 14px;margin:12px 0;scroll-margin-top:64px}.wfs-sec h4{margin-top:12px}
-.wfs-trip{border-bottom:0}#ws-fold{scroll-margin-top:64px;padding-top:16px;border-top:2px solid var(--line)}
+.wfs-trip{border-bottom:0}
 /* stickers personales junto a cada plan y en el título de cada sección */
 .mst{display:block;object-fit:contain;pointer-events:none;filter:drop-shadow(0 3px 5px #0002)}
 .it.con-mst{grid-template-columns:4.2em minmax(0,1fr) 76px}.it .mst{width:76px;height:92px}
