@@ -109,10 +109,11 @@ details{width:100%}details[open] summary{margin-bottom:8px}
 /* avatar y pegatinas */
 .av{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-end}
 .av-s{display:grid;gap:10px;justify-items:center}
-.av-i{display:grid;place-items:center;height:150px;overflow:hidden;background:#EFEDE7;color:#8B8880}
+.av-i{display:grid;grid-template:100%/100%;place-items:center;height:150px;overflow:hidden;background:#EFEDE7;color:#8B8880}
 .av-i img{width:100%;height:100%}.av-i svg{height:58%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
 .av-cara{width:150px;border-radius:50%}.av-cara img{object-fit:cover;object-position:50% 20%}
-.av-cuerpo{width:110px;border-radius:12px}.av-cuerpo img{object-fit:contain}.av-cuerpo svg{height:78%}
+.av-cara .rec{object-fit:contain;object-position:50% 50%;padding:11%}
+.av-cuerpo{width:110px;border-radius:12px}.av-cuerpo img{object-fit:contain;padding:6px}.av-cuerpo svg{height:78%}
 .up{position:relative;overflow:hidden}.up input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
 .up:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:3px}
 .pgs{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
@@ -365,7 +366,7 @@ const dice=(q,t,bien)=>{const m=$(q);if(m){m.textContent=t;m.classList.toggle('o
 const avatarSec=()=>avatarHTML(MINE.p,MINE.st,LIST.filter(f=>W.canEditFolder(f,ME)),LANG(),TEMA);
 function avatarPaint(msg,mal){const s=$('#p-avatar');if(!s)return;const ab=s.querySelector('details.ia'),op=ab&&ab.open;s.outerHTML=avatarSec();const d=$('#p-avatar details.ia');if(d&&ab)d.open=op;misFotos();if(msg)dice('#avmsg',msg,!mal)}
 /* En el círculo del portal, la cara en lugar de las iniciales */
-async function cabeceraAvatar(){const uid=ME,m=await cargarMio(),u=m.p.cara&&await miURL(m.p.cara);if(!u||uid!==ME||!SES)return;const c=$('#clAv');c.innerHTML='<img alt="">';c.firstChild.src=u}
+async function cabeceraAvatar(){const uid=ME,m=await cargarMio(),u=m.p.cara&&await miURL(m.p.cara);if(!u||uid!==ME||!SES)return;const c=$('#clAv');c.innerHTML=`<img alt=""${/png$/.test(m.p.cara)?' class="rec"':''}>`;c.firstChild.src=u}
 /* A quien creó su usuario antes de que se pidiera el correo se le propone una vez en el portal */
 async function pedirCorreo(){const uid=ME,k='wf-correo-'+uid;if(localStorage.getItem(k)||$('#pideCorreo'))return;let c;try{c=await W.contact()}catch(e){return}
  if(c){localStorage.setItem(k,'ok');return}if(uid!==ME||!$('#iniHi')||$('#pideCorreo'))return;
@@ -379,14 +380,14 @@ document.addEventListener('change',e=>{const t=e.target;
  if(t.dataset.pg!==undefined&&t.files.length){const fs=[...t.files];conAvatar(async di=>{const libres=MAX_PEGATINAS-(MINE.p.pegatinas||[]).length,L=fs.slice(0,Math.max(0,libres)),ok=[];let mal=0,n=0;
   for(const f of L){di(`Subiendo ${++n} de ${L.length}…`);try{ok.push(await W.addMyImg(await prepararImagen(f,'pegatina')))}catch(err){mal++}}
   if(ok.length)try{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).concat(ok)})}catch(err){ok.forEach(a=>W.deleteMyImg(a).catch(()=>{}));throw err}
-  return mal?'Algunas imágenes no se han podido subir.':L.length<fs.length?`Puedes tener hasta ${MAX_PEGATINAS} pegatinas.`:'Pegatinas guardadas.'})}});
+  return mal?'Algunas imágenes no se han podido subir.':L.length<fs.length?`Puedes tener hasta ${MAX_PEGATINAS} stickers.`:'Stickers guardados.'})}});
 document.addEventListener('input',e=>{if(e.target.id==='iatema'){TEMA=e.target.value;$('#iatxt').value=textoIA(TEMA,LANG())}});
 document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);
  if(q('[data-ircorreo]')){IRA='#p-correo';return}
  if(q('[data-nocorreo]')){localStorage.setItem('wf-correo-'+ME,'no');$('#pideCorreo').remove();return}
  const c=q('[data-iacopy]');if(c){try{await navigator.clipboard.writeText($('#iatxt').value);c.textContent=T('Copiado')}catch(err){$('#iatxt').focus();$('#iatxt').select()}return}
  const x=q('[data-avx]');if(x){const k=x.dataset.avx;conAvatar(async()=>{let old;await guardarMio(p=>{old=p[k];delete p[k]});if(old)W.deleteMyImg(old).catch(()=>{});return 'Imagen quitada.'});return}
- const g=q('[data-pgx]');if(g){if(!g.dataset.sure){g.dataset.sure=1;g.textContent='¿Borrar?';g.classList.add('sure');return}const a=g.dataset.pgx;conAvatar(async()=>{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).filter(y=>y!==a)});W.deleteMyImg(a).catch(()=>{});return 'Pegatina borrada.'});return}
+ const g=q('[data-pgx]');if(g){if(!g.dataset.sure){g.dataset.sure=1;g.textContent='¿Borrar?';g.classList.add('sure');return}const a=g.dataset.pgx;conAvatar(async()=>{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).filter(y=>y!==a)});W.deleteMyImg(a).catch(()=>{});return 'Sticker borrado.'});return}
  const d=q('[data-maildel]');if(d){d.disabled=true;try{await W.removeContact();localStorage.setItem('wf-correo-'+ME,'no');$('#p-correo').outerHTML=correoHTML(null,'ok');dice('#mailmsg','Correo quitado.',true)}catch(err){dice('#mailmsg',err.message||String(err));d.disabled=false}}});
 document.addEventListener('submit',async e=>{const f=e.target;
  if(f.id==='mailf'){e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;dice('#mailmsg','Guardando…',true);try{const c=await W.saveContact({email:f.email.value,alertas:f.alertas.checked,noticias:f.noticias.checked});localStorage.setItem('wf-correo-'+ME,'ok');$('#p-correo').outerHTML=correoHTML(c,'ok');dice('#mailmsg','Correo guardado.',true)}catch(err){dice('#mailmsg',err.message||String(err));b.disabled=false}}
