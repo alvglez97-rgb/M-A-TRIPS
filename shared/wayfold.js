@@ -33,7 +33,7 @@ export const isOffline = () => offline;
 /* ---------- sesión ---------- */
 let cur = null;
 async function keep(s, remember) { cur = s; if (remember) await tx('readwrite', st => st.put({ name: s.name, uid: s.uid, pub: s.pub, priv: s.priv, id: s.id }, 'cloud')).catch(() => {}) }
-export async function signup(name, pw) {
+export async function signup(name, pw, contacto) {
   if (!ready) throw err('Wayfold aún no está conectado a su base de datos.', 'offline');
   if (normUser(name).length < 3) throw err('El usuario necesita al menos 3 letras.', 'short');
   const u = await makeUser(name, pw);
@@ -45,7 +45,10 @@ export async function signup(name, pw) {
   const { error: e2 } = await sb.from('profiles').insert({ id: data.user.id, uid: u.uid, pub: u.pub, kdf: u.kdf, wrap: u.wrap });
   if (e2) throw err('No se pudo guardar el usuario: ' + e2.message, 'profile');
   const s = { name: String(name).trim(), uid: u.uid, pub: u.pub, priv: await unlock(u, pw), id: data.user.id };
-  await keep(s, true); return s;
+  await keep(s, true);
+  /* si el correo no se puede guardar, el usuario ya está creado: el portal se lo vuelve a pedir */
+  if (contacto) await saveContact(contacto).catch(() => {});
+  return s;
 }
 export async function login(name, pw, remember = true) {
   if (!ready) throw err('Wayfold aún no está conectado a su base de datos.', 'offline');
@@ -344,6 +347,7 @@ export async function readShare(sid, k) {
 export async function deleteAccount(say = () => {}) {
   const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
   const fs = await folders();
+  try { const { data } = await sb.storage.from('wayfold').list(s.id, { limit: 1000 }); if (data && data.length) await sb.storage.from('wayfold').remove(data.map(o => s.id + '/' + o.name)) } catch (e) {}
   for (const f of fs) {
     if (f.owner) {
       say('Borrando ' + (f.name || 'carpeta') + '…');
@@ -391,4 +395,71 @@ export async function leaveFolder(id) {
   const { error } = await sb.from('members').delete().eq('folder_id', id).eq('user_id', s.id);
   if (error) throw err('No se pudo salir: ' + error.message, 'net');
   keys.delete(id);
+}
+
+/* ---------- correo de contacto ----------
+   No va cifrado: hay que poder leerlo para escribir. Cada usuario solo ve el suyo (supabase/fix-3.sql). */
+const faltan = (error, que) => err(/^(PGRST205|42P01)$/.test(error.code || '') ? 'Todavía no está disponible. Vuelve en un rato.' : que + ': ' + error.message, /^(PGRST205|42P01)$/.test(error.code || '') ? 'no-table' : 'net');
+export async function contact() {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const { data, error } = await sb.from('contactos').select('email,alertas,noticias').eq('id', s.id).maybeSingle();
+  if (error) throw faltan(error, 'No se pudo cargar tu correo');
+  return data || null;
+}
+export async function saveContact({ email: e, alertas, noticias }) {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const m = String(e || '').trim();
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(m)) throw err('Escribe un correo válido.', 'email');
+  const c = { email: m, alertas: !!alertas, noticias: !!noticias };
+  const { error } = await sb.from('contactos').upsert({ id: s.id, ...c });
+  if (error) throw faltan(error, 'No se pudo guardar tu correo');
+  return c;
+}
+export async function removeContact() {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const { error } = await sb.from('contactos').delete().eq('id', s.id);
+  if (error) throw faltan(error, 'No se pudo quitar tu correo');
+}
+
+/* ---------- avatar y pegatinas del usuario ----------
+   Se cifran con una clave que sale de la llave privada del usuario (no cambia al cambiar la contraseña).
+   Las imágenes van en una subcarpeta con su id, así que sirven uploadImg, img y deleteImg. */
+async function myKey() {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  if (!keys.has(s.id)) keys.set(s.id, { key: await wrapKey(s.priv, unb64(s.pub), TE.encode('wayfold-ajustes')) });
+  return { s, key: keys.get(s.id).key };
+}
+export async function personal(fresh) {
+  const { s, key } = await myKey();
+  let { data, error } = await sb.from('ajustes').select('data').eq('id', s.id).maybeSingle();
+  if (error) { const c = !fresh && isNetErr(error) && await cget('a:' + s.id); if (!c) throw faltan(error, 'No se pudo cargar tu avatar'); data = c }
+  else if (data) cput('a:' + s.id, data); else cdel('a:' + s.id);
+  return data ? decJ(key, data.data) : {};
+}
+/* change recibe lo último guardado y lo modifica, para no pisar cambios hechos en otro dispositivo */
+export async function editPersonal(change) {
+  const { s, key } = await myKey(), p = await personal(true);
+  change(p);
+  const row = { data: await encJ(key, p) };
+  const { error } = await sb.from('ajustes').upsert({ id: s.id, ...row, updated_at: new Date().toISOString() });
+  if (error) throw faltan(error, 'No se pudo guardar tu avatar');
+  cput('a:' + s.id, row); return p;
+}
+export async function addMyImg(blob) { const { s } = await myKey(); return uploadImg(s.id, blob) }
+export async function myImg(asset) { const { s } = await myKey(); return img(s.id, asset) }
+export async function deleteMyImg(asset) { const { s } = await myKey(); await deleteImg(s.id, asset); cdel('i:' + s.id + '/' + asset + '.bin') }
+/* Copia el avatar y las pegatinas a una carpeta, cifrados con la clave de esa carpeta.
+   p.en recuerda qué copia corresponde a cada imagen, para no repetir las que ya están. */
+export async function avatarToFolder(fid, say = () => {}) {
+  const { s } = await myKey(), p = await personal(true);
+  const mine = f => { const x = (f.people || []).find(o => o.uid === s.uid), ns = [s.name, x && x.name, x && x.user].filter(Boolean).map(normUser); return { name: (x && x.name) || s.name, i: (f.cast || []).findIndex(c => c.uid ? c.uid === s.uid : ns.includes(normUser(c.name))) } };
+  let f = await folder(fid); if (!canEditFolder(f, s.uid)) throw err('Solo un administrador de la carpeta puede cambiar sus personajes.', 'no-admin');
+  const c0 = (f.cast || [])[mine(f).i] || {}, hay = new Set([c0.face, c0.full, ...(f.stickers || [])]), done = { ...((p.en || {})[fid] || {}) };
+  const L = [p.cara, p.cuerpo, ...(p.pegatinas || [])].filter(a => a && !(done[a] && hay.has(done[a]))); let n = 0;
+  for (const a of L) { say(`Subiendo ${++n} de ${L.length}…`); done[a] = await uploadImg(fid, await myImg(a)) }
+  f = await folder(fid); const { id: _i, owner: _o, created: _c, ...meta } = f, m = mine(f), cast = (meta.cast || []).slice();
+  if (p.cara || p.cuerpo) { const c = { ...(cast[m.i] || { name: m.name }), uid: s.uid }; if (p.cara) c.face = done[p.cara]; if (p.cuerpo) c.full = done[p.cuerpo]; if (m.i >= 0) cast[m.i] = c; else cast.push(c); meta.cast = cast }
+  meta.stickers = [...new Set([...(meta.stickers || []), ...(p.pegatinas || []).map(a => done[a])])];
+  await updateFolder(fid, meta);
+  await editPersonal(q => { q.en = { ...(q.en || {}), [fid]: done } }).catch(() => {});
 }

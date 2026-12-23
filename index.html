@@ -100,12 +100,28 @@ body.in .guest,body:not(.in) .member,body.solo .hd,body.solo .tab,body.solo .ft{
 .pf section>*{max-width:100%}
 .pf form,.dlg-in form{display:grid;gap:16px;width:100%}
 .inl{grid-template-columns:1fr auto!important;gap:8px!important}
-.pf .err:empty{min-height:0}
+.pf .err:empty{min-height:0}.pf .err.ok{color:#10444B}
 .row{display:flex;flex-wrap:wrap;gap:10px}
 .pf .chk{padding:6px 0}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;text-decoration:underline;text-underline-offset:3px}
 details{width:100%}details[open] summary{margin-bottom:8px}
 .danger summary{color:var(--bad)}.danger .hint{margin-bottom:16px}
+/* avatar y pegatinas */
+.av{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-end}
+.av-s{display:grid;gap:10px;justify-items:center}
+.av-i{display:grid;place-items:center;height:150px;overflow:hidden;background:#EFEDE7;color:#8B8880}
+.av-i img{width:100%;height:100%}.av-i svg{height:58%;fill:none;stroke:currentColor;stroke-width:1.4;stroke-linecap:round;stroke-linejoin:round}
+.av-cara{width:150px;border-radius:50%}.av-cara img{object-fit:cover;object-position:50% 20%}
+.av-cuerpo{width:110px;border-radius:12px}.av-cuerpo img{object-fit:contain}.av-cuerpo svg{height:78%}
+.up{position:relative;overflow:hidden}.up input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;font-size:0}
+.up:has(:focus-visible){outline:3px solid var(--tinta);outline-offset:3px}
+.pgs{list-style:none;margin:0;padding:0;width:100%;display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:10px}
+.pgs li{position:relative;aspect-ratio:1;border-radius:12px;background:#EFEDE7;padding:8px}.pgs img{width:100%;height:100%;object-fit:contain}
+.pgs .ibt{position:absolute;right:0;top:0;font-size:22px;line-height:1}.pgs .sure{width:auto;padding:0 10px;font-size:14px;font-weight:700;border-radius:12px}
+.ia ol{margin:0 0 16px;padding-left:20px;display:grid;gap:6px}.ia>*+.f,.ia textarea,.ia .row{margin-bottom:14px}
+.pf textarea,.pf select{display:block;width:100%;font:400 15px/1.5 "DM Sans",sans-serif;padding:12px 14px;border:1px solid var(--campo);border-radius:6px;background:var(--papel);color:var(--tinta)}
+.pf select{min-height:48px;font-size:16px}
+[aria-busy=true]{opacity:.6}
 /* entrada */
 .lg2{display:grid;gap:28px;padding:12px 0 24px}
 .lg2 .tx{display:grid;place-items:center;aspect-ratio:2.2;border-radius:6px;background:linear-gradient(#0000001f,#0000001f),#10444B url(shared/fondos/petroleo.webp) center/cover}
@@ -176,9 +192,10 @@ dialog#dlg::backdrop{background:#15202280}
 <script type="module">
 import * as W from './shared/wayfold.js';
 import { inicioHTML, saludo, initials, fotos } from './shared/inicio.js';
+import { MAX_PEGATINAS, correoHTML, avatarHTML, textoIA, prepararImagen } from './shared/perfil.js';
 import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js';
 const $=q=>document.querySelector(q);
-(()=>{const B='p28',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='p29',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const LANG=()=>(window.WFI18N?WFI18N.lang():'es'),LOC=()=>LANG()==='en'?'en-GB':'es-ES',T=t=>window.WFI18N?WFI18N.t(t):t,setLang=l=>{window.WFI18N&&WFI18N.set(l)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
@@ -276,7 +293,7 @@ async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURICom
 const nombreInicio=()=>{if(LIST.length)return myName().trim();try{const o=JSON.parse(localStorage.getItem('wf-nombre'));if(o&&o.uid===ME)return o.n}catch(e){}return ''};
 function inicioPaint(done){document.documentElement.classList.toggle('quieto',!PREF('motion'));if(!$('#inicio')){$('#me').innerHTML=inicioHTML();fotos($('#me'))}
  const n=nombreInicio()||(done?myName().trim():'');if(LIST.length)localStorage.setItem('wf-nombre',JSON.stringify({uid:ME,n}));
- if(n||done)$('#iniHi').textContent=saludo(n);$('#clAv').textContent=initials(n||(done&&SES&&SES.name))}
+ if(n||done)$('#iniHi').textContent=saludo(n);if(!$('#clAv img'))$('#clAv').textContent=initials(n||(done&&SES&&SES.name));if(done){cabeceraAvatar();pedirCorreo()}}
 
 /* ---------- pintar la vista actual ---------- */
 let LAST='';
@@ -303,7 +320,7 @@ async function paint(msg,nav){
  if(v==='nueva'){openFolderForm(null);return}
  if(v==='editar'){openFolderForm(location.hash.slice(8));return}
  if(v==='mapa'){mapView(tk);return}
- if(v==='perfil'){const h=await perfilHTML();if(tk===PAINT)$('#me').innerHTML=h;return}
+ if(v==='perfil'){const h=await perfilHTML();if(tk===PAINT){$('#me').innerHTML=h;misFotos();if(IRA){const x=$(IRA);IRA='';if(x)x.scrollIntoView()}}return}
  $('#me').innerHTML=foldersHTML();fillPhotos();
 }
 document.addEventListener('submit',async e=>{
@@ -336,11 +353,51 @@ async function invList(id){const ul=$('#invList');if(!ul)return;try{const L=awai
 function linkBox(link,title){const can=!!navigator.share;return `<div class="lnk"><input type="text" readonly value="${esc(link)}" aria-label="Enlace"><div class="row">${can?`<button type="button" class="btn" data-share="${esc(link)}" data-title="${esc(title)}">Compartir</button>`:''}<button type="button" class="btn${can?' alt':''}" data-copy="${esc(link)}">Copiar</button></div></div>`}
 function showCode(code){dlg(`<h3>Tu llave de repuesto</h3><p class="hint">Guárdala fuera de Wayfold: en Notas, en una foto o en el llavero de contraseñas. Si olvidas la contraseña, con ella pones otra sin perder nada. Si creas otra, esta deja de valer.</p><div class="code">${esc(code)}</div><div class="row"><button type="button" class="btn alt" data-copy="${esc(code)}">Copiar</button><button type="button" class="btn" data-close>Ya lo he guardado</button></div>`)}
 function recDlg(after){dlg(`<h3>${after?'Contraseña cambiada':'Llave de repuesto'}</h3><p class="hint">${after?'Ya puedes entrar con tu contraseña nueva. Crea ahora una llave de repuesto nueva por si vuelve a pasar.':'Es un código que te permite poner una contraseña nueva si olvidas la tuya. Para crearlo, escribe tu contraseña actual.'}</p><form id="recf"><label>Contraseña<input type="password" name="pw" required autocomplete="current-password"></label><p class="err" id="recmsg" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Ahora no</button><button type="submit" class="btn">Crear código</button></div></form>`)}
+/* ---------- correo, avatar y pegatinas ----------
+   MINE: lo del usuario ya descifrado; st dice si se ha podido cargar */
+let MINE=null,TEMA='';const MIURL=new Map();
+const estado=e=>e.code==='no-table'?'falta':'red';
+async function miURL(a){if(!MIURL.has(a))MIURL.set(a,W.myImg(a).then(b=>URL.createObjectURL(b)));try{return await MIURL.get(a)}catch(e){MIURL.delete(a);return ''}}
+function misFotos(){document.querySelectorAll('img[data-mi]:not([src])').forEach(async i=>{const u=await miURL(i.dataset.mi);if(u)i.src=u})}
+const olvidar=()=>{MINE=null;MIURL.forEach(p=>p.then(u=>URL.revokeObjectURL(u)).catch(()=>{}));MIURL.clear()};
+async function cargarMio(){if(MINE&&MINE.uid===ME&&MINE.st==='ok')return MINE;const uid=ME;let m;try{m={uid,st:'ok',p:await W.personal()}}catch(e){m={uid,st:estado(e),p:{}}}if(uid===ME)MINE=m;return m}
+const dice=(q,t,bien)=>{const m=$(q);if(m){m.textContent=t;m.classList.toggle('ok',!!bien)}};
+const avatarSec=()=>avatarHTML(MINE.p,MINE.st,LIST.filter(f=>W.canEditFolder(f,ME)),LANG(),TEMA);
+function avatarPaint(msg,mal){const s=$('#p-avatar');if(!s)return;const ab=s.querySelector('details.ia'),op=ab&&ab.open;s.outerHTML=avatarSec();const d=$('#p-avatar details.ia');if(d&&ab)d.open=op;misFotos();if(msg)dice('#avmsg',msg,!mal)}
+/* En el círculo del portal, la cara en lugar de las iniciales */
+async function cabeceraAvatar(){const uid=ME,m=await cargarMio(),u=m.p.cara&&await miURL(m.p.cara);if(!u||uid!==ME||!SES)return;const c=$('#clAv');c.innerHTML='<img alt="">';c.firstChild.src=u}
+/* A quien creó su usuario antes de que se pidiera el correo se le propone una vez en el portal */
+async function pedirCorreo(){const uid=ME,k='wf-correo-'+uid;if(localStorage.getItem(k)||$('#pideCorreo'))return;let c;try{c=await W.contact()}catch(e){return}
+ if(c){localStorage.setItem(k,'ok');return}if(uid!==ME||!$('#iniHi')||$('#pideCorreo'))return;
+ $('#iniHi').insertAdjacentHTML('afterend',`<div class="cl-mail" id="pideCorreo"><p>Añade tu correo para recibir alertas y noticias de Wayfold.</p><a class="btn sm" href="#perfil" data-ircorreo>Añadir correo</a><button type="button" class="ibt" data-nocorreo aria-label="Ahora no">×</button></div>`)}
+let IRA='';
+async function conAvatar(fn){const s=$('#p-avatar');if(!s||s.inert)return;const uid=ME,di=t=>dice('#avmsg',t,true);s.inert=true;s.setAttribute('aria-busy','true');
+ let msg='',mal=false;try{msg=await fn(di)}catch(e){mal=true;msg=navigator.onLine===false?'Sin conexión. Vuelve a intentarlo cuando tengas red.':(e.message||String(e))}if(uid===ME)avatarPaint(msg,mal)}
+const guardarMio=async f=>{const p=await W.editPersonal(f);if(MINE)MINE.p=p};
+document.addEventListener('change',e=>{const t=e.target;
+ if(t.dataset.av&&t.files[0]){const k=t.dataset.av,file=t.files[0];conAvatar(async di=>{di('Preparando la imagen…');const b=await prepararImagen(file,k);di('Subiendo la imagen…');const a=await W.addMyImg(b);let old;try{await guardarMio(p=>{old=p[k];p[k]=a})}catch(err){W.deleteMyImg(a).catch(()=>{});throw err}if(old)W.deleteMyImg(old).catch(()=>{});return k==='cara'?'Cara guardada.':'Cuerpo guardado.'})}
+ if(t.dataset.pg!==undefined&&t.files.length){const fs=[...t.files];conAvatar(async di=>{const libres=MAX_PEGATINAS-(MINE.p.pegatinas||[]).length,L=fs.slice(0,Math.max(0,libres)),ok=[];let mal=0,n=0;
+  for(const f of L){di(`Subiendo ${++n} de ${L.length}…`);try{ok.push(await W.addMyImg(await prepararImagen(f,'pegatina')))}catch(err){mal++}}
+  if(ok.length)try{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).concat(ok)})}catch(err){ok.forEach(a=>W.deleteMyImg(a).catch(()=>{}));throw err}
+  return mal?'Algunas imágenes no se han podido subir.':L.length<fs.length?`Puedes tener hasta ${MAX_PEGATINAS} pegatinas.`:'Pegatinas guardadas.'})}});
+document.addEventListener('input',e=>{if(e.target.id==='iatema'){TEMA=e.target.value;$('#iatxt').value=textoIA(TEMA,LANG())}});
+document.addEventListener('click',async e=>{const q=s=>e.target.closest(s);
+ if(q('[data-ircorreo]')){IRA='#p-correo';return}
+ if(q('[data-nocorreo]')){localStorage.setItem('wf-correo-'+ME,'no');$('#pideCorreo').remove();return}
+ const c=q('[data-iacopy]');if(c){try{await navigator.clipboard.writeText($('#iatxt').value);c.textContent=T('Copiado')}catch(err){$('#iatxt').focus();$('#iatxt').select()}return}
+ const x=q('[data-avx]');if(x){const k=x.dataset.avx;conAvatar(async()=>{let old;await guardarMio(p=>{old=p[k];delete p[k]});if(old)W.deleteMyImg(old).catch(()=>{});return 'Imagen quitada.'});return}
+ const g=q('[data-pgx]');if(g){if(!g.dataset.sure){g.dataset.sure=1;g.textContent='¿Borrar?';g.classList.add('sure');return}const a=g.dataset.pgx;conAvatar(async()=>{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).filter(y=>y!==a)});W.deleteMyImg(a).catch(()=>{});return 'Pegatina borrada.'});return}
+ const d=q('[data-maildel]');if(d){d.disabled=true;try{await W.removeContact();localStorage.setItem('wf-correo-'+ME,'no');$('#p-correo').outerHTML=correoHTML(null,'ok');dice('#mailmsg','Correo quitado.',true)}catch(err){dice('#mailmsg',err.message||String(err));d.disabled=false}}});
+document.addEventListener('submit',async e=>{const f=e.target;
+ if(f.id==='mailf'){e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;dice('#mailmsg','Guardando…',true);try{const c=await W.saveContact({email:f.email.value,alertas:f.alertas.checked,noticias:f.noticias.checked});localStorage.setItem('wf-correo-'+ME,'ok');$('#p-correo').outerHTML=correoHTML(c,'ok');dice('#mailmsg','Correo guardado.',true)}catch(err){dice('#mailmsg',err.message||String(err));b.disabled=false}}
+ if(f.id==='avfo'){e.preventDefault();const b=f.querySelector('[type=submit]'),m=(t,bien)=>dice('#avfomsg',t,bien);b.disabled=true;m('Preparando…',true);try{await W.avatarToFolder(f.fid.value,t=>m(t,true));LIST=await W.folders();m('Ya están en la carpeta.',true)}catch(err){m(err.message||String(err))}b.disabled=false}});
 const PREF=k=>localStorage.getItem('wf-pref-'+k)!=='off';
-async function perfilHTML(){const s=SES,has=await W.hasRecovery(),me=myName();
+async function perfilHTML(){const s=SES,[has,[mail,mst]]=await Promise.all([W.hasRecovery(),W.contact().then(c=>[c,'ok'],e=>[null,estado(e)]),cargarMio()]),me=myName();
  return `<div class="pf"><div class="vh"><h1>Perfil</h1></div>${offHTML()}
  <section><h3>Tu nombre</h3><p class="hint">Es como sales en los viajes y en las cuentas de todas tus carpetas. Para entrar sigues usando tu usuario <b>${esc(s.name)}</b>, que no se puede cambiar porque con él se cifran tus datos.</p>
  <form id="namef" class="inl"><input type="text" name="name" value="${esc(me)}" maxlength="30" required aria-label="Tu nombre"><button type="submit" class="btn">Guardar</button></form><p class="err" id="namemsg" role="status"></p></section>
+ ${avatarSec()}
+ ${correoHTML(mail,mst)}
  <section><h3>Contraseña</h3><details><summary>Cambiar la contraseña</summary><form id="pwf"><label class="f">Contraseña actual<input type="password" name="old" required autocomplete="current-password"></label><label class="f">Contraseña nueva<small>Al menos 10 caracteres. Una frase corta es fácil de recordar.</small><input type="password" name="pw" required minlength="10" autocomplete="new-password"></label><label class="f">Repítela<input type="password" name="pw2" required minlength="10" autocomplete="new-password"></label><p class="err" id="pwmsg" role="alert"></p><div class="row"><button type="submit" class="btn">Cambiar contraseña</button></div></form></details></section>
  <section><h3>Llave de repuesto</h3><p class="hint">Tus viajes van cifrados con tu contraseña: ni nosotros podemos leerlos ni recuperarla. Por eso existe la llave de repuesto, un código que guardas tú (en Notas o en el llavero del iPhone). Si un día olvidas la contraseña, con ese código pones otra nueva y no pierdes nada.</p>${has?'<p style="margin:0">✓ Llave creada</p>':''}<button type="button" class="btn${has?' alt':''}" data-rec>${has?'Crear una nueva':'Crear mi llave de repuesto'}</button></section>
  <section style="gap:4px"><h3>Preferencias</h3><label class="chk"><input type="checkbox" data-pref="autonow"${PREF('autonow')?' checked':''}> Abrir «Ahora» solo al entrar durante un viaje</label><label class="chk"><input type="checkbox" data-pref="motion"${PREF('motion')?' checked':''}> Animaciones y transiciones</label></section>
@@ -353,7 +410,7 @@ async function joinPending(){const p=JSON.parse(sessionStorage.getItem('wf-invit
  $('#me').innerHTML='<p class="note">Entrando en la carpeta…</p>';
  try{const fid=await W.joinInvite(p.i,p.k);location.href='f/?c='+fid;return true}catch(e){$('#me').innerHTML=`<p class="note">${esc(e.message||e)}</p><p><a href="./#travel">Ver mis carpetas</a></p>`;return true}}
 document.addEventListener('click',async e=>{
- if(e.target.closest('[data-out]')){menu(false);await W.logout();LIST=[];TRIPS=null;history.replaceState(null,'',location.pathname);paint();return}
+ if(e.target.closest('[data-out]')){menu(false);await W.logout();LIST=[];TRIPS=null;olvidar();$('#clAv').textContent='';history.replaceState(null,'',location.pathname);paint();return}
  if(e.target.id==='forgot'){$('#me').innerHTML=recoverHTML();$('#rf').user.focus();return}
  if(e.target.id==='back'){paint();return}
  const fd=e.target.closest('[data-fdel]');if(fd){const f=LIST.find(x=>x.id===fd.dataset.fdel);if(!f)return;if(!f.owner){dlg(`<h3>Quitar ${esc(f.name)}</h3><p class="hint">La carpeta desaparece de tu cuenta, pero no se borra: los demás miembros la siguen teniendo con todos sus viajes. Para volver a entrar, pide que te añadan otra vez.</p><p class="err" id="lvmsg" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Cancelar</button><button type="button" class="btn warn" data-leavego="${esc(f.id)}">Quitar de mis carpetas</button></div>`);return}dlg(`<h3>Eliminar ${esc(f.name)}</h3><p class="hint">Se borran todos sus viajes, fotos y documentos para todos los miembros. No se puede deshacer.</p><form id="fdelf" data-id="${esc(f.id)}"><label>Escribe «${esc(f.name)}» para confirmar<input type="text" name="confirm" required autocapitalize="none" spellcheck="false"></label><p class="err" id="fdelmsg" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Cancelar</button><button type="submit" class="btn warn">Eliminar para siempre</button></div></form>`);return}
