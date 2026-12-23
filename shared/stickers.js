@@ -17,9 +17,24 @@ export const TIPOS = [
 ];
 const llano = v => String(v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().replace(/_/g, ' ');
 const segun = txt => { const s = llano(txt); return TIPOS.filter(t => t[2].test(s)).map(t => t[0]) };
+/* Un tipo que no está en la lista lo escribe cada uno, y se guarda como '+Pádel' para no confundirlo con las claves de TIPOS */
+export const propio = t => String(t || '')[0] === '+' ? t.slice(1) : '';
+export const MAX_TIPO = 24;
+export function tipoEscrito(txt) {
+  const v = String(txt || '').replace(/\s+/g, ' ').trim().slice(0, MAX_TIPO).trim(), igual = TIPOS.find(t => [t[0], llano(t[1])].includes(llano(v)));
+  return !/[\p{L}\p{N}]/u.test(v) ? '' : igual ? igual[0] : '+' + v;
+}
+/* Un plan encaja con un tipo escrito si lleva todas sus palabras, en singular o en plural */
+const VACIAS = /^(de|del|la|las|el|los|en|con|por|para|un|una|y|a|al|the|of|and|in|at)$/;
+const palabras = t => llano(t).split(/[^\p{L}\p{N}]+/u).filter(w => w && !VACIAS.test(w));
+const misma = (a, b) => a === b || [a + 's', a + 'es'].includes(b) || [b + 's', b + 'es'].includes(a);
+const encaja = (tipo, texto) => { const T = palabras(texto), P = palabras(tipo); return P.length > 0 && P.every(a => T.some(b => misma(a, b))) };
+export const tiposPropios = p => [...new Set((p.pegatinas || []).map(a => (p.tipos || {})[a]).filter(propio))];
 export const tipoDeArchivo = nombre => segun(String(nombre || '').replace(/\.\w+$/, ''))[0] || '';
-/* Tipos que encajan con un plan, de más a menos concreto. k: events, flights, restaurants, hotels */
-export function tiposDePlan(k, clase, texto) {
+/* Tipos que encajan con un plan, de más a menos concreto: primero los que ha escrito el usuario.
+   k: events, flights, restaurants, hotels. p: sus datos personales */
+export const tiposDePlan = (k, clase, texto, p = {}) => [...tiposPropios(p).filter(t => encaja(propio(t), texto)), ...deLaLista(k, clase, texto)];
+function deLaLista(k, clase, texto) {
   if (k === 'flights') return ['viaje'];
   if (k === 'restaurants') return ['comida'];
   if (k === 'hotels') return ['descanso', 'viaje'];

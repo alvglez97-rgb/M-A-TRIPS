@@ -2,7 +2,7 @@
 
 Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea carpetas (o la añaden a ellas) y diseña sus viajes. Todo se guarda en Supabase **cifrado en el navegador**: ni Supabase ni el dueño del proyecto pueden leer los viajes ni ven las contraseñas. No van cifrados el correo ni la ficha de cada usuario (nombre de usuario, alias, fecha de nacimiento y planes).
 
-- `index.html`: la entrada. Tras iniciar sesión, el portal de entrada (`#`); dentro de Travel, Mis carpetas (`#travel`), Mapa (`#mapa`), Perfil (`#perfil`), crear y editar carpetas (`#nueva`, `#editar=<id>`) y gestionar miembros. `?importar=ma` pasa la carpeta antigua de M&A a tu cuenta.
+- `index.html`: la entrada. Tras iniciar sesión, el portal de entrada (`#`); dentro de Travel, Mis carpetas (`#travel`), Mapa (`#mapa`), Ajustes (`#perfil`, con cada apartado en `#perfil=datos`, `#perfil=stickers` y `#perfil=otros`), crear y editar carpetas (`#nueva`, `#editar=<id>`) y gestionar miembros. `?importar=ma` pasa la carpeta antigua de M&A a tu cuenta.
 - `crear/`: alta de usuario.
 - `f/?c=<id>`: la app de viajes de una carpeta. Se genera con `python3 tools/build-cloud.py` a partir de `ma-trips/index.html`.
 - `shared/wayfold.js`: cuentas, carpetas, miembros, viajes y fotos. `shared/wf-lock.js`: el cifrado (ECDH P-256, PBKDF2, HKDF, AES-GCM). `shared/cover.js`: las portadas (seis texturas o una foto). `shared/map.js`: el mapa del portal.
