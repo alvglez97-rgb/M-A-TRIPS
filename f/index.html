@@ -606,12 +606,12 @@ input,select,textarea{border-radius:6px}
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
 <div class="toast" id="toast"></div>
 <div id="book" aria-hidden="true"></div>
-<script src="../shared/i18n.js?v=41"></script>
-<script src="../shared/lib/supabase.js?v=41"></script>
+<script src="../shared/i18n.js?v=42"></script>
+<script src="../shared/lib/supabase.js?v=42"></script>
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='d8a1ca4d7fc9',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='e19b3472e17c',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -799,7 +799,7 @@ function render(){STKN=0;
  $('#tlist').innerHTML='';
  if(home&&list.length){$('#app').innerHTML=portalHTML();document.title=FOLDER_NAME;applyView();return}
  const t=T();if(t)document.title=(t.name||'Viaje')+' · '+FOLDER_NAME;
- if(!t){if(!FMETA.name){$('#app').innerHTML='';return}$('#app').innerHTML=`<section class="portal-h" style="${esc(coverStyle())}">${coverHead()}<p>${esc(FMETA.tagline||WHO())}</p>${duoAll('pduo')}</section><section class="band"><div class="wrap">${histHTML([],[])}</div></section>`;applyView();return}
+ if(!t){if(!FMETA.name){$('#app').innerHTML='';return}$('#app').innerHTML=`<section class="portal-h" style="${esc(coverStyle())}">${coverHead()}<p>${esc(FMETA.tagline||(WHO()?WHO()+': todo':'Todo')+' lo que planeamos, dónde dormimos, lo que vemos y lo que recordamos.')}</p>${duoAll('pduo')}</section><section class="band"><div class="wrap">${histHTML([],[])}</div></section>`;applyView();return}
  const ds=days(t),left=Math.round((pd(t.start)-today())/864e5);
  const cnt=left>0?`<b>${left}</b>${left===1?'día para salir':'días para salir'}`:(pd(t.end)>=today()?'<b>¡Ya!</b>estáis de viaje':'<b>Hecho</b>viaje completado');
  const pts=allPts(t);const hz=hoyHTML(t);
@@ -1083,7 +1083,7 @@ function pickDay(t){const ds=days(t),td=iso(today());return ds.includes(td)?td:(
    carpeta ni los ven los demás, y no van al PDF ni al enlace para la familia. */
 let MST=null;const MSTU={};
 async function mstLoad(){if(localStorage.getItem('wf-pref-stickers')==='off')return;
- try{const S=await import('../shared/stickers.js?v=41'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
+ try{const S=await import('../shared/stickers.js?v=42'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
   await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
   MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();if($('#nowov'))nowPaint()}catch(e){}}
 const mstPick=(tipos,seed)=>MST&&!OFFS().stk?MST.S.elegir(MST.p,tipos,seed):null;
@@ -1536,7 +1536,7 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-dp]');if(
 /* ---------- portada de la carpeta (shared/cover.js) ---------- */
 const coverStyle=()=>IC?IC.coverVars(FMETA,IMG(FMETA.coverImg)):'';
 function coverTheme(){if(!IC)return;const c=IC.COVERS[IC.coverKey(FMETA)];document.documentElement.style.setProperty('--wfg',c.deep)}
-function coverHead(){const l=IC?IC.logoOf(FMETA):'';return l?`<h1 class="lgo"><img src="${l}" alt="${esc(FOLDER_NAME)}" width="400" height="195"></h1>`:(IC&&IC.markHTML?`<h1 class="mkh" aria-label="${esc(FOLDER_NAME)}">${IC.markHTML(FOLDER_NAME)}</h1>`:`<h1 data-noi18n>${esc(FOLDER_NAME)}</h1>`)}
+function coverHead(){const l=IC?IC.logoOf(FMETA):'';if(l)return `<h1 class="lgo"><img src="${l}" alt="${esc(FOLDER_NAME)}" width="400" height="195"></h1>`;if(IC&&IC.markURL){const m=IC.markURL(FOLDER_NAME);return `<h1 class="lgo"><img src="${m.url}" alt="${esc(FOLDER_NAME)}" style="width:min(100%,calc(clamp(190px,26vw,320px) * ${m.k}),calc(clamp(190px,26vw,320px) * ${(m.r*.63).toFixed(3)}))"></h1>`}return `<h1 data-noi18n>${esc(FOLDER_NAME)}</h1>`}
 async function coverSave(p,msg){const old=FMETA.coverImg;for(const k in p)if(p[k]===null)delete FMETA[k];else FMETA[k]=p[k];coverTheme();setPaint();await setSave(msg||'Portada cambiada.');
  if(old&&old!==FMETA.coverImg&&$('#wfsMsg').textContent===(msg||'Portada cambiada.'))W.deleteImg(FID,old).catch(()=>{})}
 /* Dibujo para los viajes sin foto: pliegues de papel en el color de la carpeta. Va en vectores para que también salga en el PDF */
@@ -1789,8 +1789,8 @@ render();
  /* App instalable: datos en data/trips.json; lo que se toca en el móvil se guarda en este dispositivo */
  const LK=FOLDER+'.local.v1';
  downloads=WFDL;
- try{W=await import('../shared/wayfold.js?v=41')}catch(e){status('No se pudo cargar Wayfold.');return}
- try{IC=await import('../shared/cover.js?v=41')}catch(e){}
+ try{W=await import('../shared/wayfold.js?v=42')}catch(e){status('No se pudo cargar Wayfold.');return}
+ try{IC=await import('../shared/cover.js?v=42')}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
@@ -1818,7 +1818,7 @@ function askLogin(L,msg){return new Promise(done=>{
   catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}})})}
 async function openVault(){
  if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador no puede abrir carpetas cifradas.');
- const L=await import('../shared/wf-lock.js?v=41');
+ const L=await import('../shared/wf-lock.js?v=42');
  const r=await fetch('data/vault.json',{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');
  const v=await r.json();
  let s=await L.session(),o=null,msg='';

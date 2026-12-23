@@ -130,7 +130,7 @@ rep("new Intl.NumberFormat('es-ES',", "new Intl.NumberFormat(EN?'en-GB':'es-ES',
 
 # carpeta sin viajes: primer viaje guiado o viaje de ejemplo
 rep("if(!t){$('#app').innerHTML=`<section class=\"band\"><div class=\"wrap\"><h2>Tu primer viaje</h2><p class=\"empty\">Aún no hay viajes guardados. Pulsa “Nuevo viaje” arriba para empezar.</p></div></section>`;return}",
-    "if(!t){if(!FMETA.name){$('#app').innerHTML='';return}$('#app').innerHTML=`<section class=\"portal-h\" style=\"${esc(coverStyle())}\">${coverHead()}<p>${esc(FMETA.tagline||WHO())}</p>${duoAll('pduo')}</section><section class=\"band\"><div class=\"wrap\">${histHTML([],[])}</div></section>`;applyView();return}")
+    "if(!t){if(!FMETA.name){$('#app').innerHTML='';return}$('#app').innerHTML=`<section class=\"portal-h\" style=\"${esc(coverStyle())}\">${coverHead()}<p>${esc(FMETA.tagline||(WHO()?WHO()+': todo':'Todo')+' lo que planeamos, dónde dormimos, lo que vemos y lo que recordamos.')}</p>${duoAll('pduo')}</section><section class=\"band\"><div class=\"wrap\">${histHTML([],[])}</div></section>`;applyView();return}")
 
 # textos personales de M&A que no deben salir en otras carpetas
 rep("font-size:22px\">Los Viajes de Maria y Alvaro</span>", "font-size:22px\">${esc(FOLDER_NAME)}</span>")
