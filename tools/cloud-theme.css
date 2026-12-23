@@ -94,4 +94,4 @@ input,select,textarea{border-radius:6px}
 .mk b{font-weight:400;text-transform:uppercase;letter-spacing:.01em;overflow-wrap:anywhere}
 .mk i{font-style:normal;font-weight:400;text-transform:uppercase;letter-spacing:.55em;margin-right:-.55em}
 .wf-card .mk b{font-size:min(12cqw,calc(100cqw / var(--n)))}.wf-card .mk i{font-size:max(10px,3.4cqw);margin-top:2.6cqw}
-.portal-h h1.mkh{max-width:none}.portal-h h1.mkh .mk{align-items:flex-start}.portal-h h1.mkh b{font-size:clamp(44px,calc(560px / var(--n)),96px);letter-spacing:.01em}.portal-h h1.mkh i{font-size:clamp(13px,1.6vw,20px);margin-top:14px;padding-left:.2em}
+.portal-h h1.mkh{max-width:none;color:#fff}.portal-h h1.mkh .mk{display:inline-flex;flex-direction:column;align-items:center;font-family:Jost,"DM Sans",sans-serif;font-size:1em;font-weight:400;letter-spacing:0;color:#fff;margin:0}.portal-h h1.mkh b{font-size:clamp(44px,calc(560px / var(--n)),96px);letter-spacing:.01em}.portal-h h1.mkh i{font-size:clamp(13px,1.6vw,20px);margin-top:10px}
