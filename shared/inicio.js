@@ -5,8 +5,8 @@
    cerrado por defecto). */
 const SOON = [['plans', 'Plans'], ['dining', 'Dining'], ['directory', 'Directory'], ['community', 'Community'], ['talks', 'Talks']];
 const D = 'shared/inicio/';
-// En el móvil las cerradas van de dos en dos y usan el mismo logo con el símbolo encima del nombre (-m.svg)
-const logo = (k, name) => `<h2><picture>${k === 'travel' ? '' : `<source media="(max-width:699px)" srcset="${D}${k}-m.svg" width="406" height="176">`}<img src="${D}${k}.svg" alt="Wayfold ${name}" width="550" height="100"></picture></h2>`;
+// En el móvil las tarjetas van de dos en dos y usan el mismo logo con el símbolo encima del nombre (-m.svg)
+const logo = (k, name) => `<h2><picture><source media="(max-width:699px)" srcset="${D}${k}-m.svg" width="406" height="176"><img src="${D}${k}.svg" alt="Wayfold ${name}" width="550" height="100"></picture></h2>`;
 export const saludo = name => name ? name + ', elige cómo empezar.' : 'Elige cómo empezar';
 export function initials(name) {
   const w = String(name || '').trim().split(/\s+/).filter(Boolean), first = s => [...s][0] || '';
@@ -19,7 +19,6 @@ export const inicioHTML = () => `<div class="inicio" id="inicio">
 <a class="cl-card cl-travel" href="#travel">${logo('travel', 'Travel')}<div class="cl-foto"><picture><source type="image/webp" srcset="${D}costa-1600.webp 1600w, ${D}costa.webp 2172w" sizes="850px"><img class="cl-pic" src="${D}costa.jpg" alt="" width="2172" height="724" decoding="async" fetchpriority="high"></picture>
  <p>¿Y si este año sí hacemos ese viaje?</p>
  <span class="cl-go"><span>Entrar en Travel</span><svg viewBox="0 0 16 12" width="16" height="12" aria-hidden="true"><path d="M0 6H14M8 0L14 6 8 12"/></svg></span></div></a>
-<p class="cl-soon">Próximamente</p>
 <ul>
 ${SOON.map(([k, name]) => `<li><div class="cl-card cl-${k}">${logo(k, name)}<div class="cl-foto"><img class="cl-pic" src="${D}${k}.webp" alt="" width="1536" height="1024" loading="lazy" decoding="async">
  <p class="cl-st"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3"/></svg><span>En desarrollo</span></p></div></div></li>`).join('\n')}
