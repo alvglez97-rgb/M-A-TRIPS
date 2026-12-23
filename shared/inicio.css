@@ -24,6 +24,7 @@ body.ini main{padding-bottom:max(20px,env(safe-area-inset-bottom))!important}
 body.ini .ioshint{bottom:calc(12px + env(safe-area-inset-bottom))}
 
 /* bienvenida */
+.inicio{padding-bottom:16px}
 .inicio h1{font-size:clamp(26px,6.8vw,42px);line-height:1.2;letter-spacing:-.04em;margin:22px 0 4px;min-height:1.2em;overflow-wrap:anywhere}
 .cl-hi{margin:0;min-height:1.4em;font-size:clamp(17px,4.5vw,24px);line-height:1.4;letter-spacing:-.01em;color:var(--suave);overflow-wrap:anywhere}
 
@@ -54,7 +55,6 @@ body.ini .cl-av{overflow:hidden}.cl-av img{width:100%;height:100%;object-fit:cov
 .cl-st{min-height:36px;padding:0 14px;background:#101618B8;border:1px solid #FFFFFF68}
 .cl-st svg{fill:none;stroke:currentColor;stroke-width:1.7}
 .cl-travel:focus-visible{outline:3px solid #10444B;outline-offset:4px}
-.cl-ft{margin:32px 0 12px;text-align:center;font-size:14px;line-height:20px;color:var(--suave)}
 
 /* móvil: tres filas de dos, las seis iguales. --l es el ancho del logo apilado */
 @media(max-width:699px){
