@@ -190,7 +190,7 @@ s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No 
  if(want.size)status('Cargando fotos…');
  await Promise.all([...want].map(async a=>{try{BLOBS[a]=URL.createObjectURL(await W.img(FID,a))}catch(e){}}));
  try{vKey=await W.docKey(FID);vDoc=RAW.__vault&&RAW.__vault.items?RAW.__vault:{v:2,items:[]};vItems=[];for(const it of vDoc.items){try{vItems.push({id:it.id,m:await vDecJ(vKey,it)})}catch(e){}}}catch(e){vDoc=null}
- $('#wfLock').hidden=false;$('#wfSet').hidden=false;paintFaces();useLocal=false;readOnly=false;pick();status('');render();
+ $('#wfLock').hidden=false;$('#wfSet').hidden=false;paintFaces();useLocal=false;readOnly=false;pick();status('');render();mstLoad();
 })();""" + s[b:]
 s = s.replace("if(!SEALED)paintFaces();", "")
 rep("document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock'))return;const L=await import('../shared/wf-lock.js');await L.logout();location.href='../'});",
