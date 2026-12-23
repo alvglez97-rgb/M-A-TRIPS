@@ -7,7 +7,7 @@ const SOON = [['plans', 'Plans'], ['dining', 'Dining'], ['directory', 'Directory
 const D = 'shared/inicio/';
 // En el móvil las tarjetas van de dos en dos y usan el mismo logo con el símbolo encima del nombre (-m.svg)
 const logo = (k, name) => `<h2><picture><source media="(max-width:699px)" srcset="${D}${k}-m.svg" width="406" height="176"><img src="${D}${k}.svg" alt="Wayfold ${name}" width="550" height="100"></picture></h2>`;
-// Firma permanente de Wayfold: portal, pie de página e invitaciones. Siempre en inglés.
+// Firma permanente de Wayfold: saludo del portal, pie de la entrada y de los viajes compartidos, e invitaciones. Siempre en inglés.
 export const FIRMA = 'Good things happen within the Fold.';
 // Título y frase del portal: una bienvenida al estrenar el usuario y otra en las siguientes visitas
 export const saludo = (name, primero) => primero
@@ -29,7 +29,6 @@ ${SOON.map(([k, name]) => `<li><div class="cl-card cl-${k}">${logo(k, name)}<div
  <p class="cl-st"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><rect x="4" y="9" width="12" height="9" rx="2"/><path d="M6 9V6a4 4 0 0 1 8 0v3"/></svg><span>En desarrollo</span></p></div></div></li>`).join('\n')}
 </ul>
 </div>
-<p class="cl-ft" data-noi18n lang="en">${FIRMA}</p>
 </div>`;
 /* Cada foto aparece con un fundido cuando termina de cargar */
 export const fotos = root => root.querySelectorAll('.cl-pic').forEach(i => {
