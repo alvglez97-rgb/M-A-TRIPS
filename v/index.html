@@ -10,7 +10,7 @@
 <link rel="alternate icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">
 <link rel="apple-touch-icon" href="../portal/apple-touch-icon.png">
 <title>Viaje · Wayfold</title>
-<link rel="stylesheet" href="../shared/wayfold.css">
+<link rel="stylesheet" href="../shared/wayfold.css?v=32">
 <style>
 .wrap{width:min(760px,100% - 32px)}
 header{padding:max(16px,env(safe-area-inset-top)) 0 32px;border-bottom:1px solid var(--line)}
@@ -33,10 +33,10 @@ footer{margin:56px 0 0;padding:24px 0 max(24px,env(safe-area-inset-bottom));bord
 <header><div class="wrap"><a class="marca" href="../" style="display:inline-block"><img src="../shared/marca/wayfold-negro.svg" alt="Wayfold" width="510" height="67"></a></div><div class="wrap" id="hd"><h1>…</h1></div></header>
 <main class="wrap" id="app"><p class="msg">Abriendo el viaje…</p></main>
 <footer><div class="wrap">Hecho con <a href="../">Wayfold</a></div></footer>
-<script src="../shared/i18n.js"></script>
-<script src="../shared/lib/supabase.js"></script>
+<script src="../shared/i18n.js?v=32"></script>
+<script src="../shared/lib/supabase.js?v=32"></script>
 <script type="module">
-import * as W from '../shared/wayfold.js';
+import * as W from '../shared/wayfold.js?v=32';
 const $=s=>document.querySelector(s),esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const EN=window.WFI18N&&WFI18N.lang()==='en',LOC=EN?'en-GB':'es-ES';
 const pd=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
