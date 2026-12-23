@@ -33,7 +33,7 @@ export const isOffline = () => offline;
 /* ---------- sesión ---------- */
 let cur = null;
 async function keep(s, remember) { cur = s; if (remember) await tx('readwrite', st => st.put({ name: s.name, uid: s.uid, pub: s.pub, priv: s.priv, id: s.id }, 'cloud')).catch(() => {}) }
-export async function signup(name, pw, contacto) {
+export async function signup(name, pw, contacto, ficha) {
   if (!ready) throw err('Wayfold aún no está conectado a su base de datos.', 'offline');
   if (normUser(name).length < 3) throw err('El usuario necesita al menos 3 letras.', 'short');
   const u = await makeUser(name, pw);
@@ -48,6 +48,7 @@ export async function signup(name, pw, contacto) {
   await keep(s, true);
   /* si el correo no se puede guardar, el usuario ya está creado: el portal se lo vuelve a pedir */
   if (contacto) await saveContact(contacto).catch(() => {});
+  if (ficha) await saveFicha(ficha).catch(() => {});
   return s;
 }
 export async function login(name, pw, remember = true) {
@@ -419,6 +420,34 @@ export async function removeContact() {
   const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
   const { error } = await sb.from('contactos').delete().eq('id', s.id);
   if (error) throw faltan(error, 'No se pudo quitar tu correo');
+}
+
+/* ---------- ficha del usuario y panel del gestor ----------
+   La ficha tampoco va cifrada. Cada usuario solo ve la suya, y el gestor las ve todas (supabase/fix-4.sql). */
+export async function ficha() {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const { data, error } = await sb.from('fichas').select('alias,nacimiento,planes').eq('id', s.id).maybeSingle();
+  if (error) throw faltan(error, 'No se pudieron cargar tus datos');
+  return data || null;
+}
+export async function saveFicha({ alias, nacimiento, planes }) {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const d = { alias: String(alias || '').trim() || null, nacimiento: nacimiento || null, planes: planes || [] };
+  const { error } = await sb.from('fichas').upsert({ id: s.id, usuario: s.name, ...d });
+  if (error) throw error.code === '23514' ? err('Revisa la fecha: hay que tener al menos 14 años.', 'fecha') : faltan(error, 'No se pudieron guardar tus datos');
+  return d;
+}
+export async function removeFicha() {
+  const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
+  const { error } = await sb.from('fichas').delete().eq('id', s.id);
+  if (error) throw faltan(error, 'No se pudieron quitar tus datos');
+}
+/* Solo sirve para enseñar el enlace: quien protege los datos es gestor_usuarios(), en el servidor */
+export async function esGestor() { const { data, error } = await sb.rpc('es_gestor'); return !error && data === true }
+export async function usuarios() {
+  const { data, error } = await sb.rpc('gestor_usuarios');
+  if (error) throw err(error.code === '42501' || error.code === 'PGRST202' ? 'Esta página es solo para quien gestiona Wayfold.' : isNetErr(error) ? 'Sin conexión. Vuelve a intentarlo cuando tengas red.' : 'No se pudieron cargar los usuarios: ' + error.message, 'net');
+  return data || [];
 }
 
 /* ---------- avatar y pegatinas del usuario ----------
