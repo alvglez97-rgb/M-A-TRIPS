@@ -34,11 +34,12 @@ h4{font-size:16px;line-height:24px;letter-spacing:0}
 /* campos */
 label.f,.f{display:grid;gap:8px;font-weight:700;font-size:14px;line-height:20px}
 .f small{font-weight:400;color:var(--mute);font-size:14px}
-input[type=text],input[type=password]{font:400 16px/24px "DM Sans",sans-serif;width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--campo);border-radius:6px;background:var(--papel);color:var(--tinta);appearance:none}
-input[type=text]:focus-visible,input[type=password]:focus-visible{outline:2px solid var(--tinta);outline-offset:0;border-color:var(--tinta)}
+input[type=text],input[type=password],input[type=email]{font:400 16px/24px "DM Sans",sans-serif;width:100%;min-height:48px;padding:11px 14px;border:1px solid var(--campo);border-radius:6px;background:var(--papel);color:var(--tinta);appearance:none}
+input[type=text]:focus-visible,input[type=password]:focus-visible,input[type=email]:focus-visible{outline:2px solid var(--tinta);outline-offset:0;border-color:var(--tinta)}
 input[aria-invalid=true]{border-color:var(--bad)}
 input[type=checkbox]{width:20px;height:20px;flex:none;margin:2px 0 0;accent-color:var(--tinta)}
 .chk{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;line-height:24px;min-height:44px;padding:10px 0;cursor:pointer}
+.perm{border:0;margin:0;padding:0;min-width:0}.perm legend{padding:0;font-weight:700;font-size:14px;line-height:20px}
 .err{color:var(--bad);margin:0;min-height:24px}
 .hint{color:var(--mute);margin:0}
 

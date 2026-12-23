@@ -26,6 +26,8 @@ form .btn{min-height:56px}form .err:empty{min-height:0}
  <section id="step1">
   <form id="f" autocomplete="on">
    <label class="f">Nombre de usuario<small>Por ejemplo tu nombre. Da igual mayúsculas o minúsculas.</small><input type="text" name="username" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="laura"></label>
+   <label class="f">Correo<small>Para que te lleguen alertas y noticias de Wayfold. No sirve para entrar ni para recuperar la contraseña.</small><input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+   <div id="perm"></div>
    <label class="f">Contraseña<small>Al menos 10 caracteres. Mejor una frase que recuerdes.</small><input type="password" name="pw" required minlength="10" autocomplete="new-password"><span class="meter" aria-hidden="true"><i id="meter"></i></span></label>
    <label class="f">Repite la contraseña<input type="password" name="pw2" required minlength="10" autocomplete="new-password"></label>
    <label class="chk"><input type="checkbox" name="ok" required><span>He leído la <a href="../privacidad/" target="_blank">política de privacidad</a>.</span></label>
@@ -46,14 +48,16 @@ form .btn{min-height:56px}form .err:empty{min-height:0}
 <script src="../shared/lib/supabase.js"></script>
 <script type="module">
 import * as W from '../shared/wayfold.js';
+import { permisosHTML } from '../shared/perfil.js';
 const $=s=>document.querySelector(s),f=$('#f');
 let CODE='',USER='';
+$('#perm').innerHTML=permisosHTML();
 f.pw.addEventListener('input',()=>{const v=f.pw.value,s=Math.min(1,(v.length/18)*(/[^a-z]/i.test(v)||/\s/.test(v)?1.15:1));const m=$('#meter');m.style.width=s*100+'%';m.style.background=s>=.85?'#10444B':s>=.55?'#893C21':'#A32A1C'});
 f.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#msg');msg.textContent='';
  if(f.pw.value!==f.pw2.value){msg.textContent='Las dos contraseñas no coinciden.';return}
  if(!(window.crypto&&crypto.subtle)){msg.textContent='Este navegador no puede crear usuarios. Prueba con Safari o Chrome actualizados.';return}
  const b=f.querySelector('button');b.disabled=true;b.textContent='Creando tu usuario…';
- try{await W.signup(f.username.value,f.pw.value);USER=f.username.value.trim()}
+ try{await W.signup(f.username.value,f.pw.value,{email:f.email.value,alertas:f.alertas.checked,noticias:f.noticias.checked});USER=f.username.value.trim()}
  catch(err){msg.textContent=err.message||String(err);b.disabled=false;b.textContent='Crear mi usuario';return}
  b.textContent='Preparando tu código…';
  try{CODE=await W.setRecovery(f.pw.value)}catch(err){location.href='../';return}

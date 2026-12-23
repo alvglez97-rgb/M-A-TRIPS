@@ -8,8 +8,10 @@ Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea 
 - `shared/wayfold.js`: cuentas, carpetas, miembros, viajes y fotos. `shared/wf-lock.js`: el cifrado (ECDH P-256, PBKDF2, HKDF, AES-GCM). `shared/cover.js`: las portadas (seis texturas o una foto). `shared/map.js`: el mapa del portal.
 - `shared/wayfold.css`: estilo común. `shared/marca`, `shared/fondos` y `shared/fuentes`: logos, texturas y DM Sans (licencia OFL). `tools/cloud-theme.css`: el mismo estilo dentro de las carpetas.
 - `shared/inicio.js`, `shared/inicio.css` y `shared/inicio/`: el portal de entrada. Solo Travel tiene enlace; Plans, Dining, Directory, Community y Talks son tarjetas fijas «En desarrollo», sin frase propia hasta que se desarrollen.
+- `shared/perfil.js`: correo, avatar y pegatinas de cada usuario, con el texto para crearlos en ChatGPT.
 - `shared/config.js`: URL y clave publishable de Supabase (públicas por diseño).
 - `supabase/schema.sql`: tablas, reglas de acceso y alta de usuarios. Se pega en el SQL Editor.
+- `supabase/fix-3.sql`: correo de contacto (sin cifrar) y avatar (cifrado) de cada usuario. Se pega en el SQL Editor. Sin él, el alta y el portal funcionan igual, pero el correo no se guarda.
 - `supabase/secciones.sql`: cierre en el servidor de las secciones nuevas. Se pega en el SQL Editor antes de desarrollar la primera (ver abajo).
 - `ma-trips/`: la app antigua de M&A (estática), hasta pasarla a la cuenta.
 
