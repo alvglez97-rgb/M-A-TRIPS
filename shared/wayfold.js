@@ -1,8 +1,8 @@
 /* Wayfold · cuentas, carpetas y viajes guardados en Supabase, cifrados en el navegador.
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=37';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=37';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=40';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=40';
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
 export const ready = !!(SUPABASE_URL && SUPABASE_KEY && globalThis.supabase);
@@ -479,16 +479,20 @@ export async function myImg(asset) { const { s } = await myKey(); return img(s.i
 export async function deleteMyImg(asset) { const { s } = await myKey(); await deleteImg(s.id, asset); cdel('i:' + s.id + '/' + asset + '.bin') }
 /* Copia el avatar y las pegatinas a una carpeta, cifrados con la clave de esa carpeta.
    p.en recuerda qué copia corresponde a cada imagen, para no repetir las que ya están. */
-export async function avatarToFolder(fid, say = () => {}) {
+/* auto: al entrar en una carpeta o crearla, pone tu cara y tu cuerpo si aún no estás en sus personajes
+   (cualquier miembro puede ponerse a sí mismo; los stickers siguen siendo solo tuyos). */
+export async function avatarToFolder(fid, say = () => {}, auto = false) {
   const { s } = await myKey(), p = await personal(true);
   const mine = f => { const x = (f.people || []).find(o => o.uid === s.uid), ns = [s.name, x && x.name, x && x.user].filter(Boolean).map(normUser); return { name: (x && x.name) || s.name, i: (f.cast || []).findIndex(c => c.uid ? c.uid === s.uid : ns.includes(normUser(c.name))) } };
-  let f = await folder(fid); if (!canEditFolder(f, s.uid)) throw err('Solo un administrador de la carpeta puede cambiar sus personajes.', 'no-admin');
+  let f = await folder(fid); if (!auto && !canEditFolder(f, s.uid)) throw err('Solo un administrador de la carpeta puede cambiar sus personajes.', 'no-admin');
   const c0 = (f.cast || [])[mine(f).i] || {}, hay = new Set([c0.face, c0.full, ...(f.stickers || [])]), done = { ...((p.en || {})[fid] || {}) };
-  const L = [p.cara, p.cuerpo, ...(p.pegatinas || [])].filter(a => a && !(done[a] && hay.has(done[a]))); let n = 0;
+  if (auto && (c0.face || c0.full || !(p.cara || p.cuerpo))) return false;
+  const L = [p.cara, p.cuerpo, ...(auto ? [] : p.pegatinas || [])].filter(a => a && !(done[a] && hay.has(done[a]))); let n = 0;
   for (const a of L) { say(`Subiendo ${++n} de ${L.length}…`); done[a] = await uploadImg(fid, await myImg(a)) }
   f = await folder(fid); const { id: _i, owner: _o, created: _c, ...meta } = f, m = mine(f), cast = (meta.cast || []).slice();
   if (p.cara || p.cuerpo) { const c = { ...(cast[m.i] || { name: m.name }), uid: s.uid }; if (p.cara) c.face = done[p.cara]; if (p.cuerpo) c.full = done[p.cuerpo]; if (m.i >= 0) cast[m.i] = c; else cast.push(c); meta.cast = cast }
-  meta.stickers = [...new Set([...(meta.stickers || []), ...(p.pegatinas || []).map(a => done[a])])];
+  if (!auto) meta.stickers = [...new Set([...(meta.stickers || []), ...(p.pegatinas || []).map(a => done[a])])];
   await updateFolder(fid, meta);
   await editPersonal(q => { q.en = { ...(q.en || {}), [fid]: done } }).catch(() => {});
+  return true;
 }

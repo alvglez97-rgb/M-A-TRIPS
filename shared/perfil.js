@@ -1,6 +1,6 @@
 /* Wayfold · correo, avatar y pegatinas de cada usuario (Perfil, en el portal).
    Las imágenes y la lista van cifradas (shared/wayfold.js). El correo no: hace falta leerlo para escribir. */
-import { TIPOS } from './stickers.js?v=37';
+import { TIPOS } from './stickers.js?v=40';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const MAX_PEGATINAS = 40;
 
@@ -57,7 +57,7 @@ const hueco = (k, nombre, a) => `<div class="av-s"><div class="av-i av-${k}">${a
 export function avatarHTML(p, st, folders, lang, tema) {
   if (st !== 'ok') return `<section id="p-avatar"><h3>Tu avatar</h3>${aviso(st)}</section>`;
   const L = p.pegatinas || [], algo = p.cara || p.cuerpo || L.length;
-  return `<section id="p-avatar"><h3>Tu avatar</h3><p class="hint">Tu cara sale arriba en la página principal. Todo se guarda cifrado y solo lo ves tú, hasta que lo pongas en una carpeta.</p>
+  return `<section id="p-avatar"><h3>Tu avatar</h3><p class="hint">Tu cara sale arriba en la página principal y en tus carpetas, donde la ven sus miembros. Todo se guarda cifrado. Tus stickers solo los ves tú, hasta que los pongas en una carpeta.</p>
 <div class="av">${hueco('cara', 'Cara', p.cara)}${hueco('cuerpo', 'Cuerpo', p.cuerpo)}</div>
 <h4>Tus stickers</h4>${L.length ? `<p class="hint">Elige para qué es cada uno y te saldrá en Travel, junto a los planes que encajen. En los viajes solo los ves tú.</p><ul class="pgs">${L.map((a, i) => `<li><img data-mi="${esc(a)}" alt="Sticker ${i + 1}"><button type="button" class="ibt" data-pgx="${esc(a)}" aria-label="Borrar sticker ${i + 1}">×</button><select data-pgt="${esc(a)}" aria-label="Para qué es el sticker ${i + 1}"><option value="">Elegir…</option>${TIPOS.map(([k, n]) => `<option value="${k}"${(p.tipos || {})[a] === k ? ' selected' : ''}>${n}</option>`).join('')}</select></li>`).join('')}</ul>` : '<p class="hint">Aún no tienes stickers. Créalos con ChatGPT y súbelos aquí.</p>'}
 <label class="btn alt up">Subir stickers<input type="file" accept="image/*" multiple data-pg></label>
