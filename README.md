@@ -7,7 +7,7 @@ Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea 
 - `f/?c=<id>`: la app de viajes de una carpeta. Se genera con `python3 tools/build-cloud.py` a partir de `ma-trips/index.html`.
 - `shared/wayfold.js`: cuentas, carpetas, miembros, viajes y fotos. `shared/wf-lock.js`: el cifrado (ECDH P-256, PBKDF2, HKDF, AES-GCM). `shared/cover.js`: las portadas (seis texturas o una foto). `shared/map.js`: el mapa del portal.
 - `shared/wayfold.css`: estilo común. `shared/marca`, `shared/fondos` y `shared/fuentes`: logos, texturas y DM Sans (licencia OFL). `tools/cloud-theme.css`: el mismo estilo dentro de las carpetas.
-- `shared/inicio.js`, `shared/inicio.css` y `shared/inicio/`: el portal de entrada. Solo Travel tiene enlace; Plans, Dining, Directory, Community y Talks son tarjetas fijas «En desarrollo», sin frase propia hasta que se desarrollen.
+- `shared/inicio.js`, `shared/inicio.css` y `shared/inicio/`: el portal de entrada. Solo Travel tiene enlace; Plans, Dining, Directory, Community y Talks son tarjetas fijas «En desarrollo», sin frase propia hasta que se desarrollen. El saludo distingue el primer acceso (`crear/` deja la marca `wf-nuevo`) de los siguientes, y `FIRMA` es la frase fija de la marca; en los pies de `index.html` y `v/` va escrita a mano.
 - `shared/perfil.js`: correo, avatar y pegatinas de cada usuario, con el texto para crearlos en ChatGPT.
 - `shared/stickers.js`: para qué es cada sticker y con qué planes encaja. Dentro de los viajes, cada usuario ve solo los suyos.
 - `tools/version.py`: pone una versión nueva a todos los archivos. Hay que ejecutarlo antes de publicar cualquier cambio, o el navegador puede mezclar piezas de dos versiones.

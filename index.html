@@ -15,8 +15,8 @@
 <title>Wayfold</title>
 <meta name="description" content="Wayfold: carpetas de viaje privadas para organizar y compartir tus viajes con quien viaja contigo.">
 <link rel="preload" href="shared/fuentes/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="shared/wayfold.css?v=33">
-<link rel="stylesheet" href="shared/inicio.css?v=33">
+<link rel="stylesheet" href="shared/wayfold.css?v=34">
+<link rel="stylesheet" href="shared/inicio.css?v=34">
 <style>
 body{min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;padding-bottom:48px}
@@ -147,6 +147,7 @@ details{width:100%}details[open] summary{margin-bottom:8px}
 body.in .how{display:none}
 .ft{border-top:1px solid var(--line);color:var(--mute);font-size:14px}
 .ft .wrap{display:flex;align-items:center;gap:20px;min-height:72px}.ft .txt{font-size:14px}.ft a{display:inline-flex;align-items:center;min-height:44px}
+.ft .firma{margin:0 0 0 auto}@media(max-width:599px){.ft .wrap{flex-wrap:wrap;column-gap:20px;row-gap:0;padding:14px 0}.ft .firma{flex:0 0 100%;margin:4px 0 6px}}
 body.in .ft{display:none}
 /* diálogos */
 dialog#dlg{border:0;border-radius:6px;padding:0;width:min(520px,calc(100% - 24px));max-height:calc(100dvh - 32px);background:var(--papel);color:var(--tinta);box-shadow:0 30px 80px -20px #0008}
@@ -199,19 +200,19 @@ dialog#dlg::backdrop{background:#15202280}
  <a href="#mapa" data-nav="mapa"><svg class="ico" viewBox="0 0 160 116" style="stroke-width:7;stroke-linejoin:miter" aria-hidden="true"><path d="M6 8L44 34 80 9 116 34 154 8V77L116 108 80 79 44 108 6 77Z M44 34V108M80 9V79M116 34V108"/></svg><span>Mapa</span></a>
  <a href="#perfil" data-nav="perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/></svg><span>Perfil</span></a>
 </div></nav>
-<footer class="ft"><div class="wrap"><span>Wayfold</span><a href="privacidad/">Privacidad</a><button type="button" class="txt" data-lang>English</button></div></footer>
-<script src="shared/i18n.js?v=33"></script>
-<script src="shared/lib/supabase.js?v=33"></script>
+<footer class="ft"><div class="wrap"><span>Wayfold</span><a href="privacidad/">Privacidad</a><button type="button" class="txt" data-lang>English</button><p class="firma" data-noi18n lang="en">Good things happen within the Fold.</p></div></footer>
+<script src="shared/i18n.js?v=34"></script>
+<script src="shared/lib/supabase.js?v=34"></script>
 <script type="module">
-import * as W from './shared/wayfold.js?v=33';
-import { inicioHTML, saludo, initials, fotos } from './shared/inicio.js?v=33';
-import { tipoDeArchivo, elegir } from './shared/stickers.js?v=33';
-import { MAX_PEGATINAS, correoHTML, avatarHTML, textoIA, prepararImagen } from './shared/perfil.js?v=33';
-import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=33';
-import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=33';
+import * as W from './shared/wayfold.js?v=34';
+import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=34';
+import { tipoDeArchivo, elegir } from './shared/stickers.js?v=34';
+import { MAX_PEGATINAS, correoHTML, avatarHTML, textoIA, prepararImagen } from './shared/perfil.js?v=34';
+import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=34';
+import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=34';
 const $=q=>document.querySelector(q);
 /* Versión nueva: se mira al abrir y al volver a una pestaña que se quedó abierta. No recarga si se está escribiendo. */
-(()=>{const B='p33',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
+(()=>{const B='p34',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(!m||m[1]===B||sessionStorage.getItem(k)===m[1])return;
   if(document.querySelector('#dlg[open]')||FORMV()||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){ult=0;return}sessionStorage.setItem(k,m[1]);location.reload()}).catch(()=>{})};
  document.addEventListener('visibilitychange',mira);addEventListener('pageshow',mira);setTimeout(mira,0)})();
@@ -304,15 +305,17 @@ async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURICom
  if(!all.length){n.outerHTML=`<div class="empty"><p>Cuando crees viajes en tus carpetas, los verás aquí.</p><a class="btn" href="#travel">Ver mis carpetas</a></div>`;return}
  if(!bad)n.remove();
  $('#me').insertAdjacentHTML('beforeend',`<div class="mp" id="mp" role="region" aria-label="Mapa de tus viajes"></div><ul class="tl">${all.map(x=>`<li><a href="${url(x)}" style="--c:${col(x.f)}"><i></i><span data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><small>${esc([x.f.name,dstr(x.t),x.p?'':T('Sin ubicación en el mapa')].filter(Boolean).join(' · '))}</small></span>${I(ICO.ar)}</a></li>`).join('')}</ul>`);
- const {mountMap}=await import('./shared/map.js?v=33');if(!$('#mp'))return;
+ const {mountMap}=await import('./shared/map.js?v=34');if(!$('#mp'))return;
  mountMap($('#mp'),all.filter(x=>x.p).map(x=>({lat:x.p[0],lng:x.p[1],html:`<a href="${url(x)}" style="--c:${col(x.f)}" data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><i></i></a>`})))}
 
 /* ---------- portal de entrada ----------
    El nombre sale de las carpetas (cifrado); se recuerda en el dispositivo para no esperar a la red. */
 const nombreInicio=()=>{if(LIST.length)return myName().trim();try{const o=JSON.parse(localStorage.getItem('wf-nombre'));if(o&&o.uid===ME)return o.n}catch(e){}return ''};
+/* Primer acceso: crear/ deja la marca al dar de alta el usuario; se gasta la primera vez que ve el portal y vale mientras no cierre la web */
+function primerAcceso(){if(localStorage.getItem('wf-nuevo')===ME){localStorage.removeItem('wf-nuevo');sessionStorage.setItem('wf-primero',ME)}return sessionStorage.getItem('wf-primero')===ME}
 function inicioPaint(done){document.documentElement.classList.toggle('quieto',!PREF('motion'));if(!$('#inicio')){$('#me').innerHTML=inicioHTML();fotos($('#me'))}
  const n=nombreInicio()||(done?myName().trim():'');if(LIST.length)localStorage.setItem('wf-nombre',JSON.stringify({uid:ME,n}));
- if(n||done)$('#iniHi').textContent=saludo(n);if(!$('#clAv img'))$('#clAv').textContent=initials(n||(done&&SES&&SES.name));if(done){cabeceraAvatar();pedirCorreo().then(pedirFicha)}}
+ if(n||done){const h=saludo(n,primerAcceso()),p=$('#iniHi');$('#iniT').textContent=h.titulo;p.lang=h.frase===FIRMA?'en':document.documentElement.lang;p.textContent=h.frase}if(!$('#clAv img'))$('#clAv').textContent=initials(n||(done&&SES&&SES.name));if(done){cabeceraAvatar();pedirCorreo().then(pedirFicha)}}
 
 /* ---------- pintar la vista actual ---------- */
 let LAST='';
@@ -331,7 +334,7 @@ async function paint(msg,nav){
   if(LAST&&v&&v!=='inicio'&&PREF('motion')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#me').animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
   LAST=v}
  $('#me').className='wrap';
- if(!s){localStorage.removeItem('wf-nombre');$('#me').innerHTML=loginHTML(msg);return}
+ if(!s){localStorage.removeItem('wf-nombre');sessionStorage.removeItem('wf-primero');$('#me').innerHTML=loginHTML(msg);return}
  ME=s.uid;verGestor();
  if(next&&/^\/[^/]/.test(next)&&!msg){location.replace(next);return}
  if(v==='perfil'){if(!$('.pf'))$('#me').innerHTML='<p class="note">Cargando los ajustes…</p>'}
@@ -467,7 +470,7 @@ document.addEventListener('click',async e=>{
  const iv=e.target.closest('[data-inv]');if(iv){iv.disabled=true;iv.textContent='Creando…';try{const r=await W.createInvite(iv.dataset.inv);$('#invBox').innerHTML=linkBox(r.link,'Únete a mi carpeta de viajes en Wayfold');invList(iv.dataset.inv)}catch(err){$('#invBox').innerHTML=`<p class="err">${esc(err.message||err)}</p>`}return}
  const uv=e.target.closest('[data-unv]');if(uv){uv.disabled=true;try{await W.revokeInvite(uv.dataset.unv);invList(uv.dataset.f)}catch(err){uv.textContent=err.message}return}
  const cp=e.target.closest('[data-copy]');if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy);cp.textContent=T('Copiado')}catch(err){const i=cp.closest('.dlg-in').querySelector('input[readonly]');if(i){i.select()}}return}
- const sh=e.target.closest('[data-share]');if(sh){try{await navigator.share({title:sh.dataset.title,text:sh.dataset.title,url:sh.dataset.share})}catch(err){}return}
+ const sh=e.target.closest('[data-share]');if(sh){try{await navigator.share({title:sh.dataset.title,text:sh.dataset.title+'.\n'+FIRMA+'\n',url:sh.dataset.share})}catch(err){}return}
  const m=e.target.closest('[data-manage]');if(m){manage(m.dataset.manage);return}
  const r=e.target.closest('[data-rm]');if(r){if(!r.dataset.sure){r.dataset.sure=1;r.textContent='Toca otra vez para quitar';r.classList.add('sure');return}r.disabled=true;r.textContent='Quitando…';try{await W.removeMember(r.dataset.f,+r.dataset.rm);LIST=await W.folders();manage(r.dataset.f)}catch(err){$('#mfmsg').textContent=err.message||String(err);r.disabled=false;r.textContent='Quitar';delete r.dataset.sure}}
 });
