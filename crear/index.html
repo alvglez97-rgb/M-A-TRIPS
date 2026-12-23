@@ -8,7 +8,7 @@
 <link rel="alternate icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">
 <link rel="apple-touch-icon" href="../portal/apple-touch-icon.png">
 <title>Crear tu usuario · Wayfold</title>
-<link rel="stylesheet" href="../shared/wayfold.css?v=42">
+<link rel="stylesheet" href="../shared/wayfold.css?v=44">
 <style>
 form{display:grid;gap:22px;margin-top:28px}
 .meter{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s}
@@ -46,11 +46,11 @@ form .btn{min-height:56px}form .err:empty{min-height:0}
   <div class="row"><button class="btn" type="button" id="go" disabled>Entrar en Wayfold</button></div>
  </section>
 </main>
-<script src="../shared/lib/supabase.js?v=42"></script>
+<script src="../shared/lib/supabase.js?v=44"></script>
 <script type="module">
-import * as W from '../shared/wayfold.js?v=42';
-import { permisosHTML } from '../shared/perfil.js?v=42';
-import { camposHTML, leerCampos } from '../shared/usuarios.js?v=42';
+import * as W from '../shared/wayfold.js?v=44';
+import { permisosHTML } from '../shared/perfil.js?v=44';
+import { camposHTML, leerCampos } from '../shared/usuarios.js?v=44';
 const $=s=>document.querySelector(s),f=$('#f');
 let CODE='',USER='';
 $('#perm').innerHTML=permisosHTML();$('#ficha').innerHTML=camposHTML();
@@ -69,6 +69,6 @@ $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjec
 $('#saved').onchange=e=>{$('#go').disabled=!e.target.checked};
 $('#go').onclick=()=>{location.href='../'};
 </script>
-<script src="../shared/i18n.js?v=42" defer></script>
+<script src="../shared/i18n.js?v=44" defer></script>
 </body>
 </html>

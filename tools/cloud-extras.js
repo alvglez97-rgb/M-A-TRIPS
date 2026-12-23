@@ -605,7 +605,7 @@ document.addEventListener('change',e=>{const c=e.target.closest('[data-dp]');if(
 /* ---------- portada de la carpeta (shared/cover.js) ---------- */
 const coverStyle=()=>IC?IC.coverVars(FMETA,IMG(FMETA.coverImg)):'';
 function coverTheme(){if(!IC)return;const c=IC.COVERS[IC.coverKey(FMETA)];document.documentElement.style.setProperty('--wfg',c.deep)}
-function coverHead(){const l=IC?IC.logoOf(FMETA):'';if(l)return `<h1 class="lgo"><img src="${l}" alt="${esc(FOLDER_NAME)}" width="400" height="195"></h1>`;if(IC&&IC.markURL){const m=IC.markURL(FOLDER_NAME);return `<h1 class="lgo"><img src="${m.url}" alt="${esc(FOLDER_NAME)}" style="width:min(100%,calc(clamp(190px,26vw,320px) * ${m.k}),calc(clamp(190px,26vw,320px) * ${(m.r*.63).toFixed(3)}))"></h1>`}return `<h1 data-noi18n>${esc(FOLDER_NAME)}</h1>`}
+function coverHead(){const l=IC?IC.logoOf(FMETA):'';if(l)return `<h1 class="lgo"><img src="${l}" alt="${esc(FOLDER_NAME)}" width="400" height="195"></h1>`;if(IC&&IC.markURL){const m=IC.markURL(FOLDER_NAME);return `<h1 class="lgo"><img src="${m.url}" alt="${esc(FOLDER_NAME)}" style="width:min(100%,calc(clamp(190px,26vw,320px) * ${m.k}),calc(clamp(190px,26vw,320px) * ${(m.r*.45).toFixed(3)}))"></h1>`}return `<h1 data-noi18n>${esc(FOLDER_NAME)}</h1>`}
 async function coverSave(p,msg){const old=FMETA.coverImg;for(const k in p)if(p[k]===null)delete FMETA[k];else FMETA[k]=p[k];coverTheme();setPaint();await setSave(msg||'Portada cambiada.');
  if(old&&old!==FMETA.coverImg&&$('#wfsMsg').textContent===(msg||'Portada cambiada.'))W.deleteImg(FID,old).catch(()=>{})}
 /* Dibujo para los viajes sin foto: pliegues de papel en el color de la carpeta. Va en vectores para que también salga en el PDF */
