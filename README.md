@@ -1,6 +1,6 @@
 # Wayfold
 
-Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea carpetas (o la añaden a ellas) y diseña sus viajes. Todo se guarda en Supabase **cifrado en el navegador**: ni Supabase ni el dueño del proyecto pueden leer los viajes ni ven las contraseñas.
+Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea carpetas (o la añaden a ellas) y diseña sus viajes. Todo se guarda en Supabase **cifrado en el navegador**: ni Supabase ni el dueño del proyecto pueden leer los viajes ni ven las contraseñas. No van cifrados el correo ni la ficha de cada usuario (nombre de usuario, alias, fecha de nacimiento y planes).
 
 - `index.html`: la entrada. Tras iniciar sesión, el portal de entrada (`#`); dentro de Travel, Mis carpetas (`#travel`), Mapa (`#mapa`), Perfil (`#perfil`), crear y editar carpetas (`#nueva`, `#editar=<id>`) y gestionar miembros. `?importar=ma` pasa la carpeta antigua de M&A a tu cuenta.
 - `crear/`: alta de usuario.
@@ -13,6 +13,8 @@ Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea 
 - `shared/config.js`: URL y clave publishable de Supabase (públicas por diseño).
 - `supabase/schema.sql`: tablas, reglas de acceso y alta de usuarios. Se pega en el SQL Editor.
 - `supabase/fix-3.sql`: correo de contacto (sin cifrar) y avatar (cifrado) de cada usuario. Se pega en el SQL Editor. Sin él, el alta y el portal funcionan igual, pero el correo no se guarda.
+- `shared/usuarios.js`: la ficha de cada usuario y el panel de usuarios (`#usuarios`), que solo ve quien gestiona Wayfold.
+- `supabase/fix-4.sql`: ficha, gestor y panel de usuarios. Se pega en el SQL Editor y, en otra consulta, se nombra al gestor con `select public.hacer_gestor('<usuario>');`. El permiso lo comprueba el servidor. Sin él, el alta y el portal funcionan igual, pero la ficha no se guarda.
 - `supabase/secciones.sql`: cierre en el servidor de las secciones nuevas. Se pega en el SQL Editor antes de desarrollar la primera (ver abajo).
 - `ma-trips/`: la app antigua de M&A (estática), hasta pasarla a la cuenta.
 

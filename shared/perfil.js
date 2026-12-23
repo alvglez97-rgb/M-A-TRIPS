@@ -11,7 +11,7 @@ export const permisosHTML = (c = {}) => `<fieldset class="perm"><legend>¿Qué q
 /* st: 'ok' · 'falta' (la base de datos aún no tiene las tablas) · 'red' */
 const aviso = st => `<p class="hint">${st === 'falta' ? 'Todavía no está disponible. Vuelve en un rato.' : 'No se ha podido cargar. Vuelve a intentarlo cuando tengas conexión.'}</p>`;
 export function correoHTML(c, st) {
-  return `<section id="p-correo"><h3>Tu correo</h3>${st !== 'ok' ? aviso(st) : `<p class="hint">Para que te lleguen alertas y noticias de Wayfold. No sirve para entrar ni para recuperar la contraseña. Es lo único que no va cifrado, porque hay que poder leerlo para escribirte.</p>
+  return `<section id="p-correo"><h3>Tu correo</h3>${st !== 'ok' ? aviso(st) : `<p class="hint">Para que te lleguen alertas y noticias de Wayfold. No sirve para entrar ni para recuperar la contraseña. No va cifrado, porque hay que poder leerlo para escribirte.</p>
 <form id="mailf"><label class="f">Correo<input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false" value="${esc(c && c.email)}"></label>${permisosHTML(c || {})}
 <div class="row"><button type="submit" class="btn">Guardar correo</button>${c ? '<button type="button" class="btn alt" data-maildel>Quitar mi correo</button>' : ''}</div></form><p class="err" id="mailmsg" role="status"></p>`}</section>`;
 }
