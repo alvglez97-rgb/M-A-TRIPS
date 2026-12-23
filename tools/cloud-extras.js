@@ -156,7 +156,7 @@ async function mstLoad(){if(localStorage.getItem('wf-pref-stickers')==='off')ret
   await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
   MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();if($('#nowov'))nowPaint()}catch(e){}}
 const mstPick=(tipos,seed)=>MST&&!OFFS().stk?MST.S.elegir(MST.p,tipos,seed):null;
-const mstPlan=(k,o)=>mstPick(MST?MST.S.tiposDePlan(k,o.kind,[o.title,o.place].filter(Boolean).join(' ')):[],o.id);
+const mstPlan=(k,o)=>mstPick(MST?MST.S.tiposDePlan(k,o.kind,[o.title,o.name,o.place].filter(Boolean).join(' '),MST.p):[],o.id);
 const mstImg=a=>`<img class="mst" src="${esc(MSTU[a])}" alt="">`;
 const mstNow=x=>{const m=mstPlan(x.o.k,x.o.o);return m?mstImg(m.a):''};
 function mstPaint(){const t=T(),vh=$('#vhead');document.querySelectorAll('#app .mst').forEach(i=>i.remove());document.querySelectorAll('.it.con-mst').forEach(b=>b.classList.remove('con-mst'));if(vh)vh.classList.remove('con-mst');

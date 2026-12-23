@@ -1,6 +1,6 @@
 /* Wayfold · correo, avatar y pegatinas de cada usuario (Perfil, en el portal).
    Las imágenes y la lista van cifradas (shared/wayfold.js). El correo no: hace falta leerlo para escribir. */
-import { TIPOS } from './stickers.js?v=37';
+import { TIPOS, propio, tiposPropios, MAX_TIPO } from './stickers.js?v=38';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const MAX_PEGATINAS = 40;
 
@@ -59,7 +59,7 @@ export function avatarHTML(p, st, folders, lang, tema) {
   const L = p.pegatinas || [], algo = p.cara || p.cuerpo || L.length;
   return `<section id="p-avatar"><h3>Tu avatar</h3><p class="hint">Tu cara sale arriba en la página principal. Todo se guarda cifrado y solo lo ves tú, hasta que lo pongas en una carpeta.</p>
 <div class="av">${hueco('cara', 'Cara', p.cara)}${hueco('cuerpo', 'Cuerpo', p.cuerpo)}</div>
-<h4>Tus stickers</h4>${L.length ? `<p class="hint">Elige para qué es cada uno y te saldrá en Travel, junto a los planes que encajen. En los viajes solo los ves tú.</p><ul class="pgs">${L.map((a, i) => `<li><img data-mi="${esc(a)}" alt="Sticker ${i + 1}"><button type="button" class="ibt" data-pgx="${esc(a)}" aria-label="Borrar sticker ${i + 1}">×</button><select data-pgt="${esc(a)}" aria-label="Para qué es el sticker ${i + 1}"><option value="">Elegir…</option>${TIPOS.map(([k, n]) => `<option value="${k}"${(p.tipos || {})[a] === k ? ' selected' : ''}>${n}</option>`).join('')}</select></li>`).join('')}</ul>` : '<p class="hint">Aún no tienes stickers. Créalos con ChatGPT y súbelos aquí.</p>'}
+<h4>Tus stickers</h4>${L.length ? `<p class="hint">Elige para qué es cada uno y te saldrá en Travel, junto a los planes que encajen. Si no está en la lista, elige «Otro…» y escribe el tuyo. En los viajes solo los ves tú.</p><ul class="pgs">${L.map((a, i) => `<li><img data-mi="${esc(a)}" alt="Sticker ${i + 1}"><button type="button" class="ibt" data-pgx="${esc(a)}" aria-label="Borrar sticker ${i + 1}">×</button><select data-pgt="${esc(a)}" aria-label="Para qué es el sticker ${i + 1}"><option value="">Elegir…</option>${TIPOS.map(([k, n]) => `<option value="${k}"${(p.tipos || {})[a] === k ? ' selected' : ''}>${n}</option>`).join('')}${tiposPropios(p).map(t => `<option value="${esc(t)}" data-noi18n${(p.tipos || {})[a] === t ? ' selected' : ''}>${esc(propio(t))}</option>`).join('')}<option value="otro">Otro…</option></select></li>`).join('')}</ul>` : '<p class="hint">Aún no tienes stickers. Créalos con ChatGPT y súbelos aquí.</p>'}
 <label class="btn alt up">Subir stickers<input type="file" accept="image/*" multiple data-pg></label>
 <p class="err" id="avmsg" role="status"></p>
 <details class="ia"${algo ? '' : ' open'}><summary>Crear mi avatar y mis stickers con ChatGPT</summary>
@@ -71,6 +71,9 @@ export function avatarHTML(p, st, folders, lang, tema) {
 ${algo && folders.length ? `<form id="avfo"><h4>Usar en una carpeta</h4><p class="hint">Copia tu cara, tu cuerpo y tus stickers a la carpeta, y los verán sus miembros. Si ya tenías cara o cuerpo allí, se cambian por estos. Para que salgan en un viaje, abre sus Ajustes y añádelos en «Pegatinas».</p>
 <label class="f">Carpeta<select name="fid">${folders.map(f => `<option value="${esc(f.id)}" data-noi18n>${esc(f.name)}</option>`).join('')}</select></label><div class="row"><button type="submit" class="btn alt">Poner en la carpeta</button></div><p class="err" id="avfomsg" role="status"></p></form>` : ''}</section>`;
 }
+
+/* Diálogo para escribir un tipo que no está en la lista */
+export const tipoHTML = (a, actual) => `<h3>Otro tipo de sticker</h3><img class="tp-i" data-mi="${esc(a)}" alt=""><form id="tipof" data-a="${esc(a)}"><label>¿Para qué es?<small>Saldrá en los planes que lleven esas palabras en el nombre. Por ejemplo: pádel, yoga, barco.</small><input type="text" name="tipo" required maxlength="${MAX_TIPO}" autocomplete="off" value="${esc(propio(actual))}"></label><p class="err" id="tipomsg" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Cancelar</button><button type="submit" class="btn">Guardar</button></div></form>`;
 
 /* ---------- preparar una imagen ----------
    La reduce, le quita los metadatos (también la ubicación) y, si tiene un fondo liso, lo hace transparente:

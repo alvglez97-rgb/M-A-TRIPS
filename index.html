@@ -15,8 +15,8 @@
 <title>Wayfold</title>
 <meta name="description" content="Wayfold: carpetas de viaje privadas para organizar y compartir tus viajes con quien viaja contigo.">
 <link rel="preload" href="shared/fuentes/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="shared/wayfold.css?v=37">
-<link rel="stylesheet" href="shared/inicio.css?v=37">
+<link rel="stylesheet" href="shared/wayfold.css?v=38">
+<link rel="stylesheet" href="shared/inicio.css?v=38">
 <style>
 body{min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;padding-bottom:48px}
@@ -109,6 +109,13 @@ body:not(.tr) .hd .mt,body.tr .hd .mg,body:not(.tr) .tab,body:not(.tr) .hd nav{d
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;text-decoration:underline;text-underline-offset:3px}
 details{width:100%}details[open] summary{margin-bottom:8px}
 .danger summary{color:var(--bad)}.danger .hint{margin-bottom:16px}
+/* índice de Ajustes y vuelta desde cada apartado */
+.aj{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.aj li{border-bottom:1px solid var(--line)}
+.aj a{display:flex;align-items:center;gap:16px;min-height:80px;padding:12px 0;text-decoration:none}
+.aj span{flex:1;min-width:0}.aj b{display:block}.aj small{display:block;font-size:14px;line-height:20px;color:var(--mute)}
+.aj .ico{flex:none}.aj .ch{width:20px;height:20px;color:var(--mute)}
+.volver{display:inline-flex;align-items:center;gap:8px;min-height:44px;text-decoration:none}.volver .ico{width:20px;height:20px}
+.tp-i{height:140px;width:auto;max-width:100%;object-fit:contain;justify-self:center}
 /* avatar y pegatinas */
 .av{display:flex;flex-wrap:wrap;gap:20px 28px;align-items:flex-end}
 .av-s{display:grid;gap:10px;justify-items:center}
@@ -176,7 +183,7 @@ dialog#dlg::backdrop{background:#15202280}
 <header class="hd"><div class="wrap">
  <a class="marca" href="#" aria-label="Wayfold, inicio"><img class="mg" src="shared/marca/wayfold-negro.svg" alt="" width="510" height="67"><img class="mt" src="shared/inicio/travel.svg" alt="" width="550" height="100"></a>
  <a class="cl-back member" href="#" aria-label="Volver al inicio" title="Inicio"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10.5L12 3.5l8.5 7"/><path d="M5.5 9v11h13V9"/><path d="M10 20v-6h4v6"/></svg></a>
- <nav class="member" aria-label="Principal"><a href="#travel" data-nav="carpetas">Carpetas</a><a href="#mapa" data-nav="mapa">Mapa</a><a href="#perfil" data-nav="perfil">Perfil</a></nav>
+ <nav class="member" aria-label="Principal"><a href="#travel" data-nav="carpetas">Carpetas</a><a href="#mapa" data-nav="mapa">Mapa</a><a href="#perfil" data-nav="perfil">Ajustes</a></nav>
  <a class="btn alt sm guest" href="crear/">Crear usuario</a>
  <div class="mn member"><button class="ibt" type="button" id="mnB" aria-expanded="false" aria-controls="mnP" aria-label="Menú"><svg class="ico" style="width:30px;height:30px" viewBox="0 0 30 24" aria-hidden="true"><path d="M1 8h28M1 16h28"/></svg><span class="cl-me">Mi cuenta</span><span class="cl-av" id="clAv" data-noi18n></span></button>
   <div class="mn-p" id="mnP" hidden>
@@ -198,21 +205,21 @@ dialog#dlg::backdrop{background:#15202280}
 <nav class="tab member" aria-label="Principal"><div>
  <a href="#travel" data-nav="carpetas"><svg class="ico" viewBox="0 0 28 24" aria-hidden="true"><circle cx="10" cy="7.5" r="3.8"/><path d="M2.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/><path d="M17 4.2a3.8 3.8 0 1 1 1 7.1M19.5 14c3.5.3 5.7 2.6 6 6.5h-4"/></svg><span>Carpetas</span></a>
  <a href="#mapa" data-nav="mapa"><svg class="ico" viewBox="0 0 160 116" style="stroke-width:7;stroke-linejoin:miter" aria-hidden="true"><path d="M6 8L44 34 80 9 116 34 154 8V77L116 108 80 79 44 108 6 77Z M44 34V108M80 9V79M116 34V108"/></svg><span>Mapa</span></a>
- <a href="#perfil" data-nav="perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/></svg><span>Perfil</span></a>
+ <a href="#perfil" data-nav="perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/></svg><span>Ajustes</span></a>
 </div></nav>
 <footer class="ft"><div class="wrap"><span>Wayfold</span><a href="privacidad/">Privacidad</a><button type="button" class="txt" data-lang>English</button><p class="firma" data-noi18n lang="en">Good things happen within the Fold.</p></div></footer>
-<script src="shared/i18n.js?v=37"></script>
-<script src="shared/lib/supabase.js?v=37"></script>
+<script src="shared/i18n.js?v=38"></script>
+<script src="shared/lib/supabase.js?v=38"></script>
 <script type="module">
-import * as W from './shared/wayfold.js?v=37';
-import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=37';
-import { tipoDeArchivo, elegir } from './shared/stickers.js?v=37';
-import { MAX_PEGATINAS, correoHTML, avatarHTML, textoIA, prepararImagen } from './shared/perfil.js?v=37';
-import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=37';
-import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=37';
+import * as W from './shared/wayfold.js?v=38';
+import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=38';
+import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=38';
+import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=38';
+import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=38';
+import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=38';
 const $=q=>document.querySelector(q);
 /* Versión nueva: se mira al abrir y al volver a una pestaña que se quedó abierta. No recarga si se está escribiendo. */
-(()=>{const B='p37',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
+(()=>{const B='p38',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(!m||m[1]===B||sessionStorage.getItem(k)===m[1])return;
   if(document.querySelector('#dlg[open]')||FORMV()||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){ult=0;return}sessionStorage.setItem(k,m[1]);location.reload()}).catch(()=>{})};
  document.addEventListener('visibilitychange',mira);addEventListener('pageshow',mira);setTimeout(mira,0)})();
@@ -220,8 +227,8 @@ const LANG=()=>(window.WFI18N?WFI18N.lang():'es'),LOC=()=>LANG()==='en'?'en-GB':
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
 let LIST=[],ME='',TRIPS=null,SES=null,PAINT=0;
-/* Vistas: #  portal de entrada · #travel  carpetas · #mapa · #perfil · #nueva · #editar=<id> */
-const VIEW=()=>{const h=location.hash.slice(1);return h==='mapa'||h==='perfil'||h==='usuarios'||h==='nueva'?h:h.startsWith('editar=')?'editar':h==='travel'||h==='carpetas'?'carpetas':'inicio'},FORMV=()=>['nueva','editar'].includes(VIEW());
+/* Vistas: #  portal de entrada · #travel  carpetas · #mapa · #perfil · #perfil=<apartado> · #nueva · #editar=<id> */
+const VIEW=()=>{const h=location.hash.slice(1);return h==='mapa'||h==='perfil'||h==='usuarios'||h==='nueva'?h:h.startsWith('perfil=')?'perfil':h.startsWith('editar=')?'editar':h==='travel'||h==='carpetas'?'carpetas':'inicio'},FORMV=()=>['nueva','editar'].includes(VIEW());
 const I=d=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
 const ICO={ar:'<path d="M6 18L18 6M8.5 6H18v9.5"/>',ppl:'<circle cx="9" cy="8" r="3.2"/><path d="M3 19c.6-3.2 3-5 6-5s5.4 1.8 6 5"/><circle cx="17" cy="9" r="2.4"/><path d="M16 14.2c2.4.1 4.3 1.6 5 4.3"/>',pen:'<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/>',del:'<path d="M4 7h16M9 7V4.5h6V7M6.5 7l1 13h9l1-13M10 11v6M14 11v6"/>',out:'<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h11"/>',plus:'<path d="M12 4v16M4 12h16"/>',back:'<path d="M21 12H3.5M10 5l-7 7 7 7"/>',cam:'<path d="M3 7.5h4.5L9.2 5h5.6l1.7 2.5H21V19H3z"/><circle cx="12" cy="13" r="3.5"/>'};
 function menu(on){const b=$('#mnB'),p=$('#mnP');p.hidden=!on;b.setAttribute('aria-expanded',String(!!on))}
@@ -305,7 +312,7 @@ async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURICom
  if(!all.length){n.outerHTML=`<div class="empty"><p>Cuando crees viajes en tus carpetas, los verás aquí.</p><a class="btn" href="#travel">Ver mis carpetas</a></div>`;return}
  if(!bad)n.remove();
  $('#me').insertAdjacentHTML('beforeend',`<div class="mp" id="mp" role="region" aria-label="Mapa de tus viajes"></div><ul class="tl">${all.map(x=>`<li><a href="${url(x)}" style="--c:${col(x.f)}"><i></i><span data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><small>${esc([x.f.name,dstr(x.t),x.p?'':T('Sin ubicación en el mapa')].filter(Boolean).join(' · '))}</small></span>${I(ICO.ar)}</a></li>`).join('')}</ul>`);
- const {mountMap}=await import('./shared/map.js?v=37');if(!$('#mp'))return;
+ const {mountMap}=await import('./shared/map.js?v=38');if(!$('#mp'))return;
  mountMap($('#mp'),all.filter(x=>x.p).map(x=>({lat:x.p[0],lng:x.p[1],html:`<a href="${url(x)}" style="--c:${col(x.f)}" data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><i></i></a>`})))}
 
 /* ---------- portal de entrada ----------
@@ -320,34 +327,35 @@ function inicioPaint(done){document.documentElement.classList.toggle('quieto',!P
 /* ---------- pintar la vista actual ---------- */
 let LAST='';
 /* Ajustes pertenece a la sección desde la que se abre: con la barra de Travel si vienes de Travel, y sin ella si vienes del portal */
-function enTravel(v){if(['carpetas','mapa','nueva','editar'].includes(v))sessionStorage.setItem('wf-sec','travel');else if(v!=='perfil')sessionStorage.removeItem('wf-sec');return sessionStorage.getItem('wf-sec')==='travel'}
+function enTravel(v){if(['carpetas','mapa','nueva','editar'].includes(v))sessionStorage.setItem('wf-sec','travel');else if(!['perfil','usuarios'].includes(v))sessionStorage.removeItem('wf-sec');return sessionStorage.getItem('wf-sec')==='travel'}
 async function paint(msg,nav){
  const tk=++PAINT;
  if(!W.ready){$('#me').innerHTML='<p class="note">Wayfold se está conectando a su base de datos. Vuelve en un rato.</p>';return}
- const s=SES=await W.session();if(tk!==PAINT)return;const v=s?VIEW():'';
+ const s=SES=await W.session();if(tk!==PAINT)return;const v=s?VIEW():'',ap=v==='perfil'?APA():'',vk=v+(ap&&'='+ap);
  document.body.classList.toggle('in',!!s);document.body.classList.toggle('solo',!!s&&FORMV());document.body.classList.toggle('ini',v==='inicio');
  document.body.classList.toggle('tr',!!s&&enTravel(v));
  $('#mnB').setAttribute('aria-label',T(v==='inicio'?'Mi cuenta':'Menú'));
- document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
- if(LAST!==v){window.scrollTo(0,0);
+ document.querySelectorAll('[data-nav]').forEach(a=>a.dataset.nav===(v==='usuarios'?'perfil':v)?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ if(LAST!==vk){window.scrollTo(0,0);
   // fundido breve al pasar de una vista a otra; el portal ya trae su propia entrada
   if(LAST&&v&&v!=='inicio'&&PREF('motion')&&!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#me').animate([{opacity:0},{opacity:1}],{duration:320,easing:'ease-out'});
-  LAST=v}
+  LAST=vk}
  $('#me').className='wrap';
  if(!s){localStorage.removeItem('wf-nombre');sessionStorage.removeItem('wf-primero');$('#me').innerHTML=loginHTML(msg);return}
  ME=s.uid;verGestor();
  if(next&&/^\/[^/]/.test(next)&&!msg){location.replace(next);return}
- if(v==='perfil'){if(!$('.pf'))$('#me').innerHTML='<p class="note">Cargando los ajustes…</p>'}
+ if(v==='perfil'){if(!$(`.pf[data-ap="${ap}"]`))$('#me').innerHTML='<p class="note">Cargando los ajustes…</p>'}
  else if(v!=='inicio'&&!LIST.length)$('#me').innerHTML='<p class="note">Cargando tus carpetas…</p>';
  if(await joinPending())return;
  if(v==='usuarios'){usuariosView(tk);return}
+ if(v==='perfil'&&(!ap||ap==='otros')){perfilView(tk,ap);return} // no necesitan las carpetas
  if(v==='inicio')inicioPaint();
  try{const L=await W.folders();if(tk!==PAINT)return;LIST=L}catch(e){if(tk===PAINT){if(v==='inicio')inicioPaint(true);else $('#me').innerHTML=`<p class="note">${esc(e.message)}</p>`}return}
  if(v==='inicio'){inicioPaint(true);return}
  if(v==='nueva'){openFolderForm(null);return}
  if(v==='editar'){openFolderForm(location.hash.slice(8));return}
  if(v==='mapa'){mapView(tk);return}
- if(v==='perfil'){let h;try{h=await perfilHTML()}catch(e){h=`<div class="vh"><h1>Perfil</h1></div><p class="note">No se han podido abrir los ajustes. Recarga la página.</p><p class="err">${esc(e.message||e)}</p>`}if(tk===PAINT){$('#me').innerHTML=h;misFotos();if(IRA){const x=$(IRA);IRA='';if(x)x.scrollIntoView()}}return}
+ if(v==='perfil'){perfilView(tk,ap);return}
  $('#me').innerHTML=foldersHTML();fillPhotos();stickerCarpetas();
 }
 document.addEventListener('submit',async e=>{
@@ -396,15 +404,15 @@ async function cabeceraAvatar(){const uid=ME,m=await cargarMio(),u=m.p.cara&&awa
 /* A quien creó su usuario antes de que se pidiera el correo se le propone una vez en el portal */
 async function pedirCorreo(){const uid=ME,k='wf-correo-'+uid;if(localStorage.getItem(k)||$('#pideCorreo'))return;let c;try{c=await W.contact()}catch(e){return}
  if(c){localStorage.setItem(k,'ok');return}if(uid!==ME||!$('#iniHi')||$('#pideCorreo'))return;
- $('#iniHi').insertAdjacentHTML('afterend',`<div class="cl-mail" id="pideCorreo"><p>Añade tu correo para recibir alertas y noticias de Wayfold.</p><a class="btn sm" href="#perfil" data-ircorreo>Añadir correo</a><button type="button" class="ibt" data-nocorreo aria-label="Ahora no">×</button></div>`)}
+ $('#iniHi').insertAdjacentHTML('afterend',`<div class="cl-mail" id="pideCorreo"><p>Añade tu correo para recibir alertas y noticias de Wayfold.</p><a class="btn sm" href="#perfil=datos" data-ircorreo>Añadir correo</a><button type="button" class="ibt" data-nocorreo aria-label="Ahora no">×</button></div>`)}
 let IRA='';
 /* ---------- ficha y panel de usuarios (shared/usuarios.js) ---------- */
 async function pedirFicha(){const uid=ME,k='wf-ficha-'+uid;if(localStorage.getItem(k)||$('#pideCorreo')||$('#pideFicha'))return;let d;try{d=await W.ficha()}catch(e){return}
  if(d){localStorage.setItem(k,'ok');return}if(uid!==ME||!$('#iniHi')||$('#pideCorreo')||$('#pideFicha'))return;
- $('#iniHi').insertAdjacentHTML('afterend',`<div class="cl-mail" id="pideFicha"><p>Cuéntanos qué planes te gustan.</p><a class="btn sm" href="#perfil" data-irficha>Completar</a><button type="button" class="ibt" data-noficha aria-label="Ahora no">×</button></div>`)}
+ $('#iniHi').insertAdjacentHTML('afterend',`<div class="cl-mail" id="pideFicha"><p>Cuéntanos qué planes te gustan.</p><a class="btn sm" href="#perfil=datos" data-irficha>Completar</a><button type="button" class="ibt" data-noficha aria-label="Ahora no">×</button></div>`)}
 let GEST=null,USERS=[];
 async function verGestor(){const uid=ME;if(!GEST||GEST.uid!==uid){$('#mnU').hidden=true;const si=await W.esGestor().catch(()=>false);if(uid!==ME||!SES)return;GEST=si?{uid}:null}$('#mnU').hidden=!GEST}
-async function usuariosView(tk){$('#me').innerHTML='<p class="note">Cargando los usuarios…</p>';let h;try{USERS=await W.usuarios();h=panelHTML(USERS,LOC(),T)}catch(e){h=`<p class="note">${esc(T(e.message||String(e)))}</p><p>Has entrado como <b data-noi18n>${esc(SES&&SES.name)}</b>.</p>`}if(tk===PAINT)$('#me').innerHTML=h}
+async function usuariosView(tk){$('#me').innerHTML='<p class="note">Cargando los usuarios…</p>';let h;try{USERS=await W.usuarios();h=panelHTML(USERS,LOC(),T)}catch(e){h=`<p class="note">${esc(T(e.message||String(e)))}</p><p>Has entrado como <b data-noi18n>${esc(SES&&SES.name)}</b>.</p>`}if(tk===PAINT)$('#me').innerHTML=volverHTML+h}
 document.addEventListener('input',e=>{if(e.target.id==='usq')$('#usl').innerHTML=listaHTML(filtrar(USERS,e.target.value),LOC(),T)});
 document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='fichaf')return;e.preventDefault();const b=f.querySelector('[type=submit]');b.disabled=true;dice('#fichamsg','Guardando…',true);
  try{const d=await W.saveFicha(leerCampos(f));localStorage.setItem('wf-ficha-'+ME,'ok');$('#p-ficha').outerHTML=fichaHTML(d,'ok');dice('#fichamsg','Datos guardados.',true)}catch(err){dice('#fichamsg',err.message||String(err));b.disabled=false}});
@@ -422,7 +430,9 @@ document.addEventListener('change',e=>{const t=e.target;
   for(const f of L){di(`Subiendo ${++n} de ${L.length}…`);try{const a=await W.addMyImg(await prepararImagen(f,'pegatina')),k=tipoDeArchivo(f.name);ok.push(a);if(k)tp[a]=k}catch(err){mal++}}
   if(ok.length)try{await guardarMio(p=>{p.pegatinas=(p.pegatinas||[]).concat(ok);p.tipos={...(p.tipos||{}),...tp}})}catch(err){ok.forEach(a=>W.deleteMyImg(a).catch(()=>{}));throw err}
   return mal?'Algunas imágenes no se han podido subir.':L.length<fs.length?`Puedes tener hasta ${MAX_PEGATINAS} stickers.`:'Stickers guardados.'})}});
-document.addEventListener('change',async e=>{const t=e.target,a=t.dataset.pgt;if(!a)return;const antes=(MINE.p.tipos||{})[a]||'';t.disabled=true;try{await guardarMio(p=>{p.tipos={...(p.tipos||{})};if(t.value)p.tipos[a]=t.value;else delete p.tipos[a]});dice('#avmsg','Guardado.',true)}catch(err){t.value=antes;dice('#avmsg',err.message||String(err))}t.disabled=false});
+document.addEventListener('change',async e=>{const t=e.target,a=t.dataset.pgt;if(!a)return;const antes=(MINE.p.tipos||{})[a]||'';if(t.value==='otro'){t.value=antes;dlg(tipoHTML(a,antes));misFotos();$('#tipof').tipo.focus();return}t.disabled=true;try{await guardarMio(p=>{p.tipos={...(p.tipos||{})};if(t.value)p.tipos[a]=t.value;else delete p.tipos[a]});dice('#avmsg','Guardado.',true)}catch(err){t.value=antes;dice('#avmsg',err.message||String(err))}t.disabled=false});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='tipof')return;e.preventDefault();const b=f.querySelector('[type=submit]'),t=tipoEscrito(f.tipo.value);if(!t){dice('#tipomsg','Escribe para qué es el sticker.');return}
+ b.disabled=true;try{await guardarMio(p=>{p.tipos={...(p.tipos||{}),[f.dataset.a]:t}});$('#dlg').close()}catch(err){dice('#tipomsg',err.message||String(err));b.disabled=false}});
 /* El sticker de viajes, junto al título de Mis carpetas */
 async function stickerCarpetas(){if(!PREF('stickers'))return;const uid=ME,m=await cargarMio(),x=elegir(m.p,['viaje'],uid),u=x&&await miURL(x.a),v=$('#hello')&&$('#hello').closest('.vh');if(!u||uid!==ME||!v||v.querySelector('.vh-s'))return;const i=new Image();i.className='vh-s';i.alt='';i.src=u;v.querySelector('.plus').before(i)}
 document.addEventListener('input',e=>{if(e.target.id==='iatema'){TEMA=e.target.value;$('#iatxt').value=textoIA(TEMA,LANG())}});
@@ -439,21 +449,34 @@ document.addEventListener('submit',async e=>{const f=e.target;
 const PREF=k=>localStorage.getItem('wf-pref-'+k)!=='off';
 /* Cada parte de Ajustes va por su cuenta: si una falla o tarda más de 8 s, las demás se ven igual */
 const parte=(f,malo)=>Promise.race([(async()=>f())(),new Promise((_,no)=>setTimeout(()=>no(new Error('timeout')),8000))]).catch(malo);
-async function perfilHTML(){const s=SES,par=f=>parte(()=>f().then(c=>[c,'ok']),e=>[null,estado(e)]),[has,[mail,mst],[fi,fst]]=await Promise.all([parte(W.hasRecovery,()=>false),par(W.contact),par(W.ficha),parte(cargarMio,()=>{}),parte(verGestor,()=>{})]),me=myName();
- if(!MINE||MINE.uid!==ME)MINE={uid:ME,st:'red',p:{}};
- return `<div class="pf"><div class="vh"><h1>Perfil</h1></div>${offHTML()}${GEST?'<section><h3>Usuarios</h3><p class="hint">Los datos de todos los usuarios de Wayfold. Solo lo ves tú.</p><a class="btn alt" href="#usuarios">Ver usuarios</a></section>':''}
+/* Ajustes va por apartados, cada uno en su pantalla: #perfil es el índice y #perfil=<clave>, un apartado */
+const APART={datos:['Datos personales','Nombre, correo y sobre ti','<circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/>'],
+ stickers:['Stickers personalizados','Tu avatar y tus stickers','<path d="M20 12.500V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6.500z"/><path d="M20 12.500h-5.500a2 2 0 0 0-2 2V20M8.500 9v.5M15 9v.5M8.500 13c.6.8 1.400 1.200 2.300 1.300"/>'],
+ usuarios:['Usuarios','Solo lo ves tú',ICO.ppl],
+ otros:['Otros ajustes','Contraseña, llave de repuesto, preferencias e idioma','<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>']};
+const APA=()=>{const k=location.hash.slice(8);return location.hash.startsWith('#perfil=')&&APART[k]&&k!=='usuarios'?k:''};
+const volverHTML='<a class="volver" href="#perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true">'+ICO.back+'</svg>Ajustes</a>';
+const par=f=>parte(()=>f().then(c=>[c,'ok']),e=>[null,estado(e)]);
+const APHTML={
+ async ''(){await parte(verGestor,()=>{});return `<ul class="aj">${Object.entries(APART).filter(([k])=>k!=='usuarios'||GEST).map(([k,[t,d,i]])=>`<li><a href="#${k==='usuarios'?k:'perfil='+k}">${I(i)}<span><b>${t}</b><small>${d}</small></span><svg class="ico ch" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></a></li>`).join('')}</ul>`},
+ async datos(){const s=SES,me=myName(),[[mail,mst],[fi,fst]]=await Promise.all([par(W.contact),par(W.ficha)]);return `
  <section><h3>Tu nombre</h3><p class="hint">Es como sales en los viajes y en las cuentas de todas tus carpetas. Para entrar sigues usando tu usuario <b>${esc(s.name)}</b>, que no se puede cambiar porque con él se cifran tus datos.</p>
  <form id="namef" class="inl"><input type="text" name="name" value="${esc(me)}" maxlength="30" required aria-label="Tu nombre"><button type="submit" class="btn">Guardar</button></form><p class="err" id="namemsg" role="status"></p></section>
- ${avatarSec()}
  ${correoHTML(mail,mst)}
- ${fichaHTML(fi,fst)}
+ ${fichaHTML(fi,fst)}`},
+ async stickers(){await parte(cargarMio,()=>{});if(!MINE||MINE.uid!==ME)MINE={uid:ME,st:'red',p:{}};return `
+ ${avatarSec()}
+ <section><h3>Dónde salen</h3><label class="chk"><input type="checkbox" data-pref="stickers"${PREF('stickers')?' checked':''}> Mis stickers en Travel</label></section>`},
+ async otros(){const has=await parte(W.hasRecovery,()=>false);return `
  <section><h3>Contraseña</h3><details><summary>Cambiar la contraseña</summary><form id="pwf"><label class="f">Contraseña actual<input type="password" name="old" required autocomplete="current-password"></label><label class="f">Contraseña nueva<small>Al menos 10 caracteres. Una frase corta es fácil de recordar.</small><input type="password" name="pw" required minlength="10" autocomplete="new-password"></label><label class="f">Repítela<input type="password" name="pw2" required minlength="10" autocomplete="new-password"></label><p class="err" id="pwmsg" role="alert"></p><div class="row"><button type="submit" class="btn">Cambiar contraseña</button></div></form></details></section>
  <section><h3>Llave de repuesto</h3><p class="hint">Tus viajes van cifrados con tu contraseña: ni nosotros podemos leerlos ni recuperarla. Por eso existe la llave de repuesto, un código que guardas tú (en Notas o en el llavero del iPhone). Si un día olvidas la contraseña, con ese código pones otra nueva y no pierdes nada.</p>${has?'<p style="margin:0">✓ Llave creada</p>':''}<button type="button" class="btn${has?' alt':''}" data-rec>${has?'Crear una nueva':'Crear mi llave de repuesto'}</button></section>
- <section style="gap:4px"><h3>Preferencias</h3><label class="chk"><input type="checkbox" data-pref="autonow"${PREF('autonow')?' checked':''}> Abrir «Ahora» solo al entrar durante un viaje</label><label class="chk"><input type="checkbox" data-pref="motion"${PREF('motion')?' checked':''}> Animaciones y transiciones</label><label class="chk"><input type="checkbox" data-pref="stickers"${PREF('stickers')?' checked':''}> Mis stickers en Travel</label></section>
+ <section style="gap:4px"><h3>Preferencias</h3><label class="chk"><input type="checkbox" data-pref="autonow"${PREF('autonow')?' checked':''}> Abrir «Ahora» solo al entrar durante un viaje</label><label class="chk"><input type="checkbox" data-pref="motion"${PREF('motion')?' checked':''}> Animaciones y transiciones</label></section>
  <section><h3>Idioma</h3><div class="row" data-noi18n><button type="button" class="btn${LANG()==='es'?'':' alt'}" data-setlang="es" aria-pressed="${LANG()==='es'}">Español</button><button type="button" class="btn${LANG()==='en'?'':' alt'}" data-setlang="en" aria-pressed="${LANG()==='en'}">English</button></div></section>
  <section><h3>Privacidad</h3><p class="hint">Qué guardamos y cómo: <a href="privacidad/">política de privacidad</a>.</p></section>
  <section><button type="button" class="btn alt" data-out>Cerrar sesión</button>
- <details class="danger"><summary>Borrar mi cuenta</summary><p class="hint">Se borran tu usuario, las carpetas que creaste con todos sus viajes y fotos, y sales de las carpetas de otros. No se puede deshacer.</p><form id="delf"><label class="f">Escribe tu nombre de usuario para confirmar<input type="text" name="confirm" required autocapitalize="none" spellcheck="false"></label><p class="err" id="delmsg" role="alert"></p><div class="row"><button type="submit" class="btn warn">Borrar mi cuenta para siempre</button></div></form></details></section></div>`}
+ <details class="danger"><summary>Borrar mi cuenta</summary><p class="hint">Se borran tu usuario, las carpetas que creaste con todos sus viajes y fotos, y sales de las carpetas de otros. No se puede deshacer.</p><form id="delf"><label class="f">Escribe tu nombre de usuario para confirmar<input type="text" name="confirm" required autocapitalize="none" spellcheck="false"></label><p class="err" id="delmsg" role="alert"></p><div class="row"><button type="submit" class="btn warn">Borrar mi cuenta para siempre</button></div></form></details></section>`}};
+async function perfilHTML(k){const c=await APHTML[k]();return `<div class="pf" data-ap="${k}">${k?volverHTML:''}<div class="vh"><h1>${k?APART[k][0]:'Ajustes'}</h1></div>${offHTML()}${c}</div>`}
+async function perfilView(tk,k){let h;try{h=await perfilHTML(k)}catch(e){h=`<div class="vh"><h1>Ajustes</h1></div><p class="note">No se han podido abrir los ajustes. Recarga la página.</p><p class="err">${esc(e.message||e)}</p>`}if(tk!==PAINT)return;$('#me').innerHTML=h;misFotos();if(IRA){const x=$(IRA);IRA='';if(x)x.scrollIntoView()}}
 /* Invitación por enlace: ?unirse=<id>#k=<clave>. Si aún no hay sesión, se guarda y se usa al entrar. */
 async function joinPending(){const p=JSON.parse(sessionStorage.getItem('wf-invite')||'null');if(!p)return false;sessionStorage.removeItem('wf-invite');
  $('#me').innerHTML='<p class="note">Entrando en la carpeta…</p>';
