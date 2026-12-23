@@ -178,7 +178,7 @@ import * as W from './shared/wayfold.js';
 import { inicioHTML, saludo, initials, fotos } from './shared/inicio.js';
 import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js';
 const $=q=>document.querySelector(q);
-(()=>{const B='p27',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='p28',k='wf-portal-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const LANG=()=>(window.WFI18N?WFI18N.lang():'es'),LOC=()=>LANG()==='en'?'en-GB':'es-ES',T=t=>window.WFI18N?WFI18N.t(t):t,setLang=l=>{window.WFI18N&&WFI18N.set(l)};
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const next=new URLSearchParams(location.search).get('next');
