@@ -32,7 +32,16 @@ export function coverVars(f, photo) {
   const k = coverKey(f), c = COVERS[k];
   return `--color:${c.hex};--imagen:url("${photo || textureURL(k)}");--sombra:${photo ? f.coverShade ?? PHOTO_SHADE : c.shade}`;
 }
-export const coverFace = f => { const l = logoOf(f); return l ? `<img class="lg" src="${l}" alt="" width="400" height="195">` : `<span class="nm" data-noi18n>${esc(f.name)}</span>` };
+/* El resto de carpetas se escriben con la misma letra que M&A TRIPS y VX TRIPS: mayúsculas finas y, si el nombre
+   acaba en TRIPS (o VIAJES, TRAVEL…), esa palabra va debajo, pequeña y espaciada. */
+const SUBW = /^(trips?|viajes?|travels?|tours?)$/i;
+export function markHTML(name) {
+  const w = String(name || '').trim().split(/\s+/); let sub = '';
+  if (w.length > 1 && SUBW.test(w[w.length - 1])) sub = w.pop();
+  const main = w.join(' '), n = Math.max(3, ...main.split(' ').map(x => x.length), Math.ceil(main.length / 2));
+  return `<span class="mk" data-noi18n style="--n:${n}"><b>${esc(main)}</b>${sub ? `<i>${esc(sub)}</i>` : ''}</span>`;
+}
+export const coverFace = f => { const l = logoOf(f); return l ? `<img class="lg" src="${l}" alt="" width="400" height="195">` : `<span class="nm">${markHTML(f.name)}</span>` };
 export const swatchesHTML = (sel, attr) => Object.entries(COVERS).map(([k, c]) => attr(k, c, k === sel)).join('');
 export const CHECK = '<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>';
 
