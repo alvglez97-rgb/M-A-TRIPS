@@ -224,6 +224,7 @@ window.WFI18N.add({
 'Elige para qué es cada uno y te saldrá en Travel, junto a los planes que encajen. En los viajes solo los ves tú.':'Choose what each one is for and it will show up in Travel, next to the plans it fits. Only you see them in trips.',
 'Mis stickers en Travel':'My stickers in Travel',
 /* ficha y panel de usuarios */
+'Ver usuarios':'See users','Los datos de todos los usuarios de Wayfold. Solo lo ves tú.':'Details of every Wayfold user. Only you can see this.','Cargando los ajustes…':'Loading settings…','No se han podido abrir los ajustes. Recarga la página.':'Settings couldn’t be opened. Reload the page.','Has entrado como':'You are signed in as',
 'Sobre ti':'About you',
 'Alias':'Nickname',
 'Opcional. Cómo quieres que te llamemos.':'Optional. What you’d like us to call you.',
