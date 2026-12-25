@@ -73,9 +73,8 @@ body.wf-nonow [data-now]{display:none!important}
 @media(min-width:701px){.pduo.many{--max:clamp(150px,30vw,330px);--w:54vw}.portal-h:has(.pduo.many) p{max-width:34vw}}
 @media(min-width:761px){.duo.many{--max:clamp(200px,40vh,380px);--w:50vw}}
 .solo{align-self:flex-end;display:block;width:calc(var(--h,150px)*.42);max-width:88px;flex:none!important;margin-bottom:8px}
-.solo img,.solo .ini{display:grid;width:100%!important;height:auto!important;aspect-ratio:1;border-radius:50%;object-fit:cover}
-.ini{display:grid;place-items:center;background:hsl(var(--h,200) 38% 38%);color:#fff;font-weight:700;border-radius:50%}
-.faces .ini{width:32px;height:32px;flex:none;border:2px solid var(--bg);font-size:13px}.faces>*+*{margin-left:-12px}
+.solo img{display:block;width:100%!important;height:auto!important;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.faces>*+*{margin-left:-12px}
 .faces{flex:none}
 /* Personajes */
 .cs-l{list-style:none;margin:8px 0 16px;padding:0}.cs-l li{padding:16px 0;border-top:1px solid var(--line)}.cs-l li>b{font-size:17px}

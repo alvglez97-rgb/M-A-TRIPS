@@ -325,17 +325,16 @@ function roster(){const C=FMETA.cast||[],R=W&&W.castOf?W.castOf(FMETA):[],one=(c
 function gente(){const L=roster().filter(m=>m.p||!(FMETA.cast[m.i].uid||FMETA.cast[m.i].k)&&(m.face||m.full));if(home||!T())return L;const v=new Set(PPL().map(p=>p.k));return L.filter(m=>!m.p||v.has(PKEY(m.p)))}
 const CASTF=()=>gente().filter(c=>c.face);
 const CASTB=()=>gente().filter(c=>c.full);
-const iniHTML=m=>`<span class="ini" style="--h:${hue(m.p?PKEY(m.p):m.name)}">${esc(ini(m.name))}</span>`;
-function facesHTML(){const L=roster().filter(m=>m.p||!(FMETA.cast[m.i].uid||FMETA.cast[m.i].k)&&m.face);$('#faces').style.setProperty('--n',L.length);$('#faces').classList.toggle('many',L.length>4);
- return L.map(m=>IMG(m.face)?`<img src="${IMG(m.face)}" alt="" title="${esc(m.name)}">`:iniHTML(m)).join('')}
-/* Todos los cuerpos. Quien no tiene ninguno sale con su cara, o con su inicial */
+function facesHTML(){const L=roster().filter(m=>IMG(m.face)&&(m.p||!(FMETA.cast[m.i].uid||FMETA.cast[m.i].k)));$('#faces').style.setProperty('--n',L.length);$('#faces').classList.toggle('many',L.length>4);
+ return L.map(m=>`<img src="${IMG(m.face)}" alt="" title="${esc(m.name)}">`).join('')}
+/* Todos los cuerpos. Quien no tiene ninguno sale con su cara; sin cara ni cuerpo, no sale */
 const tripSeed=()=>{const t=T();let h=0;String(t&&t.id||'').split('').forEach(c=>h=(h*31+c.charCodeAt(0))|0);return Math.abs(h)};
 function stkTxt(txt,name,n){return String(txt).replace(/^(Maria|Alvaro)\b/,name).replace(/^Los dos\b/,n>2?'Todos':'Los dos').replace(/modo pura vida/,'modo vacaciones').replace(/con hambre de casado/,'con hambre').replace(/^Aquí descansamos$/,'Aquí descansamos')}
 function stkAll(who,e,txt){if(OFFS().stk)return '';const C=CASTF();if(!C.length)return '';const n=C.length,k=(tripSeed()+STKN++)%n;
  if(who==='b'&&n>1){const a=C[k],b=C[(k+1)%n];return `<span class="stk"><img src="${IMG(a.face)}" alt=""><img src="${IMG(b.face)}" alt="" class="two"><i>${e}</i><span>${esc(stkTxt(txt,a.name,n))}</span></span>`}
  const m=C[k];return `<span class="stk"><img src="${IMG(m.face)}" alt=""><i>${e}</i><span>${esc(stkTxt(txt,m.name,n))}</span></span>`}
 function bodyAt(i){const B=CASTB();return B.length?IMG(B[(tripSeed()+i)%B.length].full):''}
-function duoAll(c){const L=gente();if(!L.some(m=>IMG(m.full)))return '';return `<div class="${c}${L.length>2?' many':''}" style="--n:${L.length}" aria-hidden="true">${L.map(m=>IMG(m.full)?`<img src="${IMG(m.full)}" alt="">`:`<span class="solo">${IMG(m.face)?`<img src="${IMG(m.face)}" alt="">`:iniHTML(m)}</span>`).join('')}</div>`}
+function duoAll(c){const L=gente().filter(m=>IMG(m.full)||IMG(m.face));if(!L.some(m=>IMG(m.full)))return '';return `<div class="${c}${L.length>2?' many':''}" style="--n:${L.length}" aria-hidden="true">${L.map(m=>IMG(m.full)?`<img src="${IMG(m.full)}" alt="">`:`<span class="solo"><img src="${IMG(m.face)}" alt=""></span>`).join('')}</div>`}
 
 /* ---------- Ajustes de la carpeta · Personajes: la cara y el cuerpo de cada uno, a la vista ---------- */
 let CPICK=-1;
