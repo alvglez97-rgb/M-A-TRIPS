@@ -5,11 +5,32 @@
 let ME=null,SH={};
 const shKey=(k,t)=>`__${k}.${t}.`;
 const shRows=(k,t)=>Object.keys(SH).filter(r=>r.startsWith(shKey(k,t||cur))).sort((a,b)=>(SH[a].at||'').localeCompare(SH[b].at||'')).map(r=>({row:r,...SH[r]}));
-async function shSave(row,o){SH[row]=o;RAW[row]=o;try{await W.saveTrip(FID,row,o)}catch(e){toast('No se pudo guardar. Reintenta en un momento.')}}
+async function shSave(row,o){SH[row]=o;RAW[row]=o;try{const r=await W.saveTrip(FID,row,o);if(r&&r.unido&&SH[row]===o){SH[row]=RAW[row]=r.unido;if(!busy())repaint('split',splitHTML)}}catch(e){if(e.code==='gone')quitado(row);else toast('No se pudo guardar. Reintenta en un momento.')}}
 async function shDel(row){delete SH[row];delete RAW[row];try{await W.deleteTrip(FID,row)}catch(e){toast('No se pudo borrar.')}}
 const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value||$('#ov.on')||document.querySelector('dialog[open]')};
-async function shRefresh(){if(!W||!FID||document.hidden)return;try{const all=await W.trips(FID),n={};for(const k in all)if(/^__[pvx]\./.test(k))n[k]=all[k];
- if(JSON.stringify(n)===JSON.stringify(SH))return;SH=n;for(const k in n)RAW[k]=n[k];if(!busy())repaint('split',splitHTML)}catch(e){}}
+/* ---------- lo que cambian los demás ----------
+   Llega cada 45 segundos, al volver a la página y al guardar. Con un formulario abierto se espera, para no mover nada. */
+const COMP=/^__[pvx]\./;let pintaLuego=false,mirando=false;
+/* Pone en la página la versión unida. El viaje sigue siendo el mismo objeto: puede haber una subida de fotos usándolo. */
+async function adoptar(k,o){RAW[k]=o;if(COMP.test(k)){SH[k]=o;return}
+ if(k==='__vault'){const ya=new Set(((vDoc||{}).items||[]).map(x=>x.id)),hay=new Set((o.items||[]).map(x=>x.id));vDoc=o;const mas=[];for(const it of o.items||[])if(!ya.has(it.id))try{mas.push({id:it.id,m:await vDecJ(vKey,it)})}catch(e){}
+  vItems=vItems.filter(x=>hay.has(x.id)).concat(mas);return}
+ if(k.startsWith('__'))return;const t=trips[k];if(!t){o.id=k;trips[k]=o;return}
+ for(const c in t)if(c!=='id'&&!(c in o))delete t[c];for(const c in o)if(c!=='id')t[c]=o[c]}
+function quitado(k){delete RAW[k];if(COMP.test(k)){delete SH[k];return}if(!trips[k])return;delete trips[k];
+ if(cur===k){cur=null;if(!home){home=true;history.replaceState(null,'',location.pathname+location.search)}closeEd();toast(L10('Otra persona ha borrado este viaje.'))}}
+function repinta(){if(busy()){pintaLuego=true;return}pintaLuego=false;const y=scrollY;render();scrollTo(0,y)}
+/* Las fotos que han añadido otros se descargan antes de pintarlas */
+async function fotosDe(o){const a=[...new Set(JSON.stringify(o).match(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g)||[])].filter(x=>!BLOBS[x]);await Promise.all(a.map(async x=>{try{BLOBS[x]=URL.createObjectURL(await W.img(FID,x))}catch(e){}}))}
+async function guardaViaje(k,o){RAW[k]=o;let r;try{r=await W.saveTrip(FID,k,o)}catch(e){if(e.code!=='gone')throw e;quitado(k);repinta();return}
+ if(!r||!r.unido){shareSync(k,o);return}
+ shareSync(k,r.unido);const t=k==='__vault'?vDoc:trips[k];if(!t)return;const ya=JSON.parse(JSON.stringify(t));delete ya.id;
+ await adoptar(k,W.unir(o,ya,r.unido));toast(L10('Guardado, junto con los cambios de otra persona.'));fotosDe(r.unido).then(repinta)}
+async function shRefresh(){if(!W||!FID||!ME||document.hidden||mirando)return;if(busy())return;if(pintaLuego)repinta();mirando=true;
+ try{const {cambios,borrados}=await W.novedades(FID,k=>k==='__vault'?vDoc:trips[k]||SH[k]);let todo=false,cuentas=false;
+  for(const k of borrados){quitado(k);COMP.test(k)?cuentas=true:todo=true}
+  for(const k in cambios){await adoptar(k,cambios[k]);COMP.test(k)?cuentas=true:todo=true}
+  if(todo){await fotosDe(cambios);repinta()}else if(cuentas&&!busy())repaint('split',splitHTML)}catch(e){}finally{mirando=false}}
 function repaint(id,fn){const el=document.getElementById(id),t=T();if(el&&t)el.outerHTML=fn(t)}
 document.addEventListener('visibilitychange',shRefresh);setInterval(shRefresh,45000);
 /* personas de la carpeta: clave = uid (o el nombre si aún no tiene usuario) */
@@ -145,7 +166,10 @@ const VIEWS=[['now','Ahora',[],'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'],
  ['fot','Fotos',['pics'],'<rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.5"/><path d="M8 6l1.5-2h5L16 6"/>'],
  ['doc','Docs',['docs'],'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>']];
 const VNAME={plan:'Plan y tiempo',doc:'Documentos'};
-let VIEW=sessionStorage.getItem('wf-view')||'plan',DAYSEL=null;
+/* Volver atrás desde cualquier pestaña lleva al Plan, y desde el Plan, a los viajes de la carpeta */
+let VIEW=(history.state||{}).wfv||'plan',DAYSEL=null;
+function irA(v){const dentro=(history.state||{}).wfv;VIEW=v;if(v!=='plan')history[dentro?'replaceState':'pushState']({wfv:v},'');else if(dentro)history.replaceState(null,'')}
+window.addEventListener('popstate',e=>{VIEW=(e.state||{}).wfv||'plan'},true);
 function pickDay(t){const ds=days(t),td=iso(today());return ds.includes(td)?td:(ds.find(d=>pd(d)>=today())||ds[0])}
 /* ---------- los stickers de quien está mirando ----------
    Salen junto a los planes y secciones que encajan (shared/stickers.js). Son personales: no se guardan en la
@@ -181,14 +205,19 @@ function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  applyMode();resPaint(t,OFF);mstPaint();if(VIEW==='lug')osmFill(t);
  if(VIEW==='plan'){wowHero(t);autoNow(t)}
  if(VIEW==='lug'&&typeof rmFit==='function')setTimeout(()=>{try{rmFit();drawMap()}catch(e){}},30)}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b&&b.dataset.view==='now'){nowOpen();return}if(b){const nv=b.dataset.view;if(nv===VIEW)return;const ord=VIEWS.map(x=>x[0]),dir=ord.indexOf(nv)>ord.indexOf(VIEW)?'fwd':'back';vt(()=>{VIEW=nv;sessionStorage.setItem('wf-view',VIEW);applyView();window.scrollTo(0,0)},dir);return}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-view]');if(b&&b.dataset.view==='now'){nowOpen();return}if(b&&b.dataset.view==='plan'&&VIEW!=='plan'&&(history.state||{}).wfv){history.back();return}if(b){const nv=b.dataset.view;if(nv===VIEW)return;const ord=VIEWS.map(x=>x[0]),dir=ord.indexOf(nv)>ord.indexOf(VIEW)?'fwd':'back';vt(()=>{irA(nv);applyView();window.scrollTo(0,0)},dir);return}
  const g=e.target.closest('[data-go]');if(!g||!document.body.classList.contains('wfv'))return;const id=g.dataset.go;
- if(id.startsWith('d2')){e.stopImmediatePropagation();VIEW='plan';DAYSEL=id.slice(1);applyView();const w=$('#cal .week');w&&w.scrollIntoView({behavior:'smooth',block:'start'});return}
- const v=VIEWS.find(x=>x[2].includes(id));if(v&&v[0]!==VIEW){VIEW=v[0];applyView()}},true);
+ if(id.startsWith('d2')){e.stopImmediatePropagation();if(VIEW!=='plan')irA('plan');DAYSEL=id.slice(1);applyView();const w=$('#cal .week');w&&w.scrollIntoView({behavior:'smooth',block:'start'});return}
+ const v=VIEWS.find(x=>x[2].includes(id));if(v&&v[0]!==VIEW){irA(v[0]);applyView()}},true);
 
 /* ---------- diálogo sencillo reutilizable ---------- */
 let wfD=null;
-function wfDlg(html){if(!wfD){wfD=document.createElement('dialog');wfD.className='wfsd';document.body.appendChild(wfD);wfD.addEventListener('click',e=>{if(e.target===wfD||e.target.closest('[data-dclose]'))wfD.close()})}wfD.innerHTML=`<div class="wfs">${html}</div>`;if(!wfD.open)wfD.showModal();return wfD}
+/* Si hay algo escrito en un formulario, tocar fuera no lo cierra: avisa y deja elegir */
+function sinGuardar(box){const f=[...box.querySelectorAll('form')].find(f=>[...f.elements].some(i=>i.type==='file'?i.files.length:/^(checkbox|radio)$/.test(i.type)?i.checked!==i.defaultChecked:i.tagName==='SELECT'?i.selectedIndex!==Math.max(0,[...i.options].findIndex(o=>o.defaultSelected)):/^(INPUT|TEXTAREA)$/.test(i.tagName)&&i.value!==i.defaultValue));
+ if(!f)return false;let p=f.querySelector('.sinG');if(!p){p=document.createElement('p');p.className='sinG';p.setAttribute('role','alert');const a=f.querySelector('.acts,.wfs-row');a?a.before(p):f.append(p)}
+ p.textContent=L10('Tienes cambios sin guardar. Guarda o pulsa Cancelar.');return true}
+function salirAsk(){wfDlg(`<h3>¿Cerrar sesión?</h3><p class="meta">Para volver a entrar en este dispositivo necesitarás tu usuario y tu contraseña.</p><div class="wfs-row" style="gap:8px;flex-wrap:wrap"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="button" class="btn" data-salir>Cerrar sesión</button></div>`)}
+function wfDlg(html){if(!wfD){wfD=document.createElement('dialog');wfD.className='wfsd';document.body.appendChild(wfD);wfD.addEventListener('click',e=>{if(e.target.closest('[data-dclose]')||e.target===wfD&&!sinGuardar(wfD))wfD.close()});wfD.addEventListener('cancel',e=>{if(sinGuardar(wfD))e.preventDefault()})}wfD.innerHTML=`<div class="wfs">${html}</div>`;if(!wfD.open)wfD.showModal();return wfD}
 const L10=t=>window.WFI18N?WFI18N.t(t):t;
 
 /* ---------- enlace de solo lectura para la familia ---------- */
@@ -218,7 +247,7 @@ function newTripOpen(){const P=(FMETA.people||[]);
  <p class="wfs-msg" id="ntMsg" role="alert"></p>
  <div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Crear viaje</button></div></form>`);
  const f=$('#ntf');f.start.addEventListener('change',()=>{if(!f.end.value||f.end.value<f.start.value)f.end.value=f.start.value});f.name.focus()}
-function addTrip(t){if(ME){t.creator=ME.uid;t.roles=Object.assign({},t.roles||{});delete t.roles[ME.uid]}trips[t.id]=t;cur=t.id;home=false;location.hash=t.id;save(t);VIEW='plan';sessionStorage.setItem('wf-view','plan');render();window.scrollTo(0,0)}
+function addTrip(t){if(ME){t.creator=ME.uid;t.roles=Object.assign({},t.roles||{});delete t.roles[ME.uid]}trips[t.id]=t;cur=t.id;home=false;location.hash=t.id;save(t);VIEW='plan';render();window.scrollTo(0,0)}
 document.addEventListener('click',e=>{if(e.target.closest('#newTrip,[data-newtrip]')){e.stopImmediatePropagation();e.preventDefault();newTripOpen()}},true);
 document.addEventListener('submit',e=>{if(e.target.id==='ntf'){e.preventDefault();const f=e.target;if(f.end.value<f.start.value){$('#ntMsg').textContent=L10('La vuelta no puede ser antes de la ida.');return}
   const who=[...f.querySelectorAll('[name=who]:checked')].map(x=>x.value);const name=f.name.value.trim();
@@ -251,7 +280,7 @@ function sampleTrip0(){const d0=today();d0.setDate(d0.getDate()+30);const D=n=>{
 
 /* ---------- avisos útiles: lo que viene en las próximas 48 horas ---------- */
 function remItems(t){const now=new Date(),lim=new Date(now.getTime()+48*36e5),out=[];const at=(d,h)=>{if(!d)return null;const x=pd(d);if(h){const[a,b]=String(h).split(':').map(Number);x.setHours(a||0,b||0)}else x.setHours(12);return x};
- const when=x=>{const d0=today(),dd=Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-d0)/864e5);return dd===0?L10('Hoy'):dd===1?L10('Mañana'):fmt(iso(x))};
+ const when=x=>{if(!x)return '';const d0=today(),dd=Math.round((new Date(x.getFullYear(),x.getMonth(),x.getDate())-d0)/864e5);return dd===0?L10('Hoy'):dd===1?L10('Mañana'):fmt(iso(x))};
  const push=(x,ic,txt,sub)=>{if(x&&x>=new Date(now.getTime()-2*36e5)&&x<=lim)out.push({x,ic,txt,sub})};
  (t.flights||[]).forEach(f=>{const x=at(f.date,f.dep);if(!x)return;const h=(x-now)/36e5;push(x,'✈️',`${when(x)} sales a las ${f.dep} desde ${f.from||'—'}${f.number?' · '+f.number:''}`,h<=24&&h>0?'El check-in online suele estar abierto: hazlo y guarda la tarjeta de embarque.':h>24?'Mañana a estas horas abre el check-in online (suele ser 24 h antes).':'Llega al aeropuerto con tiempo.')});
  (t.hotels||[]).forEach(o=>{push(at(o.checkin,'15:00'),'🛏️',`${when(at(o.checkin,'15:00'))} entráis en ${o.name}`,o.address||o.city||'');push(at(o.checkout,'11:00'),'🧳',`${when(at(o.checkout,'11:00'))} dejáis ${o.name}`,'La salida suele ser antes de las 11:00.')});

@@ -21,7 +21,6 @@ body.ini #mnB:hover{background:none}
 body.ini .cl-av{display:grid;place-items:center;width:36px;height:36px;border-radius:50%;background:#10444B;color:#fff;font-weight:700;font-size:13px;line-height:1;transition:box-shadow .2s}
 body.ini #mnB:hover .cl-av{box-shadow:0 0 0 3px #10444B26}
 body.ini main{padding-bottom:max(20px,env(safe-area-inset-bottom))!important}
-body.ini .ioshint{bottom:calc(12px + env(safe-area-inset-bottom))}
 
 /* bienvenida */
 .inicio{padding-bottom:16px}

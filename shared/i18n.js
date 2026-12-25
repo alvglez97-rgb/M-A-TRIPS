@@ -32,6 +32,7 @@
 /* ---------- textos en inglés ---------- */
 window.WFI18N.add({
 /* portal */
+'Tienes cambios sin guardar. Guarda o pulsa Cancelar.':'You have unsaved changes. Save or tap Cancel.','Otra persona ha borrado este viaje.':'Someone else has deleted this trip.','Guardado, junto con los cambios de otra persona.':'Saved, together with someone else’s changes.','¿Cerrar sesión?':'Sign out?','Para volver a entrar en este dispositivo necesitarás tu usuario y tu contraseña.':'To sign back in on this device you will need your username and password.',
 /* portal: carpetas, mapa y perfil */
 'Tu nombre':'Your name','Es como sales en los viajes y en las cuentas de todas tus carpetas. Para entrar sigues usando tu usuario':'This is how you appear in trips and shared expenses in all your folders. To sign in you still use your username',', que no se puede cambiar porque con él se cifran tus datos.':', which cannot be changed because your data is encrypted with it.',
 'Cambiar la contraseña':'Change password','Cambiar contraseña':'Change password','Cambiando…':'Changing…','Contraseña actual':'Current password','Al menos 10 caracteres. Una frase corta es fácil de recordar.':'At least 10 characters. A short phrase is easy to remember.','Repítela':'Repeat it','La contraseña actual no es correcta.':'The current password is not correct.','Las contraseñas nuevas no coinciden.':'The new passwords do not match.','Contraseña cambiada. Tu llave de repuesto sigue valiendo.':'Password changed. Your spare key still works.',
