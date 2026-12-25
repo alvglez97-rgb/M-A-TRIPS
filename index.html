@@ -15,8 +15,8 @@
 <title>Wayfold</title>
 <meta name="description" content="Wayfold: carpetas de viaje privadas para organizar y compartir tus viajes con quien viaja contigo.">
 <link rel="preload" href="shared/fuentes/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="shared/wayfold.css?v=53">
-<link rel="stylesheet" href="shared/inicio.css?v=53">
+<link rel="stylesheet" href="shared/wayfold.css?v=69">
+<link rel="stylesheet" href="shared/inicio.css?v=69">
 <style>
 body{min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;padding-bottom:48px}
@@ -57,6 +57,15 @@ body:not(.tr) .hd .mt,body.tr .hd .mg,body:not(.tr) .tab,body:not(.tr) .hd nav{d
 .fo span{color:var(--mute);font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
 .fo div{display:flex;flex:none;margin-right:-10px}
 .fo .ico{width:22px;height:22px}
+.fo .mas{position:relative;overflow:visible}.fo .mas-p{position:absolute;right:0;top:46px;z-index:20;display:grid;min-width:210px;margin:0;padding:6px 18px;background:#FFFEFB;border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px #1520222b}
+.fo .mas-p.arr{top:auto;bottom:46px}.mas-p>*{display:flex;align-items:center;min-height:48px;padding:0;border:0;background:none;color:var(--tinta);font:inherit;text-align:left;text-decoration:none;cursor:pointer}.mas-p>*+*{border-top:1px solid var(--line)}.mas-p .rojo{color:var(--bad)}
+/* el viaje que toca */
+.prox.esp{min-height:316px}.px{position:relative;isolation:isolate;display:flex;align-items:flex-end;min-height:240px;border-radius:18px;overflow:hidden;color:#fff;text-decoration:none}
+.px img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-2}.px:has(img)::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,#06191cd9,#06191c5c 55%,#06191c33)}
+.px-c{position:absolute;left:18px;top:18px;padding:7px 14px;border-radius:999px;background:#0a2b2fd9;font-size:14px;font-weight:700;line-height:1.3}
+.px-t{display:grid;padding:60px 18px 18px;min-width:0}.px-t b{font-size:40px;line-height:1.08;letter-spacing:-.03em;overflow-wrap:break-word}.px-t small{font-size:15px}
+.prox h2{margin:28px 0 14px}.px-f{position:absolute;inset:0;width:100%;height:100%;z-index:-2}
+@media(min-width:700px){.prox.esp{min-height:396px}.px{min-height:320px}.px-t{padding:60px 28px 26px}.px-t b{font-size:56px}.px-c{left:28px;top:24px}}
 .empty{border:1px solid var(--line);border-radius:6px;padding:32px 24px;display:grid;gap:16px;justify-items:start;max-width:560px}
 .empty p{margin:0}
 /* crear y editar carpeta */
@@ -208,18 +217,18 @@ body:not(.tr) .ioshint,body.solo .ioshint{display:none}.ioshint{display:flex;gap
  <a href="#perfil" data-nav="perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/></svg><span>Ajustes</span></a>
 </div></nav>
 <footer class="ft"><div class="wrap"><span>Wayfold</span><a href="privacidad/">Privacidad</a><button type="button" class="txt" data-lang>English</button><p class="firma" data-noi18n lang="en">Good things happen within the Fold.</p></div></footer>
-<script src="shared/i18n.js?v=53"></script>
-<script src="shared/lib/supabase.js?v=53"></script>
+<script src="shared/i18n.js?v=69"></script>
+<script src="shared/lib/supabase.js?v=69"></script>
 <script type="module">
-import * as W from './shared/wayfold.js?v=53';
-import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=53';
-import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=53';
-import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=53';
-import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=53';
-import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=53';
+import * as W from './shared/wayfold.js?v=69';
+import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=69';
+import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=69';
+import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=69';
+import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=69';
+import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=69';
 const $=q=>document.querySelector(q);
 /* Versión nueva: se mira al abrir y al volver a una pestaña que se quedó abierta. No recarga si se está escribiendo. */
-(()=>{const B='p53',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
+(()=>{const B='p69',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(!m||m[1]===B||sessionStorage.getItem(k)===m[1])return;
   if(document.querySelector('#dlg[open]')||FORMV()||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){ult=0;return}sessionStorage.setItem(k,m[1]);location.reload()}).catch(()=>{})};
  document.addEventListener('visibilitychange',mira);addEventListener('pageshow',mira);setTimeout(mira,0)})();
@@ -249,10 +258,20 @@ const myName=()=>(LIST.map(f=>(f.people||[]).find(p=>p.uid===ME)).find(Boolean)|
 const hello=()=>{const n=myName().trim();return n?'Hola, '+n:'Hola'};
 const drawHello=()=>{const h=$('#hello');if(h)h.textContent=hello()};
 const card=f=>`<li><a class="wf-card" href="f/?c=${esc(f.id)}" data-cv="${esc(f.id)}" aria-label="Abrir ${esc(f.name)}" style="${esc(coverVars(f))}">${coverFace(f)}<svg class="ico ar" viewBox="0 0 24 24" aria-hidden="true">${ICO.ar}</svg></a>
-<div class="fo"><span data-noi18n>${esc((f.people||[]).map(p=>p.name).join(', '))}</span><div><a class="ibt" href="f/?c=${esc(f.id)}&amp;ajustes" title="Ajustes de la carpeta" aria-label="Ajustes de ${esc(f.name)}">${I(ICO.aj)}</a><button class="ibt" type="button" data-manage="${esc(f.id)}" title="Miembros" aria-label="Miembros de ${esc(f.name)}">${I(ICO.ppl)}</button><button class="ibt" type="button" data-fdel="${esc(f.id)}" title="${f.owner?'Eliminar carpeta':'Quitar de mis carpetas'}" aria-label="${f.owner?'Eliminar':'Salir de'} ${esc(f.name)}">${I(ICO.del)}</button></div></div></li>`;
+<div class="fo"><span data-noi18n>${esc((f.people||[]).map(p=>p.name).join(', '))}</span><div class="mas"><button class="ibt" type="button" data-mas="${esc(f.id)}" aria-expanded="false" aria-label="Opciones de ${esc(f.name)}"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12h.01M12 12h.01M18.500 12h.01" style="stroke-width:3"/></svg></button><div class="mas-p" hidden>${W.canEditFolder(f,ME)?`<a href="#editar=${esc(f.id)}">Editar carpeta</a>`:''}<a href="f/?c=${esc(f.id)}&amp;ajustes">Ajustes</a><button type="button" data-manage="${esc(f.id)}">Miembros</button><button type="button" class="rojo" data-fdel="${esc(f.id)}">${f.owner?'Eliminar carpeta':'Salir de la carpeta'}</button></div></div></div></li>`;
 const offHTML=()=>W.isOffline()?'<p class="off">Sin conexión: ves la última copia guardada en este dispositivo.</p>':'';
 function foldersHTML(){return `<div class="vh"><div><p id="hello">${esc(hello())}</p><h1>Mis carpetas</h1></div><a class="ibt plus" href="#nueva" title="Nueva carpeta" aria-label="Crear carpeta">${I(ICO.plus)}</a></div>${offHTML()}
-${LIST.length?`<ul class="wf-grid">${LIST.map(card).join('')}</ul>`:`<div class="empty"><p>Todavía no tienes carpetas. Crea una para cada grupo con el que viajas.</p><a class="btn" href="#nueva">Crear mi primera carpeta</a></div>`}`}
+${LIST.length?`<div id="prox" class="prox" aria-live="polite"></div><ul class="wf-grid">${LIST.map(card).join('')}</ul>`:`<div class="empty"><p>Todavía no tienes carpetas. Crea una para cada grupo con el que viajas.</p><a class="btn" href="#nueva">Crear mi primera carpeta</a></div>`}`}
+/* ---------- el viaje que toca, por encima de las carpetas ----------
+   El que está en marcha o, si no hay, el próximo de todas las carpetas. Se descifra aquí, en el navegador. */
+let HAYV=true,TRIPSK='';
+async function cargarViajes(){const k=LIST.map(f=>f.id).join();if(TRIPS&&TRIPSK===k)return{L:TRIPS,bad:0};let bad=0;const R=await Promise.all(LIST.map(async f=>{try{const t=await W.trips(f.id);return Object.entries(t).filter(([id,x])=>!id.startsWith('__')&&x&&typeof x==='object').map(([id,x])=>({f,id,t:x,p:tripPoint(x)}))}catch(e){bad++;return[]}}));
+ const L=R.flat().sort((a,b)=>String(b.t.start||'').localeCompare(String(a.t.start||'')));if(!bad){TRIPS=L;TRIPSK=k}return{L,bad}}
+async function proximoPaint(tk){const box=$('#prox');if(!box)return;box.classList.toggle('esp',HAYV);const{L}=await cargarViajes();if(tk!==PAINT||!box.isConnected)return;
+ const n=new Date(),hoy=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`,x=L.filter(x=>x.t.start&&(x.t.end||x.t.start)>=hoy).sort((a,b)=>a.t.start.localeCompare(b.t.start))[0];
+ if(!x){HAYV=false;box.remove();return}HAYV=true;const[y,m,d]=x.t.start.split('-').map(Number),fal=Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),h=(x.t.hotels||[]).find(h=>(h.imgs||[]).length||h.img),im=x.t.cover||(h&&((h.imgs||[])[0]||{id:h.img}).id),fc=x.t.cover&&x.t.coverFoc;
+ box.classList.remove('esp');box.innerHTML=`<a class="px" href="f/?c=${esc(x.f.id)}#${encodeURIComponent(x.id)}" style="background-color:${COVERS[coverKey(x.f)].deep}"><svg class="px-f" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M520 0H1200V300Z" fill="#fff" opacity=".16"/><path d="M1200 300L520 0 0 420V520H380Z" opacity=".12"/><path d="M1200 300V520H380Z" opacity=".34"/><path d="M520 0L1200 300 380 520" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/></svg><span class="px-c">${fal>1?`En ${fal} días`:fal===1?'Mañana':'En marcha'}</span><span class="px-t"><small data-noi18n>${esc(x.f.name)}</small><b data-noi18n>${esc(x.t.name||T('Viaje'))}</b><small data-noi18n>${esc(dstr(x.t))}</small></span></a><h2>Carpetas</h2>`;
+ if(im){const u=await photoURL(x.f.id,im),a=box.querySelector('.px');if(u&&a){a.insertAdjacentHTML('afterbegin',`<img src="${u}" alt="" style="object-position:${fc?+fc.x:50}% ${fc?+fc.y:50}%">`)}}}
 /* Las fotos de portada van cifradas: se descifran aquí y sustituyen a la textura */
 const PHOTOS=new Map();
 async function photoURL(id,asset){const k=id+'/'+asset;if(!PHOTOS.has(k))PHOTOS.set(k,W.img(id,asset).then(b=>URL.createObjectURL(b)));try{return await PHOTOS.get(k)}catch(e){PHOTOS.delete(k);return ''}}
@@ -309,14 +328,12 @@ function tripPoint(t){const ok=a=>(a||[]).filter(o=>isFinite(num(o.lat))&&isFini
 const dstr=t=>{const p=s=>{const[y,m,d]=String(s||'').split('-').map(Number);return y&&m&&d?new Date(y,m-1,d):null},a=p(t.start),b=p(t.end)||a;if(!a)return '';const o={day:'numeric',month:'short',year:'numeric'};return +a===+b?a.toLocaleDateString(LOC(),o):new Intl.DateTimeFormat(LOC(),o).formatRange(a,b)};
 async function mapView(tk){
  $('#me').innerHTML=`<div class="vh"><h1>Mapa</h1></div>${offHTML()}<p class="note" id="mapn">Cargando tus viajes…</p>`;
- if(!TRIPS){let bad=0;const L=await Promise.all(LIST.map(async f=>{try{const t=await W.trips(f.id);return Object.entries(t).filter(([id,x])=>!id.startsWith('__')&&x&&typeof x==='object').map(([id,x])=>({f,id,t:x,p:tripPoint(x)}))}catch(e){bad++;return[]}}));
-  if(tk!==PAINT)return;const all=L.flat().sort((a,b)=>String(b.t.start||'').localeCompare(String(a.t.start||'')));if(bad){$('#mapn').textContent='No se han podido cargar todos los viajes. Vuelve a intentarlo en un momento.';if(!all.length)return}else TRIPS=all;mapDraw(all,bad)}
- else mapDraw(TRIPS,0)}
+ const{L:all,bad}=await cargarViajes();if(tk!==PAINT)return;if(bad){$('#mapn').textContent='No se han podido cargar todos los viajes. Vuelve a intentarlo en un momento.';if(!all.length)return}mapDraw(all,bad)}
 async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURIComponent(x.id)}`,col=f=>COVERS[coverKey(f)].hex,n=$('#mapn');
  if(!all.length){n.outerHTML=`<div class="empty"><p>Cuando crees viajes en tus carpetas, los verás aquí.</p><a class="btn" href="#travel">Ver mis carpetas</a></div>`;return}
  if(!bad)n.remove();
  $('#me').insertAdjacentHTML('beforeend',`<div class="mp" id="mp" role="region" aria-label="Mapa de tus viajes"></div><ul class="tl">${all.map(x=>`<li><a href="${url(x)}" style="--c:${col(x.f)}"><i></i><span data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><small>${esc([x.f.name,dstr(x.t),x.p?'':T('Sin ubicación en el mapa')].filter(Boolean).join(' · '))}</small></span>${I(ICO.ar)}</a></li>`).join('')}</ul>`);
- const {mountMap}=await import('./shared/map.js?v=53');if(!$('#mp'))return;
+ const {mountMap}=await import('./shared/map.js?v=69');if(!$('#mp'))return;
  mountMap($('#mp'),all.filter(x=>x.p).map(x=>({lat:x.p[0],lng:x.p[1],html:`<a href="${url(x)}" style="--c:${col(x.f)}" data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><i></i></a>`})))}
 
 /* ---------- portal de entrada ----------
@@ -360,7 +377,7 @@ async function paint(msg,nav){
  if(v==='editar'){openFolderForm(location.hash.slice(8));return}
  if(v==='mapa'){mapView(tk);return}
  if(v==='perfil'){perfilView(tk,ap);return}
- $('#me').innerHTML=foldersHTML();fillPhotos();stickerCarpetas();
+ $('#me').innerHTML=foldersHTML();fillPhotos();stickerCarpetas();proximoPaint(tk);
  /* ?miembros=<id>: se llega desde los ajustes de la carpeta */
  const qm=new URLSearchParams(location.search).get('miembros');if(qm){history.replaceState(null,'',location.pathname+location.hash);manage(qm)}
 }
@@ -386,6 +403,10 @@ document.addEventListener('submit',async e=>{const f=e.target,ln=f.id==='lkf';if
  const b=f.querySelector('[type=submit]'),lab=b.textContent,m=f.querySelector('.err');b.disabled=true;b.textContent='Añadiendo…';m.textContent='';
  try{if(ln)await W.addMember(f.dataset.id,f.user.value,'',f.dataset.k);else await W.addPending(f.dataset.id,f.name.value);LIST=await W.folders();manage(f.dataset.id)}
  catch(err){m.textContent=err.message||String(err);b.disabled=false;b.textContent=lab}});
+/* Menú «•••» de cada carpeta */
+function masCierra(foco){document.querySelectorAll('.mas-p:not([hidden])').forEach(p=>{p.hidden=true;const b=p.previousElementSibling;b.setAttribute('aria-expanded','false');if(foco)b.focus()})}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mas]'),ab=b&&b.getAttribute('aria-expanded')==='true';masCierra();if(b&&!ab){const p=b.nextElementSibling;p.hidden=false;p.classList.remove('arr');if(p.getBoundingClientRect().bottom>innerHeight-90)p.classList.add('arr');b.setAttribute('aria-expanded','true')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')masCierra(true)});
 document.addEventListener('change',e=>{const p=e.target.closest('[data-pref]');if(p)localStorage.setItem('wf-pref-'+p.dataset.pref,p.checked?'on':'off')});
 document.addEventListener('change',async e=>{const a=e.target.closest('[data-al]');if(!a)return;const v=a.value.trim();if(!v)return;$('#mfmsg').textContent='Guardando…';try{await W.renameMember(a.dataset.f,+a.dataset.al,v);LIST=await W.folders();$('#mfmsg').textContent='Alias guardado.'}catch(err){$('#mfmsg').textContent=err.message||String(err)}});
 /* Con algo escrito, tocar fuera del diálogo no lo cierra */
@@ -504,7 +525,7 @@ document.addEventListener('click',async e=>{
  if(e.target.closest('[data-out]')){menu(false);await W.logout();LIST=[];TRIPS=null;USERS=[];GEST=null;$('#mnU').hidden=true;olvidar();$('#clAv').textContent='';history.replaceState(null,'',location.pathname);paint();return}
  if(e.target.id==='forgot'){$('#me').innerHTML=recoverHTML();$('#rf').user.focus();return}
  if(e.target.id==='back'){paint();return}
- const fd=e.target.closest('[data-fdel]');if(fd){const f=LIST.find(x=>x.id===fd.dataset.fdel);if(!f)return;if(!f.owner){dlg(`<h3>Quitar ${esc(f.name)}</h3><p class="hint">La carpeta desaparece de tu cuenta, pero no se borra: los demás miembros la siguen teniendo con todos sus viajes. Para volver a entrar, pide que te añadan otra vez.</p><p class="err" id="lvmsg" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Cancelar</button><button type="button" class="btn warn" data-leavego="${esc(f.id)}">Quitar de mis carpetas</button></div>`);return}dlg(`<h3>Eliminar ${esc(f.name)}</h3><p class="hint">Se borran todos sus viajes, fotos y documentos para todos los miembros. No se puede deshacer.</p><form id="fdelf" data-id="${esc(f.id)}"><label>Escribe «${esc(f.name)}» para confirmar<input type="text" name="confirm" required autocapitalize="none" spellcheck="false"></label><p class="err" id="fdelmsg" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Cancelar</button><button type="submit" class="btn warn">Eliminar para siempre</button></div></form>`);return}
+ const fd=e.target.closest('[data-fdel]');if(fd){const f=LIST.find(x=>x.id===fd.dataset.fdel);if(!f)return;if(!f.owner){dlg(`<h3>Quitar ${esc(f.name)}</h3><p class="hint">La carpeta desaparece de tu cuenta, pero no se borra: los demás miembros la siguen teniendo con todos sus viajes. Para volver a entrar, pide que te añadan otra vez.</p><p class="err" id="lvmsg" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Cancelar</button><button type="button" class="btn warn" data-leavego="${esc(f.id)}">Quitar de mis carpetas</button></div>`);return}const otros=(f.people||[]).filter(p=>p.uid!==ME).map(p=>p.name);dlg(`<h3>Eliminar ${esc(f.name)}</h3><p class="hint">Se borran todos sus viajes, fotos y documentos para todos los miembros. No se puede deshacer.</p><p id="fdelN" class="hint"></p>${otros.length?`<p class="hint"><span>También la pierden:</span> <b data-noi18n>${esc(otros.join(', '))}</b></p>`:''}<form id="fdelf" data-id="${esc(f.id)}"><label>Escribe «${esc(f.name)}» para confirmar<input type="text" name="confirm" required autocapitalize="none" spellcheck="false"></label><p class="err" id="fdelmsg" role="alert"></p><div class="row"><button type="button" class="btn alt" data-close>Cancelar</button><button type="submit" class="btn warn">Eliminar para siempre</button></div></form>`);cargarViajes().then(({L})=>{const n=L.filter(x=>x.f.id===f.id),e=$('#fdelN');if(e&&n.length)e.textContent=`${n.length===1?'1 viaje':n.length+' viajes'}: ${n.map(x=>x.t.name||T('Viaje')).join(', ')}`});return}
  const lg=e.target.closest('[data-leavego]');if(lg){lg.disabled=true;lg.textContent='Saliendo…';try{await W.leaveFolder(lg.dataset.leavego);$('#dlg').close();await paint()}catch(err){$('#lvmsg').textContent=err.message||String(err);lg.disabled=false;lg.textContent='Quitar de mis carpetas'}return}
  if(e.target.closest('[data-rec]')){recDlg(false);return}
  const sl=e.target.closest('[data-setlang]');if(sl){setLang(sl.dataset.setlang);return}

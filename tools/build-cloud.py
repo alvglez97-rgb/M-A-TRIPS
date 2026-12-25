@@ -83,9 +83,10 @@ rep("<button type=\"button\" class=\"tocb\" data-toc aria-label=\"Índice\">☰<
 rep("[[hasHoy?'hoy':'cal','Resumen'],['map','Mapa'],", "[[hasHoy?'hoy':'cal','Resumen'],['wx','Tiempo'],['map','Mapa'],")
 rep("['money','Presupuesto'],['cont','Contactos']", "['money','Presupuesto'],['split','Cuentas'],['cont','Contactos']")
 rep("['hoy','cal','map','see','stay','log','food','prep','docs','money','cont','pics','hist','info','tips'].includes(i)", "['hoy','cal','map','see','stay','log','food','prep','docs','money','split','cont','pics','hist','info','tips'].includes(i)||i==='wx'&&wxSpots(t).length>0")
-rep("/* ---------- events ---------- */", open(os.path.join(ROOT, 'tools', 'cloud-extras.js'), encoding='utf-8').read() + "\n/* ---------- events ---------- */")
+rep("/* ---------- events ---------- */", open(os.path.join(ROOT, 'tools', 'cloud-extras.js'), encoding='utf-8').read() + open(os.path.join(ROOT, 'tools', 'cloud-viaje.js'), encoding='utf-8').read() + "\n/* ---------- events ---------- */")
 rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-extras.css'), encoding='utf-8').read() + "</style>\n</head>")
-rep("const pic=(k,o)=>o.img?`<img src=\"${esc(IMG(o.img))}\" alt=\"\" loading=\"lazy\">`:artSVG(defArt(k,o));", "const pic=(k,o)=>o.img?`<img src=\"${esc(IMG(o.img))}\" alt=\"\" loading=\"lazy\">${o.imgBy?`<small class=\"wcr\">${esc(o.imgBy)}</small>`:''}`:artSVG(defArt(k,o));")
+rep("const pic=(k,o)=>o.img?`<img src=\"${esc(IMG(o.img))}\" alt=\"\" loading=\"lazy\">`:artSVG(defArt(k,o));", "const pic=(k,o)=>o.img?`<img src=\"${esc(IMG(o.img))}\" alt=\"\" loading=\"lazy\">${o.imgBy?`<small class=\"wcr\">${esc(o.imgBy)}</small>`:''}`:foldSVG(o.id);")
+rep("const pic=(k,o)=>o.img?", "const pic=(k,o)=>o.img&&fotoOK(o)?")
 rep('<figure class="stay-hero"><img src="${esc(IMG(im[0].id))}" alt="${esc(im[0].c||h.name)}">', '<figure class="stay-hero"><img src="${esc(IMG(im[0].id))}" alt="${esc(im[0].c||h.name)}">${h.imgBy&&im[0].id===h.img?`<small class="wcr">${esc(h.imgBy)}</small>`:\'\'}')
 rep("data.img=a.id}catch(err){toast('La foto no se pudo subir.')}", "data.img=a.id;data.imgBy='';data.imgSrc=''}catch(err){toast('La foto no se pudo subir.')}")
 # cabecera con iconos en vez de cajas
@@ -276,7 +277,24 @@ rep("</style>\n</head>", """.wfsd{border:0;border-radius:22px;padding:0;width:mi
 i=s.index('<style>');j=s.index('</style>',i);css=s[i:j].split('\n')
 css=[l if l.startswith('.pg') else re.sub(r'''(["'])(?:Cormorant Garamond|Instrument Sans)\1[^;}!]*''','"DM Sans",system-ui,sans-serif',l) for l in css]
 s=s[:i]+'\n'.join(css)+s[j:]
-rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-theme.css'), encoding='utf-8').read() + "</style>\n</head>")
+rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-theme.css'), encoding='utf-8').read() + open(os.path.join(ROOT, 'tools', 'cloud-viaje.css'), encoding='utf-8').read() + "</style>\n</head>")
+# textos: tocar enseña, no edita; y las frases no son siempre ticas
+rep("<h3 style=\"margin-top:36px\">Habla como un tico</h3>", "<h3 style=\"margin-top:36px\">${/costa rica/i.test(t.name)?'Habla como un tico':'Frases para el viaje'}</h3>")
+rep("Lo que conviene tener en cuenta. Edítalo desde “Editar datos del viaje”.", "Lo que conviene tener en cuenta.")
+rep("</span>${esc(o.title)}</span>${tag(o.st)}<span class=\"s\">${esc(o.brief??o.sub)}</span>", "</span>${esc(o.title)}</span>${tag(o.st)}<span class=\"s\">${esc(o.brief??o.sub)}</span>${o.k==='restaurants'?pedirTop(o.o):''}")
+rep("<span class=\"meta\">${esc(r.city||'')}${r.date?' · '+esc(fmt(r.date))+(r.time?' '+esc(r.time):''):''}</span><span>${esc(r.notes||'')}</span>", "<span class=\"meta\">${esc(r.city||'')}${r.date?' · '+esc(fmt(r.date))+(r.time?' '+esc(r.time):''):''}</span>${pedirTop(r)||`<span>${esc(r.notes||'')}</span>`}")
+# el primer arranque limpia las notas de los enlaces de lectura
+rep("sub:[f.airline,f.arr&&'llega '+f.arr,f.conf", "sub:[f.airline,llegaTxt(f),f.conf")
+rep("brief:[f.airline,f.arr&&'llega '+f.arr]", "brief:[f.airline,llegaTxt(f)]")
+# calendario: la zona de cada hora; si no se sabe, hora flotante (sin Z), que el móvil enseña tal cual
+rep("const off=isFinite(+t.utcOffset)?+t.utcOffset:-6,now", "const now")
+rep("function utcStamp(date,time,off){", "function utcStamp(date,time,off){if(off===null)return utcStamp(date,time,0).slice(0,-1);")
+rep("+st.slice(11,13)+min));return x.toISOString().replace(/[-:]/g,'').replace(/\\.\\d+/,'')}", "+st.slice(11,13)+min));return x.toISOString().replace(/[-:]/g,'').replace(/\\.\\d+/,'').slice(0,/Z$/.test(st)?undefined:-1)}")
+rep("const fo=(TZ_OFF[(f.from||'').toUpperCase()]||(()=>off))(f.date);", "const fo=aeroOff(f.from,f.date)??offDe(t,f.date,f.dep);")
+rep("const plus=/\\+1/.test(f.arr)?1:0;const ad=iso(new Date(pd(f.date).getTime()+plus*864e5));const ao=(TZ_OFF[(f.to||'').toUpperCase()]||(()=>off))(ad);e=utcStamp(ad,f.arr.replace(/\\s*\\(.*\\)/,''),ao);if(e<=s)", "const ad=llegaEl(f),ao=aeroOff(f.to,ad)??tripOff(t);e=utcStamp(ad,f.arr.replace(/\\s*\\(.*\\)/,''),ao);if(e<=s||(fo===null)!==(ao===null))")
+rep("const s=utcStamp(v.date,v.time,off);", "const s=utcStamp(v.date,v.time,offDe(t,v.date,v.time));")
+rep("const s=utcStamp(r.date,r.time,off);", "const s=utcStamp(r.date,r.time,offDe(t,r.date,r.time));")
+rep("render();mstLoad();autoMe();", "render();mstLoad();autoMe();limpiaEnlaces();")
 # sin service worker ni copia local: los datos viven en Supabase
 s = re.sub(r"if\('serviceWorker'in navigator\)window\.addEventListener\('load'.*?\n", "", s, count=1)
 s = s.replace('<script>\n{', '<script src="../shared/lib/supabase.js"></script>\n<script>\n{', 1)

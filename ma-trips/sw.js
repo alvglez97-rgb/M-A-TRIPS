@@ -1,13 +1,12 @@
 /* ma-trips: guarda la carpeta entera en el móvil para usarla sin cobertura.
    La lista y la versión las escribe tools/publish.mjs en cada publicación. */
-const VERSION='c7e2a61587';
+const VERSION='d1f0b27e94';
 const PREFIX='wf-ma-trips-';
 const CORE=PREFIX+VERSION;
 const FONTS='wayfold-fonts';
 const FILES=[
  "./",
  "apple-touch-icon.png",
- "data/trips.json",
  "img/0024070f8d7e87f8c7b7e656890c4d3d.png",
  "img/02aa490b38c7943efe8a8bcd034288c9.jpg",
  "img/060300bdbe86937e775d2c2ef8a0cfdc.png",
