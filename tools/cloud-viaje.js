@@ -211,8 +211,8 @@ function duranteHTML(t){const ds=days(t),now=tripNow(t),td=iso(todayT(t)),di=ds.
  ${atajos(t,'durante')}${vienenHTML(t,true)}
  <div class="av-g av-he">${stopsHTML(t,td,true)}<div class="av-s av-tr">${trHTML(t)}${c$&&c$!=='EUR'?`<label class="nconv"><input type="number" inputmode="decimal" id="nowCv" placeholder="1000" aria-label="Importe en ${esc(c$)}"> ${esc(c$)} = <b id="nowCvO">–</b></label>`:''}${fr?`<div class="nfr"><span class="nlab">Frase del momento</span><b data-noi18n>${esc(fr[0])}</b><span>${esc(fr[1])}</span></div>`:''}</div></div>`}
 const ahoraHTML=t=>{const m=momento(t);return `<div class="wrap av ${m}">${m==='durante'&&!OFFS().now?duranteHTML(t):m==='despues'?despuesHTML(t):antesHTML(t)}</div>`};
-function nowPaint(){const el=$('#ahora'),t=T();if(!el||!t||VIEW!=='ahora')return;const v=($('#nowCv')||{}).value,ti=($('#trIn')||{}).value,to=($('#trOut')||{}).innerHTML,f=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:'';
- const h=ahoraHTML(t);if(el._h===h)return;el._h=h;el.innerHTML=h;if(v&&$('#nowCv')){$('#nowCv').value=v;nowCv()}if(ti&&$('#trIn'))$('#trIn').value=ti;if(to&&$('#trOut'))$('#trOut').innerHTML=to;if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true})}
+function nowPaint(){const el=$('#ahora'),t=T();if(!el||!t||VIEW!=='ahora')return;const v=($('#nowCv')||{}).value,f=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:'';
+ const h=ahoraHTML(t);if(el._h===h)return;el._h=h;el.innerHTML=h;if(v&&$('#nowCv')){$('#nowCv').value=v;nowCv()}if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true})}
 setInterval(()=>{if(!document.hidden&&VIEW==='ahora'&&!busy())nowPaint()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!busy())nowPaint()});
 document.addEventListener('change',e=>{if(e.target.matches('#ahora [data-lk]'))setTimeout(nowPaint,500)});

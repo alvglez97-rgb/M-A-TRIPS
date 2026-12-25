@@ -1,9 +1,9 @@
 /* Wayfold · cuentas, carpetas y viajes guardados en Supabase, cifrados en el navegador.
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=69';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=69';
-import { unir, igual } from './unir.js?v=69';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=70';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=70';
+import { unir, igual } from './unir.js?v=70';
 export { unir };
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
@@ -35,12 +35,17 @@ export const isOffline = () => offline;
 /* ---------- sesión ---------- */
 let cur = null;
 async function keep(s, remember) { cur = s; if (remember) await tx('readwrite', st => st.put({ name: s.name, uid: s.uid, pub: s.pub, priv: s.priv, id: s.id }, 'cloud')).catch(() => {}) }
-export async function signup(name, pw, contacto, ficha) {
+/* inv: el id de la invitación. Sin una vigente, el servidor no crea el usuario (supabase/alta-invitacion.sql). */
+export async function signup(name, pw, contacto, ficha, inv) {
   if (!ready) throw err('Wayfold aún no está conectado a su base de datos.', 'offline');
   if (normUser(name).length < 3) throw err('El usuario necesita al menos 3 letras.', 'short');
+  if (!inv) throw err('Para crear tu usuario necesitas una invitación.', 'invite');
   const u = await makeUser(name, pw);
   const apw = await authPw(name, pw);
-  const { error: e0 } = await sb.rpc('wayfold_signup', { u: u.uid, pw: apw });
+  let { error: e0 } = await sb.rpc('wayfold_signup', { u: u.uid, pw: apw, inv });
+  /* mientras no se haya pegado alta-invitacion.sql, el servidor solo conoce el alta de antes */
+  if (e0 && e0.code === 'PGRST202') ({ error: e0 } = await sb.rpc('wayfold_signup', { u: u.uid, pw: apw }));
+  if (e0 && /invitaci/.test(e0.message)) throw err('La invitación ha caducado o ya no existe. Pide otra a quien te la mandó.', 'invite');
   if (e0) throw err(e0.code === '23505' || /existe/.test(e0.message) ? 'Ese usuario ya existe. Elige otro nombre.' : 'No se pudo crear: ' + e0.message, 'signup');
   const { data, error } = await sb.auth.signInWithPassword({ email: email(u.uid), password: apw });
   if (error) throw err('Usuario creado, pero no se pudo entrar: ' + error.message, 'signup');
@@ -420,13 +425,15 @@ export async function invites(id) { const { data } = await sb.from('invites').se
 export async function revokeInvite(inv) { const { error } = await sb.from('invites').delete().eq('id', inv); if (error) throw err('No se pudo anular: ' + error.message, 'net') }
 export async function joinInvite(inv, k) {
   const s = await session(); if (!s) throw err('Sin sesión', 'no-session');
-  const { data } = await sb.rpc('invite_get', { i: inv });
+  const sinRed = () => err('No hay conexión. Tu invitación sigue aquí: vuelve a intentarlo.', 'net');
+  const { data, error: e0 } = await sb.rpc('invite_get', { i: inv });
+  if (e0) throw isNetErr(e0) ? sinRed() : err('No se pudo abrir la invitación: ' + e0.message, 'net');
   const row = Array.isArray(data) ? data[0] : data;
   if (!row) throw err('La invitación ha caducado o ya no existe. Pide otra a quien te la mandó.', 'expired');
   let raw; try { raw = await decWith(await aes(unb64u(k)), unb64(row.key)) } catch (e) { throw err('El enlace está incompleto. Ábrelo entero, tal y como te lo mandaron.', 'bad-link') }
   const m = await memberRow(raw, row.folder_id, s);
   const { error } = await sb.rpc('wayfold_join', { i: inv, epk: m.epk, salt: m.salt, k: m.key });
-  if (error) throw err('No se pudo entrar en la carpeta: ' + error.message, 'net');
+  if (error) throw isNetErr(error) ? sinRed() : err('No se pudo entrar en la carpeta: ' + error.message, 'net');
   keys.delete(row.folder_id);
   const f = await folder(row.folder_id);
   if (!(f.people || []).some(x => x.uid === s.uid)) {

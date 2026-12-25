@@ -15,8 +15,8 @@
 <title>Wayfold</title>
 <meta name="description" content="Wayfold: carpetas de viaje privadas para organizar y compartir tus viajes con quien viaja contigo.">
 <link rel="preload" href="shared/fuentes/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="shared/wayfold.css?v=69">
-<link rel="stylesheet" href="shared/inicio.css?v=69">
+<link rel="stylesheet" href="shared/wayfold.css?v=70">
+<link rel="stylesheet" href="shared/inicio.css?v=70">
 <style>
 body{min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;padding-bottom:48px}
@@ -217,18 +217,18 @@ body:not(.tr) .ioshint,body.solo .ioshint{display:none}.ioshint{display:flex;gap
  <a href="#perfil" data-nav="perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/></svg><span>Ajustes</span></a>
 </div></nav>
 <footer class="ft"><div class="wrap"><span>Wayfold</span><a href="privacidad/">Privacidad</a><button type="button" class="txt" data-lang>English</button><p class="firma" data-noi18n lang="en">Good things happen within the Fold.</p></div></footer>
-<script src="shared/i18n.js?v=69"></script>
-<script src="shared/lib/supabase.js?v=69"></script>
+<script src="shared/i18n.js?v=70"></script>
+<script src="shared/lib/supabase.js?v=70"></script>
 <script type="module">
-import * as W from './shared/wayfold.js?v=69';
-import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=69';
-import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=69';
-import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=69';
-import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=69';
-import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=69';
+import * as W from './shared/wayfold.js?v=70';
+import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=70';
+import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=70';
+import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=70';
+import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=70';
+import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=70';
 const $=q=>document.querySelector(q);
 /* Versión nueva: se mira al abrir y al volver a una pestaña que se quedó abierta. No recarga si se está escribiendo. */
-(()=>{const B='p69',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
+(()=>{const B='p70',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(!m||m[1]===B||sessionStorage.getItem(k)===m[1])return;
   if(document.querySelector('#dlg[open]')||FORMV()||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){ult=0;return}sessionStorage.setItem(k,m[1]);location.reload()}).catch(()=>{})};
  document.addEventListener('visibilitychange',mira);addEventListener('pageshow',mira);setTimeout(mira,0)})();
@@ -245,7 +245,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#mnB'))menu($('#mnP')
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#mnP').hidden){menu(false);$('#mnB').focus()}});
 
 function loginHTML(msg){return `<section class="lg2"><div class="tx" aria-hidden="true"><img src="shared/marca/mapa-blanco.svg" alt=""></div><div><h1>Entra en Wayfold</h1>
-<form id="lf" autocomplete="on"><label class="f">Usuario<input type="text" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">Contraseña<input type="password" name="pw" required autocomplete="current-password"></label><p class="err" id="lmsg" role="alert">${esc(msg||'')}</p><button type="submit" class="btn">Entrar</button></form><div class="alt"><p>¿Aún no tienes usuario? <a href="crear/">Créalo aquí</a></p><button type="button" class="txt" id="forgot">¿Olvidaste la contraseña?</button></div></div></section>`}
+<form id="lf" autocomplete="on"><label class="f">Usuario<input type="text" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">Contraseña<input type="password" name="pw" required autocomplete="current-password"></label><p class="err" id="lmsg" role="alert">${esc(msg||'')}</p><button type="submit" class="btn">Entrar</button></form><div class="alt"><p>¿Te han invitado? <a href="crear/">Crea tu usuario</a></p><button type="button" class="txt" id="forgot">¿Olvidaste la contraseña?</button></div></div></section>`}
 function recoverHTML(){return `<section class="lg2"><div class="tx" aria-hidden="true"><img src="shared/marca/mapa-blanco.svg" alt=""></div><div><h1>Recupera tu cuenta</h1><p class="hint">Con el código de recuperación que guardaste al crear tu usuario puedes poner una contraseña nueva. No se pierde nada.</p>
 <form id="rf" autocomplete="on"><label class="f">Usuario<input type="text" name="user" required autocomplete="username" autocapitalize="none" spellcheck="false"></label><label class="f">Código de recuperación<input type="text" name="code" required autocapitalize="characters" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX"></label><label class="f">Contraseña nueva<input type="password" name="pw" required minlength="10" autocomplete="new-password"></label><p class="err" id="rmsg" role="alert"></p><button type="submit" class="btn">Poner contraseña nueva</button></form><button type="button" class="txt" id="back">← Volver a entrar</button></div></section>`}
 
@@ -333,7 +333,7 @@ async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURICom
  if(!all.length){n.outerHTML=`<div class="empty"><p>Cuando crees viajes en tus carpetas, los verás aquí.</p><a class="btn" href="#travel">Ver mis carpetas</a></div>`;return}
  if(!bad)n.remove();
  $('#me').insertAdjacentHTML('beforeend',`<div class="mp" id="mp" role="region" aria-label="Mapa de tus viajes"></div><ul class="tl">${all.map(x=>`<li><a href="${url(x)}" style="--c:${col(x.f)}"><i></i><span data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><small>${esc([x.f.name,dstr(x.t),x.p?'':T('Sin ubicación en el mapa')].filter(Boolean).join(' · '))}</small></span>${I(ICO.ar)}</a></li>`).join('')}</ul>`);
- const {mountMap}=await import('./shared/map.js?v=69');if(!$('#mp'))return;
+ const {mountMap}=await import('./shared/map.js?v=70');if(!$('#mp'))return;
  mountMap($('#mp'),all.filter(x=>x.p).map(x=>({lat:x.p[0],lng:x.p[1],html:`<a href="${url(x)}" style="--c:${col(x.f)}" data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><i></i></a>`})))}
 
 /* ---------- portal de entrada ----------
@@ -518,9 +518,10 @@ const APHTML={
 async function perfilHTML(k){const c=await APHTML[k]();return `<div class="pf" data-ap="${k}">${k?volverHTML:''}<div class="vh"><h1>${k?APART[k][0]:'Ajustes'}</h1></div>${offHTML()}${c}</div>`}
 async function perfilView(tk,k){let h;try{h=await perfilHTML(k)}catch(e){h=`<div class="vh"><h1>Ajustes</h1></div><p class="note">No se han podido abrir los ajustes. Recarga la página.</p><p class="err">${esc(e.message||e)}</p>`}if(tk!==PAINT)return;$('#me').innerHTML=h;misFotos();if(IRA){const x=$(IRA);IRA='';if(x)x.scrollIntoView()}}
 /* Invitación por enlace: ?unirse=<id>#k=<clave>. Si aún no hay sesión, se guarda y se usa al entrar. */
-async function joinPending(){const p=JSON.parse(sessionStorage.getItem('wf-invite')||'null');if(!p)return false;sessionStorage.removeItem('wf-invite');
+let JOINKO=false; // si falla la conexión, la invitación se conserva y se puede reintentar
+async function joinPending(){const p=JSON.parse(sessionStorage.getItem('wf-invite')||'null');if(!p||JOINKO)return false;
  $('#me').innerHTML='<p class="note">Entrando en la carpeta…</p>';
- try{const fid=await W.joinInvite(p.i,p.k);location.href='f/?c='+fid;return true}catch(e){$('#me').innerHTML=`<p class="note">${esc(e.message||e)}</p><p><a href="./#travel">Ver mis carpetas</a></p>`;return true}}
+ try{const fid=await W.joinInvite(p.i,p.k);sessionStorage.removeItem('wf-invite');location.href='f/?c='+fid;return true}catch(e){const red=e.code!=='expired'&&e.code!=='bad-link';if(red)JOINKO=true;else sessionStorage.removeItem('wf-invite');$('#me').innerHTML=`<p class="note">${esc(e.message||e)}</p>${red?'<p><button type="button" class="btn" onclick="location.reload()">Reintentar</button></p>':''}<p><a href="./#travel">Ver mis carpetas</a></p>`;return true}}
 document.addEventListener('click',async e=>{
  if(e.target.closest('[data-out]')){menu(false);await W.logout();LIST=[];TRIPS=null;USERS=[];GEST=null;$('#mnU').hidden=true;olvidar();$('#clAv').textContent='';history.replaceState(null,'',location.pathname);paint();return}
  if(e.target.id==='forgot'){$('#me').innerHTML=recoverHTML();$('#rf').user.focus();return}

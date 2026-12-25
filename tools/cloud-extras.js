@@ -565,7 +565,7 @@ document.addEventListener('click',async e=>{const a=e.target.closest('[data-sxas
  const txt=`${pName(from)}, para cerrar las cuentas de ${t&&t.name||'el viaje'} te toca pagar ${money(+m,'EUR')} a ${pName(to)}. 💸`;
  try{if(navigator.share)await navigator.share({text:txt});else{await navigator.clipboard.writeText(txt);toast('Mensaje copiado.')}}catch(x){}});
 
-/* ---------- «Ahora»: idioma del destino, tarjeta para el taxista, sitios de cada día y traductor ---------- */
+/* ---------- «Ahora»: idioma del destino, tarjeta para el taxista, sitios de cada día y enlace para traducir ---------- */
 const NAT=[
  ['es',/costa rica|m[eé]xico|canc[uú]n|tulum|argentina|buenos aires|chile\b|per[uú]\b|cusco|colombia|cartagena|bogot[aá]|ecuador|gal[aá]pagos|uruguay|cuba|la habana|panam[aá]|guatemala|rep[uú]blica dominicana|punta cana|espa[ñn]a|sevilla|barcelona|madrid|mallorca|menorca|ibiza|canarias|tenerife/,'español','','','es-ES'],
  ['ja',/jap[oó]n|japan|tokio|tokyo|kioto|kyoto|osaka|hokkaido|niseko|sapporo|hiroshima|\bnara\b|okinawa|hakone|nagoya/,'japonés','この住所までお願いします','ありがとう','ja-JP'],
@@ -591,22 +591,14 @@ function natOf(t){if(!t)return null;if(t.lang&&NAT.find(x=>x[0]===t.lang))return
 function stopsOf(t,d){return ((t.dayPlaces||{})[d]||[]).map(([k,id])=>{const o=(t[k]||[]).find(x=>x.id===id);return o?{k,o}:null}).filter(Boolean)}
 function stopsHTML(t,hd,inTrip){const L=stopsOf(t,hd);const go=o=>{const u=typeof mapsFor==='function'?mapsFor(t,o):'';return u?`<a class="nbtn" href="${esc(u)}" target="_blank" rel="noopener">Cómo llegar ›</a>`:''};
  return `<div class="nstops"><span class="nlab">${inTrip?'Hoy vamos a':'El primer día vamos a'}</span>${L.map(({k,o})=>`<div class="nstop"><b>${k==='restaurants'?'🍽️':k==='hotels'?'🏨':'📍'} ${esc(o.name)}</b><div class="nrow">${go(o)}<button type="button" class="nbtn" data-dest="${k}|${esc(o.id)}">Enseñar destino</button>${ADM()?`<button type="button" class="nbtn nx" data-dpx="${k}|${esc(o.id)}" aria-label="Quitar">×</button>`:''}</div></div>`).join('')}${ADM()?`<button type="button" class="nbtn nadd" data-dpadd="${hd}">+ ${L.length?'Otro sitio':'Elegir los sitios de hoy'}</button>`:L.length?'':'<p class="meta">Todavía no hay sitios elegidos.</p>'}</div>`}
-function trHTML(t){const L=natOf(t);if(!L||L[0]==='es')return '';return `<div class="ntr"><span class="nlab">Traductor · español → ${esc(L[2])}</span><div class="nrow"><input id="trIn" type="text" placeholder="Escribe en español" aria-label="Texto en español" enterkeyhint="go"><button type="button" class="nbtn" data-tr>Traducir</button></div><div id="trOut" aria-live="polite"></div></div>`}
-async function trGo(){const t=T(),L=natOf(t),i=$('#trIn'),o=$('#trOut');if(!L||!i||!o||!i.value.trim())return;const q=i.value.trim();o.innerHTML='<p class="nsub">Traduciendo…</p>';
- const gt=`https://translate.google.com/?sl=es&tl=${L[0]==='zh'?'zh-CN':L[0]}&text=${encodeURIComponent(q)}&op=translate`;
- try{const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(q)}&langpair=es|${L[0]==='zh'?'zh-CN':L[0]}`);const j=await r.json();const x=j&&j.responseData&&j.responseData.translatedText;if(!x||/MYMEMORY WARNING|INVALID/i.test(x))throw 0;
-  o.innerHTML=`<b class="tr-res" lang="${L[0]}">${esc(x)}</b><div class="nrow"><button type="button" class="nbtn" data-trsay="${esc(L[5])}">🔊 Escuchar</button><button type="button" class="nbtn" data-trbig>Enseñar en grande</button><a class="nbtn" href="${esc(gt)}" target="_blank" rel="noopener">Google Translate ›</a></div>`}
- catch(e){o.innerHTML=`<p class="nsub">No se pudo traducir aquí. <a class="nbtn" href="${esc(gt)}" target="_blank" rel="noopener">Abrir en Google Translate ›</a></p>`}}
+/* Sin traductor propio: enviaba lo escrito a un servicio externo. El enlace abre Google Translate con los idiomas puestos y sin ningún texto. */
+function trHTML(t){const L=natOf(t);if(!L||L[0]==='es')return '';return `<div class="ntr"><span class="nlab">Traducir · español → ${esc(L[2])}</span><div class="nrow"><a class="nbtn" href="https://translate.google.com/?sl=es&tl=${L[0]==='zh'?'zh-CN':L[0]}&op=translate" target="_blank" rel="noopener">Abrir Google Translate ›</a></div><p class="nsub">Se abre fuera de Wayfold. Lo que escribas allí lo recibe Google.</p></div>`}
 let dpD=null;
 function dpOpen(d){const t=T();if(!t)return;const cur=new Set(((t.dayPlaces||{})[d]||[]).map(x=>x.join('|')));const all=[...(t.places||[]).filter(p=>!isAirport(p)).map(o=>['places',o]),...(t.restaurants||[]).map(o=>['restaurants',o]),...(t.hotels||[]).map(o=>['hotels',o])];
  const h=`<h3>Sitios del ${esc(fmt(d))}</h3><p class="meta">Marca a dónde vais ese día. Saldrán en «Ahora» con el botón para el taxista.</p><div class="dp-l">${all.map(([k,o])=>`<label class="wfs-sw"><input type="checkbox" data-dp="${k}|${esc(o.id)}" data-day="${d}"${cur.has(k+'|'+o.id)?' checked':''}><span><b>${k==='restaurants'?'🍽️':k==='hotels'?'🏨':'📍'} ${esc(o.name)}</b>${o.city?`<small>${esc(o.city)}</small>`:''}</span></label>`).join('')||'<p class="meta">Añade antes lugares o restaurantes al viaje.</p>'}</div><div class="first-b" style="margin-top:14px"><button type="button" class="btn" data-dclose>Hecho</button></div>`;
  wfDlg(h)}
 document.addEventListener('click',e=>{const a=e.target.closest('[data-dpadd]');if(a){dpOpen(a.dataset.dpadd);return}
- const x=e.target.closest('[data-dpx]');if(x){const t=T(),td=iso(todayT(t)),ds=days(t),d=ds.includes(td)?td:ds[0];t.dayPlaces=t.dayPlaces||{};t.dayPlaces[d]=(t.dayPlaces[d]||[]).filter(p=>p.join('|')!==x.dataset.dpx);save(t);nowPaint();return}
- if(e.target.closest('[data-tr]')){trGo();return}
- const sy=e.target.closest('[data-trsay]');if(sy){try{const u=new SpeechSynthesisUtterance(($('.tr-res')||{}).textContent||'');u.lang=sy.dataset.trsay;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(x){}return}
- if(e.target.closest('[data-trbig]')){const r=$('.tr-res');if(!r)return;tarjeta(`<b lang="${r.lang}">${esc(r.textContent)}</b>`)}});
-document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='trIn'){e.preventDefault();trGo()}});
+ const x=e.target.closest('[data-dpx]');if(x){const t=T(),td=iso(todayT(t)),ds=days(t),d=ds.includes(td)?td:ds[0];t.dayPlaces=t.dayPlaces||{};t.dayPlaces[d]=(t.dayPlaces[d]||[]).filter(p=>p.join('|')!==x.dataset.dpx);save(t);nowPaint();return}});
 document.addEventListener('change',e=>{const c=e.target.closest('[data-dp]');if(!c)return;const t=T(),d=c.dataset.day,v=c.dataset.dp.split('|');t.dayPlaces=t.dayPlaces||{};const L=(t.dayPlaces[d]||[]).filter(p=>p.join('|')!==c.dataset.dp);if(c.checked)L.push(v);t.dayPlaces[d]=L;save(t);nowPaint()});
 
 /* ---------- portada de la carpeta (shared/cover.js) ---------- */

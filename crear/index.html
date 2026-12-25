@@ -8,7 +8,7 @@
 <link rel="alternate icon" type="image/png" sizes="32x32" href="../portal/favicon-32.png">
 <link rel="apple-touch-icon" href="../portal/apple-touch-icon.png">
 <title>Crear tu usuario · Wayfold</title>
-<link rel="stylesheet" href="../shared/wayfold.css?v=69">
+<link rel="stylesheet" href="../shared/wayfold.css?v=70">
 <style>
 form{display:grid;gap:22px;margin-top:28px}
 .meter{display:block;height:4px;border-radius:2px;background:var(--line);overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--bad);transition:width .2s}
@@ -23,10 +23,16 @@ form .btn{min-height:56px}form .err:empty{min-height:0}
 <main class="page">
  <div id="intro"><h1>Crear usuario</h1>
  <p class="hint">Elige tu nombre de usuario y una contraseña. Tu contraseña no sale de este dispositivo: nadie más la ve, tampoco quien gestiona Wayfold. Tu nombre de usuario y los datos que pongas aquí sí los ve quien gestiona Wayfold.</p></div>
+ <section id="noinv" class="step" hidden>
+  <h1>Wayfold es por invitación</h1>
+  <p>Pide un enlace de invitación a quien ya tenga una carpeta en Wayfold y ábrelo en este dispositivo.</p>
+  <form id="invf"><label class="f">¿Ya tienes el enlace? Pégalo aquí<input type="text" inputmode="url" name="link" required autocomplete="off" autocapitalize="none" spellcheck="false"></label><p class="err" id="invmsg" role="alert"></p><button class="btn" type="submit">Continuar</button></form>
+  <p><a href="../">Ya tengo usuario</a></p>
+ </section>
  <section id="step1">
   <form id="f" autocomplete="on">
    <label class="f">Nombre de usuario<small>Por ejemplo tu nombre. Da igual mayúsculas o minúsculas.</small><input type="text" name="username" required maxlength="40" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="laura"></label>
-   <label class="f">Correo<small>Para que te lleguen alertas y noticias de Wayfold. No sirve para entrar ni para recuperar la contraseña.</small><input type="email" name="email" required maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
+   <label class="f">Correo (opcional)<small>Para que te lleguen alertas y noticias de Wayfold. No sirve para entrar ni para recuperar la contraseña.</small><input type="email" name="email" maxlength="254" autocomplete="email" autocapitalize="none" spellcheck="false"></label>
    <div id="perm"></div>
    <div id="ficha" style="display:grid;gap:22px"></div>
    <label class="f">Contraseña<small>Al menos 10 caracteres. Mejor una frase que recuerdes.</small><input type="password" name="pw" required minlength="10" autocomplete="new-password"><span class="meter" aria-hidden="true"><i id="meter"></i></span></label>
@@ -46,21 +52,29 @@ form .btn{min-height:56px}form .err:empty{min-height:0}
   <div class="row"><button class="btn" type="button" id="go" disabled>Entrar en Wayfold</button></div>
  </section>
 </main>
-<script src="../shared/lib/supabase.js?v=69"></script>
+<script src="../shared/lib/supabase.js?v=70"></script>
 <script type="module">
-import * as W from '../shared/wayfold.js?v=69';
-import { permisosHTML } from '../shared/perfil.js?v=69';
-import { camposHTML, leerCampos } from '../shared/usuarios.js?v=69';
+import * as W from '../shared/wayfold.js?v=70';
+import { permisosHTML } from '../shared/perfil.js?v=70';
+import { camposHTML, leerCampos } from '../shared/usuarios.js?v=70';
 const $=s=>document.querySelector(s),f=$('#f');
 let CODE='',USER='';
+/* Solo se crea usuario con una invitación a una carpeta. La guarda index.html al abrir el enlace; el servidor la comprueba. */
+const invit=()=>{try{return JSON.parse(sessionStorage.getItem('wf-invite')||'null')}catch(e){return null}};
+const conInv=()=>{const ok=!!invit();$('#noinv').hidden=ok;$('#intro').hidden=$('#step1').hidden=!ok};
+$('#invf').onsubmit=e=>{e.preventDefault();let i='',k='';try{const u=new URL(e.target.link.value.trim());i=u.searchParams.get('unirse')||'';k=new URLSearchParams(u.hash.slice(1)).get('k')||''}catch(x){}
+ if(!/^[0-9a-f-]{36}$/i.test(i)||!k){$('#invmsg').textContent='El enlace está incompleto. Ábrelo entero, tal y como te lo mandaron.';return}
+ sessionStorage.setItem('wf-invite',JSON.stringify({i,k}));conInv();window.scrollTo(0,0)};
+conInv();
 $('#perm').innerHTML=permisosHTML();$('#ficha').innerHTML=camposHTML();
 f.pw.addEventListener('input',()=>{const v=f.pw.value,s=Math.min(1,(v.length/18)*(/[^a-z]/i.test(v)||/\s/.test(v)?1.15:1));const m=$('#meter');m.style.width=s*100+'%';m.style.background=s>=.85?'#10444B':s>=.55?'#893C21':'#A32A1C'});
 f.addEventListener('submit',async e=>{e.preventDefault();const msg=$('#msg');msg.textContent='';
  if(f.pw.value!==f.pw2.value){msg.textContent='Las dos contraseñas no coinciden.';return}
  if(!(window.crypto&&crypto.subtle)){msg.textContent='Este navegador no puede crear usuarios. Prueba con Safari o Chrome actualizados.';return}
+ if(!f.email.value.trim()&&(f.alertas.checked||f.noticias.checked)){msg.textContent='Para recibir alertas o noticias, escribe tu correo.';f.email.focus();return}
  const b=f.querySelector('button');b.disabled=true;b.textContent='Creando tu usuario…';
- try{await W.signup(f.username.value,f.pw.value,{email:f.email.value,alertas:f.alertas.checked,noticias:f.noticias.checked},leerCampos(f));USER=f.username.value.trim();const s=await W.session();if(s)localStorage.setItem('wf-nuevo',s.uid)}
- catch(err){msg.textContent=err.message||String(err);b.disabled=false;b.textContent='Crear mi usuario';return}
+ try{await W.signup(f.username.value,f.pw.value,f.email.value.trim()?{email:f.email.value,alertas:f.alertas.checked,noticias:f.noticias.checked}:null,leerCampos(f),(invit()||{}).i);USER=f.username.value.trim();const s=await W.session();if(s)localStorage.setItem('wf-nuevo',s.uid)}
+ catch(err){if(err.code==='invite'){sessionStorage.removeItem('wf-invite');conInv();$('#invmsg').textContent=err.message}msg.textContent=err.message||String(err);b.disabled=false;b.textContent='Crear mi usuario';return}
  b.textContent='Preparando tu código…';
  try{CODE=await W.setRecovery(f.pw.value)}catch(err){location.href='../';return}
  $('#step1').hidden=$('#intro').hidden=true;$('#step2').hidden=false;$('#code').textContent=CODE;window.scrollTo(0,0)});
@@ -69,6 +83,6 @@ $('#dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjec
 $('#saved').onchange=e=>{$('#go').disabled=!e.target.checked};
 $('#go').onclick=()=>{location.href='../'};
 </script>
-<script src="../shared/i18n.js?v=69" defer></script>
+<script src="../shared/i18n.js?v=70" defer></script>
 </body>
 </html>
