@@ -6,7 +6,7 @@ export const MAX_PEGATINAS = 40;
 
 /* ---------- correo ---------- */
 export const permisosHTML = (c = {}) => `<fieldset class="perm"><legend>¿Qué quieres recibir?</legend>
-<label class="chk"><input type="checkbox" name="alertas"${c.alertas ? ' checked' : ''}><span>Alertas sobre tu cuenta y el servicio, como cuando te añaden a una carpeta</span></label>
+<label class="chk"><input type="checkbox" name="alertas"${c.alertas ? ' checked' : ''}><span>Alertas sobre tu cuenta y el servicio</span></label>
 <label class="chk"><input type="checkbox" name="noticias"${c.noticias ? ' checked' : ''}><span>Noticias y novedades de Wayfold</span></label></fieldset>`;
 /* st: 'ok' · 'falta' (la base de datos aún no tiene las tablas) · 'red' */
 const aviso = st => `<p class="hint">${st === 'falta' ? 'Todavía no está disponible. Vuelve en un rato.' : 'No se ha podido cargar. Vuelve a intentarlo cuando tengas conexión.'}</p>`;
