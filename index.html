@@ -15,8 +15,8 @@
 <title>Wayfold</title>
 <meta name="description" content="Wayfold: carpetas de viaje privadas para organizar y compartir tus viajes con quien viaja contigo.">
 <link rel="preload" href="shared/fuentes/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="shared/wayfold.css?v=44">
-<link rel="stylesheet" href="shared/inicio.css?v=44">
+<link rel="stylesheet" href="shared/wayfold.css?v=45">
+<link rel="stylesheet" href="shared/inicio.css?v=45">
 <style>
 body{min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;padding-bottom:48px}
@@ -176,7 +176,7 @@ dialog#dlg::backdrop{background:#15202280}
 .inv{display:grid;gap:12px}
 .invs li{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px;padding:6px 0}
 .code{font:700 20px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.05em;border:1px solid var(--campo);border-radius:6px;padding:16px;text-align:center;user-select:all;-webkit-user-select:all;word-break:break-all}
-.ioshint{position:fixed;left:12px;right:12px;bottom:calc(88px + env(safe-area-inset-bottom));z-index:40;display:flex;gap:8px;align-items:flex-start;background:var(--tinta);color:#fff;border-radius:6px;padding:14px 8px 14px 16px;max-width:560px;margin:auto}.ioshint p{margin:0;font-size:14px;flex:1}.ioshint .ibt{margin:-6px 0}.ioshint .ibt:hover{background:#fff2}
+body:not(.tr) .ioshint,body.solo .ioshint{display:none}.ioshint{display:flex;gap:8px;align-items:flex-start;background:var(--tinta);color:#fff;border-radius:6px;padding:14px 8px 14px 16px;width:min(560px,100% - 32px);margin:32px auto 0}.ioshint p{margin:0;font-size:14px;flex:1}.ioshint .ibt{margin:-6px 0}.ioshint .ibt:hover{background:#fff2}
 </style>
 </head>
 <body>
@@ -208,18 +208,18 @@ dialog#dlg::backdrop{background:#15202280}
  <a href="#perfil" data-nav="perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/></svg><span>Ajustes</span></a>
 </div></nav>
 <footer class="ft"><div class="wrap"><span>Wayfold</span><a href="privacidad/">Privacidad</a><button type="button" class="txt" data-lang>English</button><p class="firma" data-noi18n lang="en">Good things happen within the Fold.</p></div></footer>
-<script src="shared/i18n.js?v=44"></script>
-<script src="shared/lib/supabase.js?v=44"></script>
+<script src="shared/i18n.js?v=45"></script>
+<script src="shared/lib/supabase.js?v=45"></script>
 <script type="module">
-import * as W from './shared/wayfold.js?v=44';
-import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=44';
-import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=44';
-import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=44';
-import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=44';
-import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=44';
+import * as W from './shared/wayfold.js?v=45';
+import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=45';
+import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=45';
+import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=45';
+import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=45';
+import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=45';
 const $=q=>document.querySelector(q);
 /* Versión nueva: se mira al abrir y al volver a una pestaña que se quedó abierta. No recarga si se está escribiendo. */
-(()=>{const B='p44',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
+(()=>{const B='p45',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(!m||m[1]===B||sessionStorage.getItem(k)===m[1])return;
   if(document.querySelector('#dlg[open]')||FORMV()||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){ult=0;return}sessionStorage.setItem(k,m[1]);location.reload()}).catch(()=>{})};
  document.addEventListener('visibilitychange',mira);addEventListener('pageshow',mira);setTimeout(mira,0)})();
@@ -316,7 +316,7 @@ async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURICom
  if(!all.length){n.outerHTML=`<div class="empty"><p>Cuando crees viajes en tus carpetas, los verás aquí.</p><a class="btn" href="#travel">Ver mis carpetas</a></div>`;return}
  if(!bad)n.remove();
  $('#me').insertAdjacentHTML('beforeend',`<div class="mp" id="mp" role="region" aria-label="Mapa de tus viajes"></div><ul class="tl">${all.map(x=>`<li><a href="${url(x)}" style="--c:${col(x.f)}"><i></i><span data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><small>${esc([x.f.name,dstr(x.t),x.p?'':T('Sin ubicación en el mapa')].filter(Boolean).join(' · '))}</small></span>${I(ICO.ar)}</a></li>`).join('')}</ul>`);
- const {mountMap}=await import('./shared/map.js?v=44');if(!$('#mp'))return;
+ const {mountMap}=await import('./shared/map.js?v=45');if(!$('#mp'))return;
  mountMap($('#mp'),all.filter(x=>x.p).map(x=>({lat:x.p[0],lng:x.p[1],html:`<a href="${url(x)}" style="--c:${col(x.f)}" data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><i></i></a>`})))}
 
 /* ---------- portal de entrada ----------
@@ -382,7 +382,10 @@ document.addEventListener('submit',async e=>{
 });
 document.addEventListener('change',e=>{const p=e.target.closest('[data-pref]');if(p)localStorage.setItem('wf-pref-'+p.dataset.pref,p.checked?'on':'off')});
 document.addEventListener('change',async e=>{const a=e.target.closest('[data-al]');if(!a)return;const v=a.value.trim();if(!v)return;$('#mfmsg').textContent='Guardando…';try{await W.renameMember(a.dataset.f,+a.dataset.al,v);LIST=await W.folders();$('#mfmsg').textContent='Alias guardado.'}catch(err){$('#mfmsg').textContent=err.message||String(err)}});
-function dlg(html){let d=$('#dlg');if(!d){d=document.createElement('dialog');d.id='dlg';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-close]'))d.close()})}d.innerHTML=`<div class="dlg-in">${html}</div>`;if(!d.open)d.showModal();return d}
+/* Con algo escrito, tocar fuera del diálogo no lo cierra */
+function sinGuardar(d){const f=[...d.querySelectorAll('form')].find(f=>[...f.elements].some(i=>/^(text|password|email|date)$/.test(i.type)&&!i.readOnly&&i.value!==i.defaultValue));if(!f)return false;
+ let p=f.querySelector('.sinG');if(!p){p=document.createElement('p');p.className='err sinG';p.setAttribute('role','alert');f.append(p)}p.textContent=T('Tienes cambios sin guardar. Guarda o pulsa Cancelar.');p.scrollIntoView({block:'center'});return true}
+function dlg(html){let d=$('#dlg');if(!d){d=document.createElement('dialog');d.id='dlg';document.body.appendChild(d);d.addEventListener('click',e=>{if(e.target.closest('[data-close]')||e.target===d&&!sinGuardar(d))d.close()});d.addEventListener('cancel',e=>{if(sinGuardar(d))e.preventDefault()})}d.innerHTML=`<div class="dlg-in">${html}</div>`;if(!d.open)d.showModal();return d}
 function manage(id){const f=LIST.find(x=>x.id===id);if(!f)return;if(!f.owner){dlg(`<h3>Miembros de ${esc(f.name)}</h3><p class="hint">Solo quien creó la carpeta puede añadir o quitar miembros.</p><ul class="ppl">${(f.people||[]).map(p=>`<li><b>${esc(p.name)}</b><small>${p.uid===ME?'tú':p.uid?'@'+esc(p.user||p.name):'sin usuario'}</small></li>`).join('')}</ul><div class="row"><button type="button" class="btn" data-close>Cerrar</button></div>`);return}
  dlg(`<h3>Miembros de ${esc(f.name)}</h3><p class="hint">El alias es el nombre que sale en los viajes. Tócalo para cambiarlo.</p><ul class="ppl">${(f.people||[]).map((p,i)=>`<li><input type="text" class="alias" value="${esc(p.name)}" data-al="${i}" data-f="${esc(id)}" aria-label="Alias de ${esc(p.user||p.name)}" maxlength="30"><small>${p.uid?'@'+esc(p.user||p.name):'sin usuario'}${p.uid===ME?' · tú':''}</small>${p.uid!==ME?`<button type="button" class="btn alt sm" data-rm="${i}" data-f="${esc(id)}">Quitar</button>`:''}</li>`).join('')}</ul>
  <div class="inv"><h4>Invitar con un enlace</h4><p class="hint">Quien lo abra entra en la carpeta (si no tiene usuario, se lo crea en un momento). Caduca en 14 días.</p><div id="invBox"><button type="button" class="btn" data-inv="${esc(id)}">Crear enlace de invitación</button></div><ul class="invs" id="invList"></ul></div>
@@ -577,11 +580,11 @@ addEventListener('close',e=>{if(e.target.id==='dlg'&&!FORMV())paint()},true);
 addEventListener('hashchange',()=>{menu(false);paint(null,true)});
 addEventListener('wf-net',()=>{if(!document.querySelector('#dlg[open]')&&!FORMV()&&VIEW()!=='perfil')paint()});
 if(new URLSearchParams(location.search).get('adios'))setTimeout(()=>{$('#me').insertAdjacentHTML('afterbegin','<p class="note">Tu cuenta y tus datos se han borrado. Gracias por usar Wayfold.</p>')},300);
-/* Instalar en la pantalla de inicio (iPhone no lo ofrece solo) */
+/* Instalar en la pantalla de inicio (iPhone no lo ofrece solo). Sale en Travel, debajo del contenido, para no tapar nada */
 (()=>{const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),standalone=navigator.standalone||matchMedia('(display-mode: standalone)').matches;
  if(!ios||standalone||localStorage.getItem('wf-ios-hint'))return;
  const d=document.createElement('div');d.className='ioshint';d.innerHTML=`<p><b>Instala Wayfold</b> para tenerla como una app y ver tus viajes sin conexión: toca <span aria-label="Compartir">⬆︎</span> Compartir y luego «Añadir a pantalla de inicio».</p><button type="button" class="ibt" aria-label="Cerrar" style="font-size:24px">×</button>`;
- d.querySelector('button').onclick=()=>{localStorage.setItem('wf-ios-hint','1');d.remove()};document.body.appendChild(d)})();
+ d.querySelector('button').onclick=()=>{localStorage.setItem('wf-ios-hint','1');d.remove()};$('main').appendChild(d)})();
 /* Copia de la web en el dispositivo para poder abrirla sin conexión */
 if('serviceWorker'in navigator)navigator.serviceWorker.register('wf-sw.js').catch(()=>{});
 </script>

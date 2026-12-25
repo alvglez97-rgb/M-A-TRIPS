@@ -183,7 +183,7 @@ s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No 
  try{FMETA=await W.folder(FID);RAW=await W.trips(FID)}catch(e){status(e.message||'No se pudo abrir la carpeta.');return}
  FOLDER_NAME=FMETA.name||'Wayfold';document.title=FOLDER_NAME;
  coverTheme();
- db={doc:p=>{const[c,i]=p.split('/'),tid=c==='vault'?'__vault':i;return{set:async o=>{RAW[tid]=o;await W.saveTrip(FID,tid,o);shareSync(tid,o)},get:async()=>RAW[tid]||null}}};
+ db={doc:p=>{const[c,i]=p.split('/'),tid=c==='vault'?'__vault':i;return{set:o=>guardaViaje(tid,o),get:async()=>RAW[tid]||null}}};
  assets={upload:async b=>{const id=await W.uploadImg(FID,b);BLOBS[id]=URL.createObjectURL(b);return{id}},delete:a=>W.deleteImg(FID,a),get:a=>W.img(FID,a)};
  ME=await W.session();trips={};SH={};for(const k in RAW){if(/^__[pvx]\./.test(k))SH[k]=RAW[k];else if(!k.startsWith('__')){trips[k]=RAW[k];trips[k].id=k}}
  BLOBS={};const want=new Set();JSON.stringify([trips,FMETA]).replace(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g,m=>{want.add(m)});
@@ -194,7 +194,11 @@ s = s[:a] + r""" try{W=await import('../shared/wayfold.js')}catch(e){status('No 
 })();""" + s[b:]
 s = s.replace("if(!SEALED)paintFaces();", "")
 rep("document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock'))return;const L=await import('../shared/wf-lock.js');await L.logout();location.href='../'});",
-    "document.addEventListener('click',async e=>{if(!e.target.closest('#wfLock'))return;if(W)await W.logout();location.href='../'});")
+    "document.addEventListener('click',async e=>{if(e.target.closest('#wfLock')){salirAsk();return}if(!e.target.closest('[data-salir]'))return;if(W)await W.logout();location.href='../'});")
+# tocar fuera de un formulario con cambios no lo cierra, y guardar no falla si otra persona ha borrado ese elemento
+rep("if(e.target.id==='ov'||e.target.closest('[data-close]')){newMode=false;closeEd()}", "if(e.target.closest('[data-close]')||e.target.id==='ov'&&!sinGuardar($('#ov'))){newMode=false;closeEd()}")
+rep("if(e.key==='Escape'&&edit){", "if(e.key==='Escape'&&edit&&!sinGuardar($('#ov'))){")
+rep("else Object.assign(t[edit.k].find(x=>x.id===edit.id),data)}", "else{const x=t[edit.k].find(x=>x.id===edit.id);if(x)Object.assign(x,data);else t[edit.k].push(Object.assign({id:edit.id},data))}}")
 # ajustes de la carpeta: personajes (para las pegatinas con caras) y pegatinas
 rep("function persist(){", r"""/* Tu cara y tu cuerpo salen solos arriba en las carpetas en las que aún no estás */
 async function autoMe(){try{if(W&&await W.avatarToFolder(FID,()=>{},true)){FMETA=await W.folder(FID);paintFaces();render()}}catch(e){}}

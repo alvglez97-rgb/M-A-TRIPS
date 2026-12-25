@@ -143,3 +143,6 @@ body.wfv .edsw{bottom:calc(84px + env(safe-area-inset-bottom))}.edsw[hidden]{dis
 .it.con-mst{grid-template-columns:4.2em minmax(0,1fr) 76px}.it .mst{width:76px;height:92px}
 .vhead .mst{float:right;width:88px;height:104px;margin:-10px 0 0 12px}.vhead.con-mst{display:flow-root}.vhead.con-mst .rseg{clear:both}
 .nnext:has(.mst){position:relative;padding-right:112px;min-height:140px}.nnext .mst{position:absolute;right:12px;top:14px;width:92px;height:112px}
+/* los formularios van por encima de la barra de pestañas y del interruptor «Editar» */
+.ov{z-index:55}.sinG{grid-column:1/-1;margin:0;color:#A32A1C;font-weight:600}
+body.wfv #cal .wd[aria-current=true] .n{color:inherit}

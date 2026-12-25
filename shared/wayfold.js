@@ -1,8 +1,10 @@
 /* Wayfold · cuentas, carpetas y viajes guardados en Supabase, cifrados en el navegador.
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=44';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=44';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=45';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=45';
+import { unir, igual } from './unir.js?v=45';
+export { unir };
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
 export const ready = !!(SUPABASE_URL && SUPABASE_KEY && globalThis.supabase);
@@ -175,42 +177,133 @@ export async function renameMember(id, idx, alias) {
 }
 
 /* ---------- viajes y fotos de una carpeta ---------- */
-export async function trips(id) {
+/* Varias personas pueden cambiar un viaje a la vez. BASE recuerda la última versión guardada que conoce este dispositivo.
+   Al guardar, si alguien ha guardado antes, se unen los dos cambios (unir.js) en vez de pisar el suyo.
+   VEZ cuenta los guardados de cada viaje, para descartar una lectura que empezó antes. */
+const BASE = new Map(), VEZ = new Map(), TURNO = new Map(), EN_COLA = new Set();
+const kv = (id, tid) => id + '/' + tid, copia = o => JSON.parse(JSON.stringify(o));
+const sinId = o => { const c = copia(o); delete c.id; return c };
+/* Los guardados del mismo viaje van de uno en uno */
+function porTurno(k, fn) {
+  const sumar = () => VEZ.set(k, (VEZ.get(k) || 0) + 1); sumar();
+  const p = (TURNO.get(k) || Promise.resolve()).then(fn).finally(sumar); TURNO.set(k, p.catch(() => {})); return p;
+}
+/* Los cambios en cola guardan también de qué versión salieron. Las colas antiguas solo tienen los datos. */
+const deCola = v => typeof v === 'string' ? { data: v } : v;
+async function baseDeCola(key, v) { return v.base ? { at: v.at, obj: await decJ(key, v.base) } : null }
+async function leer(id) {
   if (!keys.has(id)) await folder(id);
   const { key } = keys.get(id);
   let { data, error } = await sb.from('trips').select('id,data,updated_at').eq('folder_id', id);
   if (error) { if (isNetErr(error) && (data = await cget('t:' + id))) setOff(true); else throw err('No se pudieron cargar los viajes: ' + error.message, 'net') }
-  else { setOff(false); cput('t:' + id, data); flush() }
+  else { setOff(false); cput('t:' + id, data) }
+  const rows = new Map();
+  for (const r of data) { let o; try { o = await decJ(key, r.data) } catch (e) {} rows.set(r.id, { at: r.updated_at, obj: o }) }
+  return { key, rows, red: !error };
+}
+export async function trips(id) {
+  const { key, rows, red } = await leer(id), out = {};
   const q = (await cget('q:' + id)) || {};
-  const rows = data.filter(r => !q[r.id]).concat(Object.entries(q).map(([k, v]) => ({ id: k, data: v })));
-  const out = {};
-  for (const r of rows) { try { out[r.id] = await decJ(key, r.data) } catch (e) {} }
+  for (const [tid, r] of rows) if (r.obj && !q[tid]) { out[tid] = copia(r.obj); if (!BASE.has(kv(id, tid))) BASE.set(kv(id, tid), r) }
+  for (const tid in q) {
+    try { const v = deCola(q[tid]); out[tid] = await decJ(key, v.data); EN_COLA.add(kv(id, tid)); const b = await baseDeCola(key, v); if (b && !BASE.has(kv(id, tid))) BASE.set(kv(id, tid), b) } catch (e) {}
+  }
+  if (red) flush();
   return out;
 }
-export async function saveTrip(id, tripId, obj) {
-  const { key } = keys.get(id);
-  const data = await encJ(key, obj);
-  const { error } = await sb.from('trips').upsert({ folder_id: id, id: tripId, data, updated_at: new Date().toISOString() });
-  if (error) {
-    if (!isNetErr(error)) throw err('No se pudo guardar: ' + error.message, 'net');
-    const q = (await cget('q:' + id)) || {}; q[tripId] = data; await cput('q:' + id, q); setOff(true); return { queued: true };
+/* Trae lo que han cambiado otros. actual(tid) da lo que tiene ahora la página.
+   Devuelve los viajes que cambian, ya unidos, y los que ha borrado otra persona. */
+export async function novedades(id, actual) {
+  const antes = new Map(VEZ), { rows, red } = await leer(id), cambios = {}, borrados = [];
+  if (!red) return { cambios, borrados };
+  const q = (await cget('q:' + id)) || {}, quieto = tid => !q[tid] && antes.get(kv(id, tid)) === VEZ.get(kv(id, tid));
+  for (const [tid, r] of rows) {
+    const k = kv(id, tid), b = BASE.get(k);
+    if (!r.obj || !quieto(tid) || (b && b.at === r.at)) continue;
+    const yo = actual(tid); BASE.set(k, r);
+    const nuevo = yo ? unir(b ? b.obj : null, sinId(yo), r.obj) : r.obj;
+    if (!yo || !igual(nuevo, sinId(yo))) cambios[tid] = copia(nuevo);
   }
-  setOff(false);
-  const c = await cget('t:' + id); if (c) { const i = c.findIndex(r => r.id === tripId); if (i >= 0) c[i] = { ...c[i], data }; else c.push({ id: tripId, data }); cput('t:' + id, c) }
+  /* Supabase devuelve como mucho 1000 filas: con la lista cortada no se sabe qué falta */
+  if (rows.size < 1000) for (const k of [...BASE.keys()]) {
+    const tid = k.slice(id.length + 1);
+    if (k.startsWith(id + '/') && !rows.has(tid) && quieto(tid)) { BASE.delete(k); borrados.push(tid) }
+  }
+  if (Object.keys(q).length) flush();
+  return { cambios, borrados };
 }
-/* Envía lo que se guardó sin conexión */
+/* Guarda sobre la versión b y devuelve lo que ha quedado guardado. Solo escribe si nadie ha guardado entre medias. */
+async function subir(id, tid, key, obj, b) {
+  const t = () => sb.from('trips');
+  for (let i = 0; i < 6; i++) {
+    const data = await encJ(key, obj), updated_at = new Date().toISOString();
+    if (b && b.at) {
+      const { data: r, error } = await t().update({ data, updated_at }).eq('folder_id', id).eq('id', tid).eq('updated_at', b.at).select('updated_at');
+      if (error) throw error;
+      if (r && r.length) return { at: r[0].updated_at, obj, data };
+    } else {
+      const { data: r, error } = await t().insert({ folder_id: id, id: tid, data, updated_at }).select('updated_at');
+      if (!error) return { at: r[0].updated_at, obj, data };
+      if (error.code !== '23505') throw error;
+    }
+    const { data: s, error } = await t().select('data,updated_at').eq('folder_id', id).eq('id', tid).maybeSingle();
+    if (error) throw error;
+    if (!s) { if (b) throw err('Otra persona ha borrado este viaje.', 'gone'); continue }
+    const suyo = await decJ(key, s.data);
+    obj = unir(b ? b.obj : null, obj, suyo); b = { at: s.updated_at, obj: suyo };
+  }
+  throw err('No se pudo guardar: hay muchos cambios a la vez.', 'net');
+}
+async function aCache(id, tid, r) {
+  const c = await cget('t:' + id); if (!c) return;
+  const i = c.findIndex(x => x.id === tid), x = { id: tid, data: r.data, updated_at: r.at }; if (i >= 0) c[i] = x; else c.push(x);
+  await cput('t:' + id, c);
+}
+async function fueraDeCola(id, tid) { const q = (await cget('q:' + id)) || {}; if (!q[tid]) return; delete q[tid]; Object.keys(q).length ? await cput('q:' + id, q) : await cdel('q:' + id) }
+/* Devuelve { unido } si había cambios de otra persona: la página tiene que quedarse con esa versión */
+export function saveTrip(id, tripId, o) {
+  const obj = sinId(o), k = kv(id, tripId);
+  return porTurno(k, async () => {
+    const { key } = keys.get(id), b = BASE.get(k);
+    try {
+      const r = await subir(id, tripId, key, obj, b);
+      BASE.set(k, { at: r.at, obj: copia(r.obj) }); setOff(false);
+      await fueraDeCola(id, tripId); await aCache(id, tripId, r);
+      return igual(r.obj, obj) ? undefined : { unido: copia(r.obj) };
+    } catch (e) {
+      if (e.code === 'gone') { BASE.delete(k); await fueraDeCola(id, tripId); throw e }
+      if (!isNetErr(e)) throw err('No se pudo guardar: ' + e.message, 'net');
+      const q = (await cget('q:' + id)) || {}, v = { data: await encJ(key, obj) };
+      if (b) { v.base = await encJ(key, b.obj); v.at = b.at }
+      q[tripId] = v; await cput('q:' + id, q); EN_COLA.add(k); setOff(true); return { queued: true };
+    }
+  });
+}
+/* Envía lo que se guardó sin conexión, unido a lo que hayan guardado otros mientras tanto */
 let flushing = false;
 export async function flush() {
   if (flushing || !sb) return; flushing = true;
   try {
     const ks = (await tx('readonly', st => st.getAllKeys()).catch(() => [])) || [];
-    for (const k of ks) {
-      if (typeof k !== 'string' || !k.startsWith('c:q:')) continue;
-      const fid = k.slice(4), q = (await cget('q:' + fid)) || {};
-      for (const [tid, data] of Object.entries(q)) {
-        const { error } = await sb.from('trips').upsert({ folder_id: fid, id: tid, data, updated_at: new Date().toISOString() });
-        if (error) { if (isNetErr(error)) return; continue }
-        const q2 = (await cget('q:' + fid)) || {}; if (q2[tid] === data) { delete q2[tid]; Object.keys(q2).length ? await cput('q:' + fid, q2) : await cdel('q:' + fid) }
+    for (const ck of ks) {
+      if (typeof ck !== 'string' || !ck.startsWith('c:q:')) continue;
+      const fid = ck.slice(4);
+      try { if (!keys.has(fid)) await folder(fid) } catch (e) { if (isNetErr(e)) return; continue }
+      const { key } = keys.get(fid);
+      for (const tid of Object.keys((await cget('q:' + fid)) || {})) {
+        const sigue = await porTurno(kv(fid, tid), async () => {
+          const q = (await cget('q:' + fid)) || {}; if (!q[tid]) return true;
+          const v = deCola(q[tid]);
+          try {
+            const o = await decJ(key, v.data), r = await subir(fid, tid, key, o, await baseDeCola(key, v)), k = kv(fid, tid);
+            await aCache(fid, tid, r);
+            /* La página abierta parte de lo que envió. Si había cambios de otros, la fecha no coincide y novedades() los trae */
+            if (EN_COLA.delete(k)) BASE.set(k, { at: igual(r.obj, o) ? r.at : '1970-01-01T00:00:00Z', obj: o });
+          }
+          catch (e) { if (isNetErr(e)) return false; if (e.code !== 'gone') return true }
+          await fueraDeCola(fid, tid); return true;
+        });
+        if (!sigue) return;
       }
     }
     setOff(false);
@@ -218,7 +311,12 @@ export async function flush() {
 }
 export async function pendingCount(id) { const q = (await cget('q:' + id)) || {}; return Object.keys(q).length }
 if (typeof addEventListener === 'function') addEventListener('online', () => flush());
-export async function deleteTrip(id, tripId) { const { error } = await sb.from('trips').delete().eq('folder_id', id).eq('id', tripId); if (error) throw err('No se pudo borrar: ' + error.message, 'net') }
+export function deleteTrip(id, tripId) {
+  return porTurno(kv(id, tripId), async () => {
+    const { error } = await sb.from('trips').delete().eq('folder_id', id).eq('id', tripId); if (error) throw err('No se pudo borrar: ' + error.message, 'net');
+    BASE.delete(kv(id, tripId)); await fueraDeCola(id, tripId);
+  });
+}
 export async function docKey(id) { if (!keys.has(id)) await folder(id); return keys.get(id).key }
 export async function uploadImg(id, blob) {
   const { key } = keys.get(id);
