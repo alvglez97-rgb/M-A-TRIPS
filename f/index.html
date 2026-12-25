@@ -508,6 +508,16 @@ body.wfv .edsw{bottom:calc(84px + env(safe-area-inset-bottom))}.edsw[hidden]{dis
 /* los formularios van por encima de la barra de pestañas y del interruptor «Editar» */
 .ov{z-index:55}.sinG{grid-column:1/-1;position:sticky;bottom:0;z-index:3;margin:0;padding:12px 14px;border-radius:6px;background:#A32A1C;color:#fff;font-weight:600}
 body.wfv #cal .wd[aria-current=true] .n{color:inherit}
+/* tira de fotos de un plan: se desliza de lado en el móvil */
+.tira{display:flex;gap:8px;margin:2px 0 10px calc(4.2em + 24px);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}.tira::-webkit-scrollbar{display:none}
+.tira button{position:relative;flex:0 0 176px;aspect-ratio:4/3;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--panel);cursor:pointer;scroll-snap-align:start}
+.tira[data-n="1"] button{flex-basis:min(100%,264px);aspect-ratio:16/10}
+.tira img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.tira span{position:absolute;inset:auto 0 0;padding:26px 10px 8px;background:linear-gradient(0deg,#000000c7,#00000000);color:#fff;font:700 13px/1.25 "DM Sans",sans-serif;text-align:left}
+.tira button:focus-visible{outline-offset:-3px!important;outline-color:#fff!important}
+@media(hover:hover){.tira button:hover img{transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.tira img{transition:none}}
+@media(max-width:760px){.tira{margin-left:10px;margin-right:calc(-1*max(5vw,16px));padding-right:max(5vw,16px)}.tira button{flex-basis:148px}.tira[data-n="1"] button{flex-basis:calc(100% - 10px)}}
+.tira-g{display:block;width:100%;height:auto;border-radius:6px;margin:4px 0 10px}
 .top{display:flex;flex-wrap:nowrap;gap:12px;align-items:center}.top .brand{min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;flex:1 1 auto}
 .wfnav{margin-left:auto;display:flex;gap:8px;flex:none}#newTrip{display:none}
 .ib{position:relative;display:inline-grid;place-items:center;width:44px;height:44px;padding:0;border:0;border-radius:12px;background:#ffffff1c;color:#fff;text-decoration:none;cursor:pointer;transition:background .15s}
@@ -579,7 +589,7 @@ input,select,textarea{border-radius:6px}
 .wf-card>*{position:relative}.wf-card .lg{width:35%;max-width:180px;height:auto;margin:0}
 .wf-card .nm{max-width:82%;font-size:clamp(20px,7cqw,32px);line-height:1.15;text-align:center;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 /* la cuenta atrás cambia de tono según se acerca el viaje, sin degradados */
-.hero::after{background:var(--pht,transparent);mix-blend-mode:color;opacity:.4}
+.hero::after{background:var(--pht,transparent);mix-blend-mode:color;opacity:.4}.hero.photo::after{opacity:.15}
 .hero.ph-far{--pht:#506880}.hero.ph-month{--pht:#BF9B71}.hero.ph-week{--pht:#893C21}.hero.ph-eve{--pht:#BF9B71}.hero.ph-go,.hero.ph-on{--pht:#10444B}.hero.ph-last{--pht:#725263}.hero.ph-done{--pht:#506880}
 .count .phbar>i{background:#fff}
 .takeoff,.nowov{background:var(--wfg,#10444B)}
@@ -633,12 +643,12 @@ input,select,textarea{border-radius:6px}
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
 <div class="toast" id="toast"></div>
 <div id="book" aria-hidden="true"></div>
-<script src="../shared/i18n.js?v=52"></script>
-<script src="../shared/lib/supabase.js?v=52"></script>
+<script src="../shared/i18n.js?v=53"></script>
+<script src="../shared/lib/supabase.js?v=53"></script>
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='dceb2fddbedd',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='b7006dd75035',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -836,7 +846,7 @@ function render(){STKN=0;
 ${hz}${wxHTML(t)}
 <section class="band" id="cal"><div class="wrap"><div class="sh"><div><h2>Día a día</h2>${stk('m','🗓️','Maria lo tiene todo planeado')}<p>Toca cualquier plan para editarlo. Lo marcado como sugerencia es una propuesta, no una reserva.</p></div><button type="button" class="btn calsync" data-ics>📅 Sincronizar con Calendario</button></div>
 <div class="week">${ds.map((d,i)=>{const x=pd(d),h=sleep(t,d),n=dayItems(t,d).length;return `<button class="wd" type="button" data-go="d${d}"><span class="z" style="text-transform:capitalize">${DIA[x.getDay()]}</span><span class="n">${x.getDate()}</span><span class="z">${esc(h?h.city||h.name:(i===ds.length-1?'Vuelta':''))}</span><span class="c">${n} ${n===1?'plan':'planes'}</span></button>`}).join('')}</div>
-${ds.map((d,i)=>{const x=pd(d),h=sleep(t,d),its=dayItems(t,d);return `<div class="day" id="d${d}"><div class="d"><b>${x.getDate()}</b><span>${DIA[x.getDay()]}, día ${i+1}</span><small>${h?'Noche en '+esc(h.name):''}</small><span class="wxday" data-wxd="${d}"></span>${(dDeco(t,d).stk||[]).length?`<span class="dst">${dDeco(t,d).stk.map(id=>`<img src="${esc(IMG(id))}" alt="">`).join('')}</span>`:''}</div><div class="tl">${dDeco(t,d).scene?`<figure class="dsc"><img src="${esc(IMG(dDeco(t,d).scene))}" alt="" loading="lazy">${dDeco(t,d).cap?`<figcaption>${esc(dDeco(t,d).cap)}</figcaption>`:''}</figure>`:''}${its.map(o=>`<button class="it" type="button" data-k="${o.k}" data-id="${esc(o.o.id)}"><span class="t">${esc(o.time||'·')}</span><span><span class="w"><span class="em">${emojiFor(o.title+' '+(o.o.place||''),o.k==='events'?o.o.kind:o.k)}</span>${esc(o.title)}</span>${tag(o.st)}<span class="s">${esc(o.brief??o.sub)}</span></span></button>${o.more?`<details class="more"><summary>Más detalles</summary><p>${esc(o.more)}</p></details>`:''}${aL(itemLink(t,o))}`).join('')||'<p class="meta" style="margin:8px 10px">Día libre por ahora.</p>'}${diaryHTML(t,d)}<button class="add" type="button" data-new="events" data-date="${d}">+ Añadir plan</button></div></div>`}).join('')}
+${ds.map((d,i)=>{const x=pd(d),h=sleep(t,d),its=dayItems(t,d);return `<div class="day" id="d${d}"><div class="d"><b>${x.getDate()}</b><span>${DIA[x.getDay()]}, día ${i+1}</span><small>${h?'Noche en '+esc(h.name):''}</small><span class="wxday" data-wxd="${d}"></span>${(dDeco(t,d).stk||[]).length?`<span class="dst">${dDeco(t,d).stk.map(id=>`<img src="${esc(IMG(id))}" alt="">`).join('')}</span>`:''}</div><div class="tl">${dDeco(t,d).scene?`<figure class="dsc"><img src="${esc(IMG(dDeco(t,d).scene))}" alt="" loading="lazy">${dDeco(t,d).cap?`<figcaption>${esc(dDeco(t,d).cap)}</figcaption>`:''}</figure>`:''}${its.map(o=>`<button class="it" type="button" data-k="${o.k}" data-id="${esc(o.o.id)}"><span class="t">${esc(o.time||'·')}</span><span><span class="w"><span class="em">${emojiFor(o.title+' '+(o.o.place||''),o.k==='events'?o.o.kind:o.k)}</span>${esc(o.title)}</span>${tag(o.st)}<span class="s">${esc(o.brief??o.sub)}</span></span></button>${o.more?`<details class="more"><summary>Más detalles</summary><p>${esc(o.more)}</p></details>`:''}${tiraHTML(o)}${aL(itemLink(t,o))}`).join('')||'<p class="meta" style="margin:8px 10px">Día libre por ahora.</p>'}${diaryHTML(t,d)}<button class="add" type="button" data-new="events" data-date="${d}">+ Añadir plan</button></div></div>`}).join('')}
 </div></section>
 <section class="band" id="see" style="background:var(--panel)"><div class="wrap"><div class="sh"><div><h2>Lo que vamos a ver</h2>${stk('m','🗺️','Maria lleva el mapa')}<p>Toca un sitio para editarlo o ponerle vuestra propia foto.</p></div>${sk(t,'see','ssk')||`<img class="peek" src="${AV.maria}" alt="">`}<button class="btn" type="button" data-new="places">+ Lugar</button></div>
 <div class="see">${(t.places||[]).filter(p=>!isAirport(p)).map(p=>`<div class="cw"><button class="card" type="button" data-k="places" data-id="${esc(p.id)}" style="background:var(--bg)"><span class="em">${ARTE[defArt('places',p)]||'📍'}</span><span class="pic">${pic('places',p)}</span><b>${esc(p.name)}</b><span class="meta">${esc(p.notes||'')}</span></button>${aL({u:mapsFor(t,p),l:'Ver en Google Maps'})}</div>`).join('')||'<p class="empty">Añade los sitios que queréis visitar.</p>'}</div></div></section>
@@ -1110,6 +1120,15 @@ async function autoPics(t){if(!t||offOf(t).wpics||picBusy||!assets||readOnly)ret
   if(todo.length)save(t);if(n&&T()===t&&!busy()&&!$('#nowov'))render()}
  finally{picBusy=false}}
 
+/* ---------- fotos de los planes ----------
+   imgs: [{ id, c, src }] en un plan: una foto por opción, en una tira. tira: true en un restaurante: sale la suya. */
+const tiraDe=(k,o)=>(k==='events'?o.imgs||[]:o.tira&&o.img?[{id:o.img,c:o.name,src:o.imgSrc}]:[]).filter(x=>x&&IMG(x.id));
+function tiraHTML(it){const L=tiraDe(it.k,it.o);return L.length?`<div class="tira" data-n="${Math.min(L.length,3)}">${L.map(x=>`<button type="button" data-tira="${it.k}|${esc(it.o.id)}|${esc(x.id)}"><img src="${esc(IMG(x.id))}" alt="" loading="lazy"><span>${esc(x.c||it.title)}</span></button>`).join('')}</div>`:''}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-tira],[data-tirax]');if(!b)return;const t=T(),[k,id,a]=(b.dataset.tira||b.dataset.tirax).split('|'),o=t&&(t[k]||[]).find(x=>x.id===id);if(!o)return;
+ if(b.dataset.tirax){if(k==='events')o.imgs=(o.imgs||[]).filter(x=>x.id!==a);else delete o.tira;wfD.close();save(t);render();return}
+ const x=tiraDe(k,o).find(x=>x.id===a);if(!x)return;const src=/^https?:\/\//.test(x.src||'')?x.src:'';
+ wfDlg(`<h2>${esc(x.c||o.title||o.name)}</h2><img class="tira-g" src="${esc(IMG(a))}" alt="">${src?`<p class="meta"><a href="${esc(src)}" target="_blank" rel="noopener">Fuente de la foto ›</a></p>`:''}<div class="wfs-row" style="gap:8px"><button type="button" class="btn" data-dclose>Cerrar</button>${ADM()?`<button type="button" class="btn alt" data-tirax="${k}|${esc(id)}|${esc(a)}">Quitar del plan</button>`:''}</div>`)});
+
 /* ---------- historial de viajes de la carpeta, con borrar ---------- */
 function histHTML(up,past){const row=t=>{const[st]=tripState(t);return `<li class="hrow"><button type="button" class="hgo" data-trip="${esc(t.id)}"><span class="hph">${tripCover(t).replace('class="c" ','')}</span><span class="htx"><b>${esc(t.name||'Viaje')}</b><span class="meta">${esc(range(t))}${t.subtitle?' · '+esc(t.subtitle):''}</span></span><span class="hst">${esc(st)}</span></button><button type="button" class="hdup" data-tdup="${esc(t.id)}" title="Duplicar este viaje" aria-label="Duplicar ${esc(t.name||'viaje')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V5a1 1 0 0 0-1-1H5a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h3"/></svg></button><button type="button" class="hdel" data-tdel="${esc(t.id)}" title="Borrar este viaje" aria-label="Borrar ${esc(t.name||'viaje')}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg></button></li>`};
  return `${remAll()}${up.length?`<h3 class="lg">Próximos</h3><ul class="hist2">${up.map(row).join('')}</ul>`:''}${past.length?`<h3 class="lg">Ya vividos</h3><ul class="hist2">${past.map(row).join('')}</ul>`:''}${!up.length&&!past.length?`<div class="first"><h3>Vuestro primer viaje</h3><ol><li><b>Crea el viaje</b> con el destino y las fechas.</li><li><b>Añade las reservas</b>: vuelos, alojamiento y restaurantes.</li><li><b>Planea cada día</b> y guarda los sitios que queréis ver.</li></ol><div class="first-b"><button type="button" class="btn" data-newtrip>Crear mi primer viaje</button><button type="button" class="btn alt" data-sample>Ver un viaje de ejemplo</button></div></div>`:''}`}
@@ -1138,7 +1157,7 @@ function pickDay(t){const ds=days(t),td=iso(today());return ds.includes(td)?td:(
    carpeta ni los ven los demás, y no van al PDF ni al enlace para la familia. */
 let MST=null;const MSTU={};
 async function mstLoad(){if(MST||!FPREF('stickers'))return;
- try{const S=await import('../shared/stickers.js?v=52'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
+ try{const S=await import('../shared/stickers.js?v=53'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
   await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
   MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();if($('#nowov'))nowPaint()}catch(e){}}
 const mstSync=()=>{if(MST)mstPaint();else mstLoad()};
@@ -1310,7 +1329,7 @@ function castHTML(){return `<p class="meta">Todos los miembros, con su cara y su
 function castEnt(n){const m=roster()[n];if(!m)return null;FMETA.cast=FMETA.cast||[];const c=m.i<0?{name:m.name}:FMETA.cast[m.i];if(m.i<0)FMETA.cast.push(c);
  if(m.p){if(m.p.uid){c.uid=m.p.uid;delete c.k}else{if(!m.p.k)m.p.k=m.p.name;c.k=m.p.k}}return c}
 async function castUp(inp,k){const n=+inp.dataset['c'+k],f=inp.files[0],msg=$('#wfsMsg');inp.value='';msg.textContent='Preparando la imagen…';
- try{const P=await import('../shared/perfil.js?v=52'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
+ try{const P=await import('../shared/perfil.js?v=53'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
  catch(e){const m=$('#wfsMsg');if(m)m.textContent=e.message||'No se pudo subir la imagen.'}}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest('.cs-l '+s);
  const p=q('[data-cpick]');if(p){const n=+p.dataset.cpick;CPICK=CPICK===n?-1:n;setPaint();setD.querySelector(`[data-cpick="${n}"]`).focus();return}
@@ -1890,8 +1909,8 @@ render();
  /* App instalable: datos en data/trips.json; lo que se toca en el móvil se guarda en este dispositivo */
  const LK=FOLDER+'.local.v1';
  downloads=WFDL;
- try{W=await import('../shared/wayfold.js?v=52')}catch(e){status('No se pudo cargar Wayfold.');return}
- try{IC=await import('../shared/cover.js?v=52')}catch(e){}
+ try{W=await import('../shared/wayfold.js?v=53')}catch(e){status('No se pudo cargar Wayfold.');return}
+ try{IC=await import('../shared/cover.js?v=53')}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
@@ -1921,7 +1940,7 @@ function askLogin(L,msg){return new Promise(done=>{
   catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}})})}
 async function openVault(){
  if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador no puede abrir carpetas cifradas.');
- const L=await import('../shared/wf-lock.js?v=52');
+ const L=await import('../shared/wf-lock.js?v=53');
  const r=await fetch('data/vault.json',{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');
  const v=await r.json();
  let s=await L.session(),o=null,msg='';

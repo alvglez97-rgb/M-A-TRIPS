@@ -1,6 +1,6 @@
 /* Wayfold · correo, avatar y pegatinas de cada usuario (Perfil, en el portal).
    Las imágenes y la lista van cifradas (shared/wayfold.js). El correo no: hace falta leerlo para escribir. */
-import { TIPOS, propio, tiposPropios, MAX_TIPO } from './stickers.js?v=52';
+import { TIPOS, propio, tiposPropios, MAX_TIPO } from './stickers.js?v=53';
 const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const MAX_PEGATINAS = 40;
 

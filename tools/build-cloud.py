@@ -76,6 +76,8 @@ rep("const DECO=t=>t.deco||{},", "const DECO=t=>{const d=t.deco||{},L=(FMETA.sti
 rep("${hz}\n<section class=\"band\" id=\"cal\">", "${hz}${wxHTML(t)}\n<section class=\"band\" id=\"cal\">")
 rep("${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${contHTML(t)}", "${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${splitHTML(t)}${contHTML(t)}")
 rep(" drawMap();cvUpdate();rmInit();navSpy();\n}", " drawMap();cvUpdate();rmInit();navSpy();applyView();wxPaint();autoPics(T());\n}")
+# tira de fotos debajo de cada plan (tools/cloud-extras.js)
+rep("<p>${esc(o.more)}</p></details>`:''}${aL(itemLink(t,o))}", "<p>${esc(o.more)}</p></details>`:''}${tiraHTML(o)}${aL(itemLink(t,o))}")
 rep("<small>${h?'Noche en '+esc(h.name):''}</small>", "<small>${h?'Noche en '+esc(h.name):''}</small><span class=\"wxday\" data-wxd=\"${d}\"></span>")
 rep("<button type=\"button\" class=\"tocb\" data-toc aria-label=\"Índice\">☰</button>", "<button type=\"button\" class=\"tocb\" data-toc aria-label=\"Índice\">☰</button><button type=\"button\" class=\"nowb\" data-now>⚡ Ahora</button>")
 rep("[[hasHoy?'hoy':'cal','Resumen'],['map','Mapa'],", "[[hasHoy?'hoy':'cal','Resumen'],['wx','Tiempo'],['map','Mapa'],")

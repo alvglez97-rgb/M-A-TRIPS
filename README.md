@@ -12,6 +12,7 @@ Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea 
 - `shared/inicio.js`, `shared/inicio.css` y `shared/inicio/`: el portal de entrada. Solo Travel tiene enlace; Plans, Dining, Directory, Community y Talks son tarjetas fijas «En desarrollo», sin frase propia hasta que se desarrollen. El saludo distingue el primer acceso (`crear/` deja la marca `wf-nuevo`) de los siguientes, y `FIRMA` es la frase fija de la marca; en los pies de `index.html` y `v/` va escrita a mano.
 - `shared/perfil.js`: correo, avatar y pegatinas de cada usuario, con el texto para crearlos en ChatGPT.
 - `shared/stickers.js`: para qué es cada sticker y con qué planes encaja. Dentro de los viajes, cada usuario ve solo los suyos.
+- Fotos de un viaje preparadas aparte: `?fotos=<nombre>#k=<clave>` abre `imports/<nombre>.bin` (cifrado) y pone portada, foto de cada día, hoteles, restaurantes, lugares y la tira de fotos de los planes (`imgs`). No cambia las fotos que haya subido alguien en hoteles, restaurantes y lugares.
 - `tools/version.py`: pone una versión nueva a todos los archivos. Hay que ejecutarlo antes de publicar cualquier cambio, o el navegador puede mezclar piezas de dos versiones.
 - `shared/config.js`: URL y clave publishable de Supabase (públicas por diseño).
 - `supabase/schema.sql`: tablas, reglas de acceso y alta de usuarios. Se pega en el SQL Editor.
