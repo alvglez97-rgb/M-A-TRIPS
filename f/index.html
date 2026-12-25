@@ -613,12 +613,12 @@ input,select,textarea{border-radius:6px}
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
 <div class="toast" id="toast"></div>
 <div id="book" aria-hidden="true"></div>
-<script src="../shared/i18n.js?v=46"></script>
-<script src="../shared/lib/supabase.js?v=46"></script>
+<script src="../shared/i18n.js?v=47"></script>
+<script src="../shared/lib/supabase.js?v=47"></script>
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='36bb7195e2f6',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='6b8a2e48c222',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -971,18 +971,22 @@ async function shRefresh(){if(!W||!FID||!ME||document.hidden||mirando)return;if(
   if(todo){await fotosDe(cambios);repinta()}else if(cuentas&&!busy())repaint('split',splitHTML)}catch(e){}finally{mirando=false}}
 function repaint(id,fn){const el=document.getElementById(id),t=T();if(el&&t)el.outerHTML=fn(t)}
 document.addEventListener('visibilitychange',shRefresh);setInterval(shRefresh,45000);
-/* personas de la carpeta: clave = uid (o el nombre si aún no tiene usuario) */
-const PPL=()=>{let ps=(FMETA.people||[]).map(p=>({k:p.uid||p.name,name:p.name}));if(ME&&!ps.some(p=>p.k===ME.uid))ps.unshift({k:ME.uid,name:ME.name});const t=!home&&typeof T==='function'?T():null;if(t&&Array.isArray(t.travelers)&&t.travelers.length){const f=ps.filter(p=>t.travelers.includes(p.k));if(f.length)ps=f}return ps};
+/* personas de la carpeta: clave = uid (o k, o el nombre, si aún no tiene cuenta).
+   PK pasa la clave que tenía alguien antes de tener cuenta a la de ahora: los viajes ya guardados siguen con la antigua */
+const PKEY=p=>p.uid||p.k||p.name;
+const PK=k=>{const ps=FMETA.people||[];if(ps.some(p=>PKEY(p)===k))return k;const p=ps.find(p=>(p.antes||[]).includes(k));return p?PKEY(p):k};
+const PPL=()=>{let ps=(FMETA.people||[]).map(p=>({k:PKEY(p),name:p.name}));if(ME&&!ps.some(p=>p.k===ME.uid))ps.unshift({k:ME.uid,name:ME.name});const t=!home&&typeof T==='function'?T():null;if(t&&Array.isArray(t.travelers)&&t.travelers.length){const tv=t.travelers.map(PK),f=ps.filter(p=>tv.includes(p.k));if(f.length)ps=f}return ps};
 const pName=k=>(PPL().find(p=>p.k===k)||{name:'Alguien'}).name;
 const ini=n=>String(n||'?').trim().slice(0,1).toUpperCase();
 const hue=k=>{let h=0;for(const c of String(k))h=(h*31+c.charCodeAt(0))%360;return h};
 const chip=k=>`<span class="pchip" style="--h:${hue(k)}" title="${esc(pName(k))}">${esc(ini(pName(k)))}</span>`;
 
 /* ---------- cuentas del grupo ---------- */
-function balances(t){const b={};PPL().forEach(p=>b[p.k]=0);shRows('x',t.id).forEach(x=>{const e=toEur(t,+x.amt||0,x.cur),fs=(x.for||[]).length?x.for:PPL().map(p=>p.k);b[x.by]=(b[x.by]||0)+e;fs.forEach(f=>b[f]=(b[f]||0)-e/fs.length)});for(const k in b)if(Math.abs(b[k])<.005)b[k]=0;return b}
+const gastos=t=>shRows('x',t.id).map(x=>({...x,by:PK(x.by),for:[...new Set((x.for||[]).map(PK))]}));
+function balances(t){const b={};PPL().forEach(p=>b[p.k]=0);gastos(t).forEach(x=>{const e=toEur(t,+x.amt||0,x.cur),fs=(x.for||[]).length?x.for:PPL().map(p=>p.k);b[x.by]=(b[x.by]||0)+e;fs.forEach(f=>b[f]=(b[f]||0)-e/fs.length)});for(const k in b)if(Math.abs(b[k])<.005)b[k]=0;return b}
 function settle(b){const d=[],c=[];for(const k in b){const v=Math.round(b[k]*100)/100;if(v<-.009)d.push([k,-v]);else if(v>.009)c.push([k,v])}d.sort((a,b)=>b[1]-a[1]);c.sort((a,b)=>b[1]-a[1]);const out=[];let i=0,j=0;while(i<d.length&&j<c.length){const m=Math.min(d[i][1],c[j][1]);out.push([d[i][0],c[j][0],m]);d[i][1]-=m;c[j][1]-=m;if(d[i][1]<.01)i++;if(c[j][1]<.01)j++}return out}
 function splitHTML(t){
- const xs=shRows('x',t.id),ps=PPL(),b=balances(t),st=settle(b),tot=xs.filter(x=>!x.pay).reduce((s,x)=>s+toEur(t,+x.amt||0,x.cur),0),loc=Object.keys((t.budget||{}).rates||{})[0];
+ const xs=gastos(t),ps=PPL(),b=balances(t),st=settle(b),tot=xs.filter(x=>!x.pay).reduce((s,x)=>s+toEur(t,+x.amt||0,x.cur),0),loc=Object.keys((t.budget||{}).rates||{})[0];
  const myK=ME&&ME.uid;
  return `<section class="band" id="split" style="background:var(--panel)"><div class="wrap"><div class="sh"><div><h2>Cuentas del grupo</h2><p>Apuntad quién paga cada cosa y entre quién se reparte. La web calcula quién debe a quién con los mínimos pagos posibles.</p></div></div>
  <div class="tot"><div><span class="lab">Gastado entre todos</span><b>${money(tot,'EUR')}</b></div>${myK&&b[myK]!==undefined?`<div><span class="lab">${b[myK]>0?'Te deben':b[myK]<0?'Debes':'Tu saldo'}</span><b>${money(Math.abs(b[myK]),'EUR')}</b></div>`:''}<div><span class="lab">Gastos apuntados</span><b>${xs.filter(x=>!x.pay).length}</b></div></div>
@@ -1114,7 +1118,7 @@ function pickDay(t){const ds=days(t),td=iso(today());return ds.includes(td)?td:(
    carpeta ni los ven los demás, y no van al PDF ni al enlace para la familia. */
 let MST=null;const MSTU={};
 async function mstLoad(){if(MST||!FPREF('stickers'))return;
- try{const S=await import('../shared/stickers.js?v=46'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
+ try{const S=await import('../shared/stickers.js?v=47'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
   await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
   MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();if($('#nowov'))nowPaint()}catch(e){}}
 const mstSync=()=>{if(MST)mstPaint();else mstLoad()};
@@ -1422,7 +1426,7 @@ let EDIT=localStorage.getItem('wf-edit-'+FID)!=='0';
 const EDITING=()=>ADM()&&EDIT;
 function membersHTML(){const ps=FMETA.people||[];
  return `<p class="meta">Pueden abrir la carpeta y ver sus viajes. Quién viaja y quién edita se elige en cada viaje: ábrelo y toca Ajustes.</p>
- <ul class="wfs-mem">${ps.map(p=>`<li><b>${esc(p.name)}</b><small>${p.uid===FMETA.ownerUid||(FMETA.owner&&ME&&p.uid===ME.uid)?'Creó la carpeta · edita todo':p.uid?'@'+esc(p.user||p.name):'Sin usuario'}</small></li>`).join('')}</ul>${FMETA.owner?`<p style="margin:14px 0 0"><a class="btn alt" href="../?miembros=${esc(FID)}#travel">Añadir o quitar miembros</a></p>`:'<p class="meta" style="margin-top:14px">Solo quien creó la carpeta puede añadir o quitar miembros.</p>'}`}
+ <ul class="wfs-mem">${ps.map(p=>`<li><b>${esc(p.name)}</b><small>${p.uid===FMETA.ownerUid||(FMETA.owner&&ME&&p.uid===ME.uid)?'Creó la carpeta · edita todo':p.uid?'@'+esc(p.user||p.name):'Sin cuenta todavía'}</small></li>`).join('')}</ul>${FMETA.owner?`<p style="margin:14px 0 0"><a class="btn alt" href="../?miembros=${esc(FID)}#travel">Añadir o quitar miembros</a></p>`:'<p class="meta" style="margin-top:14px">Solo quien creó la carpeta puede añadir o quitar miembros.</p>'}`}
 const PEN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/></svg>';
 function applyMode(){if(FMETA.owner&&ME&&FMETA.ownerUid!==ME.uid&&W){FMETA.ownerUid=ME.uid;const{id:_i,owner:_o,...m}=FMETA;W.updateFolder(FID,m).catch(()=>{})}
  if(!$('#wfEdit')){document.body.insertAdjacentHTML('beforeend',`<button class="edsw" id="wfEdit" type="button" role="switch" aria-checked="false"><span class="edsw-l">Editar</span><span class="edsw-t"><i></i></span></button>`)}
@@ -1454,8 +1458,8 @@ function tsHTML(t){const off=t.off||FMETA.off||{},mine=(FMETA.stickers||[]).filt
  <details class="ts-ai"><summary>¿Las quieres ilustradas, como las de Costa Rica?</summary><p class="meta">Las ilustraciones tipo cómic necesitan una IA de imágenes (ChatGPT o Gemini). Copia este texto, pégalo allí junto a las fotos de cuerpo entero de cada uno y sube aquí las pegatinas que te dé.</p><textarea readonly rows="6" data-noi18n>${esc(aiPrompt(t))}</textarea><button type="button" class="btn alt" data-tsai>Copiar texto</button></details></section>`:''}
  <p class="wfs-msg" id="tsMsg" role="status"></p></div>`}
 const RL={admin:['Administrador','Edita el viaje y decide los permisos'],editor:['Editor','Edita el viaje'],read:['Solo lectura','Ve el viaje, apunta gastos y sube fotos']};
-function tripPeopleHTML(t){const ps=(FMETA.people||[]);if(!ps.length)return '';const tv=t.travelers,me=ME&&ME.uid,boss=TADM();
- const key=p=>p.uid||p.name,go=p=>!Array.isArray(tv)||tv.includes(key(p));
+function tripPeopleHTML(t){const ps=(FMETA.people||[]);if(!ps.length)return '';const tv=Array.isArray(t.travelers)?t.travelers.map(PK):null,me=ME&&ME.uid,boss=TADM();
+ const key=PKEY,go=p=>!tv||tv.includes(key(p));
  const row=p=>{const r=ROLE(t,p.uid),fixed=FOWN(p.uid)||p.uid===t.creator||p.uid===me;const why=FOWN(p.uid)?'Creó la carpeta':p.uid===t.creator?'Creó este viaje':p.uid===me?'Tú':'';
   return `<li><span><b>${esc(p.name)}</b><small>${why?why+' · ':''}${RL[r][1]}</small></span>${boss&&!fixed?`<span class="rolesel" role="radiogroup" aria-label="Permiso de ${esc(p.name)}">${['admin','editor','read'].map(k=>`<button type="button" data-trole="${esc(p.uid)}" data-r="${k}" aria-pressed="${r===k}">${RL[k][0]}</button>`).join('')}</span>`:`<span class="rolechip r-${r}">${RL[r][0]}</span>`}</li>`};
  return `</section><section class="wfs-sec" id="ws-perm"><h4>🔐 Permisos</h4><p class="meta">${boss?'Elige el papel de cada uno. Solo los administradores cambian los permisos. El interruptor «Editar» solo les sale a administradores y editores.':'Solo los administradores de este viaje pueden cambiar los permisos.'}</p>
@@ -1478,7 +1482,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-tset]')){
  const d=e.target.closest('[data-tsdel]');if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='?';return}FMETA.stickers=FMETA.stickers.filter(a=>a!==d.dataset.tsdel);tsPaint();await tsSave('Borrada.');W.deleteImg(FID,d.dataset.tsdel).catch(()=>{});return}
  const g=e.target.closest('[data-tsgen]');if(g){g.disabled=true;g.textContent='Creando…';try{const n=await stkGen(t,x=>$('#tsMsg').textContent=x);tsPaint();await tsSave(n?`${n} pegatinas nuevas en este viaje.`:'Sube antes la cara o el cuerpo de cada uno en Ajustes de la carpeta.')}catch(x){$('#tsMsg').textContent='No se pudieron crear.'}finally{g.disabled=false;g.textContent='✨ Crear con vuestras caras'}}});
 document.addEventListener('change',async e=>{if(!e.target.closest('.wfs-trip'))return;const t=CUR(),x=e.target;if(!t||!ADM())return;
- if(x.dataset.ttrav!==undefined){const ps=FMETA.people||[],key=p=>p.uid||p.name;let L=Array.isArray(t.travelers)?t.travelers.slice():ps.map(key);L=L.filter(k=>k!==x.dataset.ttrav);if(x.checked)L.push(x.dataset.ttrav);t.travelers=ps.map(key).filter(k=>L.includes(k));const nm=ps.filter(p=>t.travelers.includes(key(p))).map(p=>p.name);t.travellers=nm.length>1?nm.slice(0,-1).join(', ')+' y '+nm[nm.length-1]:nm.join('');save(t);$('#tsMsg').textContent='Guardado.';return}
+ if(x.dataset.ttrav!==undefined){const ps=FMETA.people||[],key=PKEY;let L=Array.isArray(t.travelers)?t.travelers.map(PK):ps.map(key);L=L.filter(k=>k!==x.dataset.ttrav);if(x.checked)L.push(x.dataset.ttrav);t.travelers=ps.map(key).filter(k=>L.includes(k));const nm=ps.filter(p=>t.travelers.includes(key(p))).map(p=>p.name);t.travellers=nm.length>1?nm.slice(0,-1).join(', ')+' y '+nm[nm.length-1]:nm.join('');save(t);$('#tsMsg').textContent='Guardado.';return}
  if(x.dataset.toff!==undefined){t.off=Object.assign({},t.off||FMETA.off||{});if(x.checked)delete t.off[x.dataset.toff];else t.off[x.dataset.toff]=true;save(t);const k=x.dataset.toff;tsPaint();document.querySelector(`[data-toff="${k}"]`).focus({preventScroll:true});$('#tsMsg').textContent='Guardado.';return}
  if(x.dataset.tsadd!==undefined&&x.files.length){const fs=[...x.files];FMETA.stickers=FMETA.stickers||[];FMETA.stickerFor=FMETA.stickerFor||{};let n=0;for(const f of fs){$('#tsMsg').textContent=`Subiendo ${++n} de ${fs.length}…`;if(f.size>4*1048576)continue;const id=await upPlain(f);FMETA.stickers.push(id);FMETA.stickerFor[id]=t.id}tsPaint();await tsSave(`${n} pegatinas subidas.`)}});
 /* Pegatinas automáticas: el cuerpo (o la cara) de cada uno con una frase del destino, recortadas con borde blanco */
@@ -1832,8 +1836,8 @@ render();
  /* App instalable: datos en data/trips.json; lo que se toca en el móvil se guarda en este dispositivo */
  const LK=FOLDER+'.local.v1';
  downloads=WFDL;
- try{W=await import('../shared/wayfold.js?v=46')}catch(e){status('No se pudo cargar Wayfold.');return}
- try{IC=await import('../shared/cover.js?v=46')}catch(e){}
+ try{W=await import('../shared/wayfold.js?v=47')}catch(e){status('No se pudo cargar Wayfold.');return}
+ try{IC=await import('../shared/cover.js?v=47')}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
@@ -1863,7 +1867,7 @@ function askLogin(L,msg){return new Promise(done=>{
   catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}})})}
 async function openVault(){
  if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador no puede abrir carpetas cifradas.');
- const L=await import('../shared/wf-lock.js?v=46');
+ const L=await import('../shared/wf-lock.js?v=47');
  const r=await fetch('data/vault.json',{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');
  const v=await r.json();
  let s=await L.session(),o=null,msg='';
