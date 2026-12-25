@@ -688,7 +688,7 @@ const CURS=['EUR','USD','CRC'];
 const money=(n,c)=>{try{return new Intl.NumberFormat('es-ES',{style:'currency',currency:c,maximumFractionDigits:c==='CRC'?0:2}).format(n)}catch(e){return n.toFixed(2)+' '+c}};
 const telOk=s=>String(s||'').replace(/[^\d+]/g,'');
 const httpsOk=u=>/^https:\/\//i.test(String(u||''))?u:'';
-function itemTime(o,d){const[h,m]=String(o.time||'').split(':').map(Number);const x=pd(d);if(!isNaN(h))x.setHours(h,m||0);else x.setHours(23,59);return x}
+function itemTime(o,d){const[h,m]=String(o.time||'x').split(':').map(Number);const x=pd(d);if(!isNaN(h))x.setHours(h,m||0);else x.setHours(23,59);return x}
 function hoyHTML(t){
  const ds=days(t),now=new Date(),td=iso(today());let html='';
  const all=[];ds.forEach(d=>dayItems(t,d).forEach(o=>all.push({d,o,at:itemTime(o,d)})));

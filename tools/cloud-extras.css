@@ -127,7 +127,7 @@ html[data-vt=back]::view-transition-old(root){animation-name:vtoutr}html[data-vt
 /* pegatina de portada sin tapar el texto */
 @media(max-width:700px){.hero .hstk{top:auto;bottom:14px;left:auto;right:10px;width:86px}}
 /* modo viaje: sin botones de editar */
-body.wf-ro :is([data-new],[data-edit],.ladd,[data-lx],[data-tdel],[data-tdup],#newTrip,[data-newtrip],[data-tset],[data-share],.stay-ed,.hdel,.hdup){display:none!important}
+body.wf-ro :is([data-new],[data-edit],.ladd,[data-lx],[data-tdel],[data-tdup],#newTrip,[data-newtrip],[data-tset],.stay-ed,.hdel,.hdup){display:none!important}
 body.wf-ro :is(.card,.pass,.legend button)[data-k]{cursor:default}
 #wfEdit[aria-pressed=true]{background:#ffc93c;color:#111}
 /* reservas por secciones */
