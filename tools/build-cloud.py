@@ -211,7 +211,7 @@ async function autoMe(){let n=0;try{if(await W.avatarToFolder(FID,()=>{},true))n
    Dentro de un viaje se abren los del viaje; los de la carpeta van aparte, por apartados.
    SETA: '' índice de la carpeta · clave de APC · 'viaje' */
 let setD=null,SETA='';
-const APC={portada:['Nombre y portada','Nombre, frase, color y foto',1],miembros:['Miembros','Quién puede abrir la carpeta'],personajes:['Personajes','La cara y el cuerpo de cada miembro',1],secciones:['Secciones de los viajes','Qué se ve en los viajes de esta carpeta',1],tuyos:['Solo para ti','Stickers, «Ahora» y animaciones en esta carpeta']};
+const APC={portada:['Nombre y portada','Nombre, frase, color y foto',1],miembros:['Miembros','Quién puede abrir la carpeta'],personajes:['Personajes','La cara y el cuerpo de cada miembro',1],tuyos:['Solo para ti','Stickers, «Ahora» y animaciones en esta carpeta']};
 const APCH={
  portada:()=>`<div class="wfs-f"><label>Nombre<input value="${esc(FMETA.name||'')}" data-fname maxlength="60"></label><label>Frase de portada<input value="${esc(FMETA.tagline||'')}" data-ftag maxlength="140" placeholder="Lo que planeamos, dónde dormimos y lo que recordamos."></label>
  <b class="wfs-l">Portada</b><div class="wf-card" id="wfsIc" aria-hidden="true" style="${esc(coverStyle())}">${IC?IC.coverFace(FMETA):''}</div>
@@ -219,7 +219,6 @@ const APCH={
  <div class="wfs-row" style="justify-content:flex-start;gap:8px"><label class="btn alt">${FMETA.coverImg?'Cambiar la foto':'Subir una foto'}<input type="file" accept="image/*" data-fphoto class="wfs-file"></label>${FMETA.coverImg?'<button type="button" class="btn alt" data-fphx>Quitar la foto</button>':''}</div></div>`,
  miembros:()=>membersHTML(),
  personajes:()=>castHTML(),
- secciones:()=>{const n=Object.values(trips).filter(t=>t.off).length;return `<p class="meta">Apaga lo que no uséis en esta carpeta. Vale para todos sus viajes, menos los que tengan sus propias secciones. No se borra nada.</p>${n?`<p class="meta">${n===1?'1 viaje tiene sus propias secciones.':n+' viajes tienen sus propias secciones.'}</p>`:''}${secsHTML('soff',FMETA.off||{})}`},
  tuyos:()=>`<p class="meta">Solo cambia lo que ves tú en esta carpeta, en este dispositivo. Lo que no toques sigue tus Ajustes generales.</p>
  <div class="wfs-sws">${[['stickers','Mis stickers','Junto a los planes que encajen'],['autonow','Abrir «Ahora» solo','Al entrar durante un viaje'],['motion','Animaciones y transiciones','']].map(([k,l,d])=>`<label class="wfs-sw"><input type="checkbox" data-fpref="${k}"${FPREF(k)?' checked':''}><span><b>${l}</b>${d?`<small>${d}</small>`:''}</span></label>`).join('')}</div>
  ${['stickers','autonow','motion'].some(k=>localStorage.getItem(FPK(k)))?'<button type="button" class="btn alt" data-fprefx style="margin-top:14px">Usar mis Ajustes generales</button>':''}`};
@@ -229,7 +228,7 @@ function setHTML(){const tr=CUR(),end='<p class="wfs-msg" id="wfsMsg" role="stat
  const a=APC[SETA]&&(!APC[SETA][2]||FADM())?SETA:'';
  if(a)return `<div class="wfs"><button type="button" class="wfs-bk" data-seta="">${BCK}Ajustes de la carpeta</button><h3 tabindex="-1" autofocus>${APC[a][0]}</h3>${APCH[a]()}${end}`;
  return `<div class="wfs">${tr?`<button type="button" class="wfs-bk" data-seta="viaje">${BCK}Ajustes del viaje</button>`:''}<h3 tabindex="-1" autofocus>Ajustes de ${esc(FOLDER_NAME)}</h3><p class="meta">Solo valen para esta carpeta. Tu nombre, tu correo, el idioma y la contraseña son comunes a todas y están en <a href="../#perfil">Ajustes generales</a>.</p>
- <div class="wfs-ap">${Object.entries(APC).filter(([,x])=>!x[2]||FADM()).map(([k,[t,d]])=>`<button type="button" class="wfs-go" data-seta="${k}"><span><b>${t}</b><small>${d}</small></span>${CHV}</button>`).join('')}</div>${FADM()?'':'<p class="meta" style="margin-top:14px">El nombre, la portada, los personajes y las secciones los cambian los administradores de la carpeta.</p>'}${end}`}
+ <div class="wfs-ap">${Object.entries(APC).filter(([,x])=>!x[2]||FADM()).map(([k,[t,d]])=>`<button type="button" class="wfs-go" data-seta="${k}"><span><b>${t}</b><small>${d}</small></span>${CHV}</button>`).join('')}</div>${FADM()?'':'<p class="meta" style="margin-top:14px">El nombre, la portada y los personajes los cambian los administradores de la carpeta.</p>'}${end}`}
 function setGo(a){SETA=a;CPICK=-1;setPaint();setD.scrollTop=0;const h=setD.querySelector('[autofocus]');h&&h.focus({preventScroll:true})}
 function setOpen(a){if(!setD){setD=document.createElement('dialog');setD.className='wfsd';document.body.appendChild(setD);setD.addEventListener('close',()=>{paintFaces();render()})}if(!setD.open)setD.showModal();setGo(a)}
 async function setSave(msg){const{id:_i,owner:_o,...meta}=FMETA;$('#wfsMsg').textContent='Guardando…';try{await W.updateFolder(FID,meta);$('#wfsMsg').textContent=msg||'Guardado.'}catch(e){$('#wfsMsg').textContent=e.message}}
@@ -249,7 +248,6 @@ document.addEventListener('click',async e=>{
 });
 document.addEventListener('change',async e=>{if(!setD||!setD.contains(e.target))return;const t=e.target;
  if(t.dataset.sadm!==undefined){if(!FMETA.owner)return;const u=t.dataset.sadm;FMETA.admins=(FMETA.admins||[]).filter(x=>x!==u);if(t.checked)FMETA.admins.push(u);await setSave(t.checked?'Ahora es administrador.':'Ya no es administrador.');return}
- if(t.dataset.soff!==undefined){FMETA.off=FMETA.off||{};if(t.checked)delete FMETA.off[t.dataset.soff];else FMETA.off[t.dataset.soff]=true;await setSave();return}
  if(t.dataset.fpref!==undefined){localStorage.setItem(FPK(t.dataset.fpref),t.checked?'on':'off');const k=t.dataset.fpref;setPaint();setD.querySelector(`[data-fpref="${k}"]`).focus({preventScroll:true});mstSync();$('#wfsMsg').textContent='Guardado.';return}
  if(t.dataset.fname!==undefined){const n=t.value.trim();if(!n)return;FMETA.name=n;delete FMETA.mono;delete FMETA.sub;FOLDER_NAME=n;document.title=n;paintFaces();$('#wfsIc').innerHTML=IC?IC.coverFace(FMETA):'';await setSave('Nombre cambiado.');return}
  if(t.dataset.fphoto!==undefined&&t.files[0]){const file=t.files[0];t.value='';$('#wfsMsg').textContent='Preparando la foto…';try{const r=await IC.preparePhoto(file);$('#wfsMsg').textContent='Subiendo la foto…';const id=await upPlain(r.blob);await coverSave({coverImg:id,coverShade:r.shade},'Foto de portada guardada.')}catch(err){$('#wfsMsg').textContent=err.message||String(err)}return}
