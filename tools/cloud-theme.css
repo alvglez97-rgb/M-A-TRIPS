@@ -84,6 +84,9 @@ input,select,textarea{border-radius:6px}
 .alb-sc,.st-box{font-family:"Instrument Sans",system-ui,sans-serif}
 .wfs-col{display:grid;grid-template-columns:repeat(6,44px);justify-content:space-between;max-width:380px;gap:0}
 .faces:empty{display:none}
+/* con muchos miembros las caras se juntan más, para que quepan todas; en el móvil, el nombre va debajo */
+.faces.many>*+*{margin-left:-15px!important}
+@media(max-width:560px){.top .brand:has(.faces.many){display:flex;flex-direction:column;align-items:flex-start;gap:2px;font-size:14px!important;line-height:1.2}.faces.many>*{width:30px!important;height:30px!important}.faces.many>*+*{margin-left:min(-6px,calc((160px - 30px)/(var(--n) - 1) - 30px))!important}#bname{max-width:100%;overflow:hidden;text-overflow:ellipsis}}
 .portal-h:not(:has(.pduo)){padding-bottom:clamp(48px,7vw,88px)}
 /* áreas táctiles de 44 px */
 .edsw{min-height:44px}.ml,#app .lnk{display:inline-flex;align-items:center;min-height:44px}.tl .ml{margin-top:-10px}.legend .ml{margin-top:-14px}.ghost,.x{min-width:44px;min-height:44px}
