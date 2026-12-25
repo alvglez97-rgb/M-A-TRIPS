@@ -23,6 +23,7 @@ Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea 
 - `supabase/fix-3.sql`: correo de contacto (sin cifrar) y avatar (cifrado) de cada usuario. Se pega en el SQL Editor. Sin él, el alta y el portal funcionan igual, pero el correo no se guarda.
 - `shared/usuarios.js`: la ficha de cada usuario y el panel de usuarios (`#usuarios`), que solo ve quien gestiona Wayfold.
 - `supabase/fix-4.sql`: ficha, gestor y panel de usuarios. Se pega en el SQL Editor y, en otra consulta, se nombra al gestor con `select public.hacer_gestor('<usuario>');`. El permiso lo comprueba el servidor. Sin él, el alta y el portal funcionan igual, pero la ficha no se guarda.
+- `supabase/alta-invitacion.sql`: el alta solo con una invitación vigente a una carpeta, comprobada en el servidor. Se pega en el SQL Editor, necesita `fix-2.sql` y trae al final cómo deshacerlo. Sin él, la web pide la invitación pero el servidor no la exige.
 - `supabase/secciones.sql`: cierre en el servidor de las secciones nuevas. Se pega en el SQL Editor antes de desarrollar la primera (ver abajo).
 - `ma-trips/`: la app antigua de M&A, ya sin viajes: su contenido se retiró porque se publicaba sin cifrar. Se conserva porque `f/` se genera desde ella y usa sus librerías. `?importar=ma` ya no encuentra nada que pasar.
 
