@@ -317,15 +317,47 @@ const WFDL={save:({filename,data})=>new Promise(ok=>{const f=new File([data],fil
 /* ---------- pegatinas con todos los miembros de la carpeta ----------
    Cada pegatina sale con una persona distinta (por turnos) y su nombre; «los dos» sale con dos. */
 let STKN=0;
-const CASTF=()=>(FMETA.cast||[]).filter(c=>c.face);
-const CASTB=()=>(FMETA.cast||[]).filter(c=>c.full);
+/* Todos los miembros, tengan o no imágenes, y detrás los personajes sueltos que no son de nadie de la carpeta.
+   i: su sitio en FMETA.cast (-1 si aún no tiene). Sin cuerpo propio vale el de otro viaje (ski). */
+function roster(){const C=FMETA.cast||[],R=W&&W.castOf?W.castOf(FMETA):[],one=(c,i,p)=>({i,p,name:p?p.name:c.name,face:c.face||'',full:c.full===undefined?c.ski||'':c.full||'',otro:!!(c.fullAuto||c.full===undefined&&c.ski)});
+ return (FMETA.people||[]).map((p,n)=>one(C[R[n]]||{},R[n]??-1,p)).concat(C.map((c,i)=>one(c,i,null)).filter(x=>!R.includes(x.i)))}
+/* Quién sale: en un viaje, los que viajan; en la carpeta, todos. Un personaje de alguien que ya no está no sale */
+function gente(){const L=roster().filter(m=>m.p||!(FMETA.cast[m.i].uid||FMETA.cast[m.i].k)&&(m.face||m.full));if(home||!T())return L;const v=new Set(PPL().map(p=>p.k));return L.filter(m=>!m.p||v.has(PKEY(m.p)))}
+const CASTF=()=>gente().filter(c=>c.face);
+const CASTB=()=>gente().filter(c=>c.full);
+function facesHTML(){const L=roster().filter(m=>IMG(m.face)&&(m.p||!(FMETA.cast[m.i].uid||FMETA.cast[m.i].k)));$('#faces').style.setProperty('--n',L.length);$('#faces').classList.toggle('many',L.length>4);
+ return L.map(m=>`<img src="${IMG(m.face)}" alt="" title="${esc(m.name)}">`).join('')}
+/* Todos los cuerpos. Quien no tiene ninguno sale con su cara; sin cara ni cuerpo, no sale */
 const tripSeed=()=>{const t=T();let h=0;String(t&&t.id||'').split('').forEach(c=>h=(h*31+c.charCodeAt(0))|0);return Math.abs(h)};
 function stkTxt(txt,name,n){return String(txt).replace(/^(Maria|Alvaro)\b/,name).replace(/^Los dos\b/,n>2?'Todos':'Los dos').replace(/modo pura vida/,'modo vacaciones').replace(/con hambre de casado/,'con hambre').replace(/^Aquí descansamos$/,'Aquí descansamos')}
 function stkAll(who,e,txt){if(OFFS().stk)return '';const C=CASTF();if(!C.length)return '';const n=C.length,k=(tripSeed()+STKN++)%n;
  if(who==='b'&&n>1){const a=C[k],b=C[(k+1)%n];return `<span class="stk"><img src="${IMG(a.face)}" alt=""><img src="${IMG(b.face)}" alt="" class="two"><i>${e}</i><span>${esc(stkTxt(txt,a.name,n))}</span></span>`}
  const m=C[k];return `<span class="stk"><img src="${IMG(m.face)}" alt=""><i>${e}</i><span>${esc(stkTxt(txt,m.name,n))}</span></span>`}
 function bodyAt(i){const B=CASTB();return B.length?IMG(B[(tripSeed()+i)%B.length].full):''}
-function duoAll(c){const B=CASTB();if(!B.length)return '';const s=tripSeed()%B.length,L=B.slice(s).concat(B.slice(0,s)).slice(0,4);return `<div class="${c}${L.length>2?' many':''}" aria-hidden="true">${L.map(m=>`<img src="${IMG(m.full)}" alt="">`).join('')}</div>`}
+function duoAll(c){const L=gente().filter(m=>IMG(m.full)||IMG(m.face));if(!L.some(m=>IMG(m.full)))return '';return `<div class="${c}${L.length>2?' many':''}" style="--n:${L.length}" aria-hidden="true">${L.map(m=>IMG(m.full)?`<img src="${IMG(m.full)}" alt="">`:`<span class="solo"><img src="${IMG(m.face)}" alt=""></span>`).join('')}</div>`}
+
+/* ---------- Ajustes de la carpeta · Personajes: la cara y el cuerpo de cada uno, a la vista ---------- */
+let CPICK=-1;
+const enUso=a=>(FMETA.cast||[]).some(c=>c.face===a||c.full===a);
+/* Los stickers subidos en los viajes de la carpeta, para usarlos de cuerpo */
+function tripStk(){const S=new Set(FMETA.stickers||[]);Object.values(trips).forEach(t=>{const d=t.deco||{};Object.values(d.stk||{}).forEach(a=>S.add(a));Object.values(d.days||{}).forEach(x=>(x.stk||[]).forEach(a=>S.add(a)))});return [...S].filter(a=>a&&IMG(a))}
+function castSlot(m,n,k){const u=IMG(m[k]),l=k==='face'?'cara':'cuerpo',st=k==='full'&&tripStk().length;
+ return `<div class="cs"><div class="cs-i cs-${k}">${u?`<img src="${u}" alt="${k==='face'?'Cara':'Cuerpo'} de ${esc(m.name)}">`:`<span>${k==='face'?'Sin cara':'Sin cuerpo'}</span>`}</div>${k==='full'&&u&&m.otro?'<small>De un viaje</small>':''}
+ <label class="btn alt sm">${u?'Cambiar':'Subir'} ${l}<input type="file" accept="image/*" data-c${k}="${n}" class="wfs-file" aria-label="${u?'Cambiar':'Subir'} ${l} de ${esc(m.name)}"></label>${st?`<button type="button" class="cs-b" data-cpick="${n}" aria-expanded="${CPICK===n}">Elegir de un viaje</button>`:''}${u?`<button type="button" class="cs-b" data-cquita="${n}" data-q="${k}" aria-label="Quitar ${l} de ${esc(m.name)}">Quitar</button>`:''}</div>`}
+function castHTML(){return `<p class="meta">Todos los miembros, con su cara y su cuerpo entero. Salen en la portada de la carpeta y en sus viajes. Si alguien pone los suyos en sus Ajustes, salen solos aquí cuando abre la carpeta.</p>
+ <ul class="cs-l">${roster().map((m,n)=>`<li>${m.p?`<b data-noi18n>${esc(m.name)}</b>`:`<div class="cs-n"><input value="${esc(m.name)}" data-cname="${m.i}" aria-label="Nombre"><button type="button" class="x" data-cdel="${m.i}" aria-label="Quitar a ${esc(m.name)}">×</button></div>`}
+ <div class="cs-r">${castSlot(m,n,'face')}${castSlot(m,n,'full')}</div>${CPICK===n?`<p class="meta">Toca el sticker que quieras usar de cuerpo.</p><div class="cs-g">${tripStk().map((a,x)=>`<button type="button" data-cuse="${esc(a)}" data-n="${n}" aria-label="Usar el sticker ${x+1}"><img src="${IMG(a)}" alt="" loading="lazy"></button>`).join('')}</div>`:''}</li>`).join('')}</ul>
+ <button type="button" class="btn alt" data-cadd>+ Personaje</button>`}
+/* El personaje de esa fila; si aún no tiene, lo crea. Queda atado a la persona, no a su nombre */
+function castEnt(n){const m=roster()[n];if(!m)return null;FMETA.cast=FMETA.cast||[];const c=m.i<0?{name:m.name}:FMETA.cast[m.i];if(m.i<0)FMETA.cast.push(c);
+ if(m.p){if(m.p.uid){c.uid=m.p.uid;delete c.k}else{if(!m.p.k)m.p.k=m.p.name;c.k=m.p.k}}return c}
+async function castUp(inp,k){const n=+inp.dataset['c'+k],f=inp.files[0],msg=$('#wfsMsg');inp.value='';msg.textContent='Preparando la imagen…';
+ try{const P=await import('../shared/perfil.js'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
+ catch(e){const m=$('#wfsMsg');if(m)m.textContent=e.message||'No se pudo subir la imagen.'}}
+document.addEventListener('click',async e=>{const q=s=>e.target.closest('.cs-l '+s);
+ const p=q('[data-cpick]');if(p){const n=+p.dataset.cpick;CPICK=CPICK===n?-1:n;setPaint();setD.querySelector(`[data-cpick="${n}"]`).focus();return}
+ const u=q('[data-cuse]');if(u){const c=castEnt(+u.dataset.n);c.full=u.dataset.cuse;c.fullAuto=1;CPICK=-1;setPaint();await setSave('Cuerpo guardado.');return}
+ const x=q('[data-cquita]');if(x){const c=castEnt(+x.dataset.cquita),k=x.dataset.q;c[k]=null;delete c[k+'Auto'];setPaint();await setSave(k==='face'?'Cara quitada.':'Cuerpo quitado.')}});
 
 /* ---------- mapa real de cada viaje: se arma solo con los sitios del viaje (teselas de OpenStreetMap) ---------- */
 function autoBM(t){const P=allPts(t).filter(p=>isFinite(p.lat)&&isFinite(p.lng));if(!P.length)return null;
@@ -541,7 +573,7 @@ document.addEventListener('click',async e=>{if(e.target.closest('[data-tset]')){
  if(e.target.closest('[data-tsai]')){try{await navigator.clipboard.writeText(aiPrompt(t));$('#tsMsg').textContent='Texto copiado.'}catch(x){tsD.querySelector('textarea').select()}return}
  const o=e.target.closest('[data-tsout]');if(o){delete FMETA.stickerFor[o.dataset.tsout];tsPaint();await tsSave('Quitada de este viaje.');return}
  const i=e.target.closest('[data-tsin]');if(i){FMETA.stickerFor=FMETA.stickerFor||{};FMETA.stickerFor[i.dataset.tsin]=t.id;tsPaint();await tsSave('Añadida.');return}
- const d=e.target.closest('[data-tsdel]');if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='?';return}FMETA.stickers=FMETA.stickers.filter(a=>a!==d.dataset.tsdel);tsPaint();await tsSave('Borrada.');W.deleteImg(FID,d.dataset.tsdel).catch(()=>{});return}
+ const d=e.target.closest('[data-tsdel]');if(d){if(!d.dataset.sure){d.dataset.sure=1;d.textContent='?';return}FMETA.stickers=FMETA.stickers.filter(a=>a!==d.dataset.tsdel);tsPaint();await tsSave('Borrada.');if(!enUso(d.dataset.tsdel))W.deleteImg(FID,d.dataset.tsdel).catch(()=>{});return}
  const g=e.target.closest('[data-tsgen]');if(g){g.disabled=true;g.textContent='Creando…';try{const n=await stkGen(t,x=>$('#tsMsg').textContent=x);tsPaint();await tsSave(n?`${n} pegatinas nuevas en este viaje.`:'Sube antes la cara o el cuerpo de cada uno en Ajustes de la carpeta.')}catch(x){$('#tsMsg').textContent='No se pudieron crear.'}finally{g.disabled=false;g.textContent='✨ Crear con vuestras caras'}}});
 document.addEventListener('change',async e=>{if(!e.target.closest('.wfs-trip'))return;const t=CUR(),x=e.target;if(!t||!ADM())return;
  if(x.dataset.ttrav!==undefined){const ps=FMETA.people||[],key=PKEY;let L=Array.isArray(t.travelers)?t.travelers.map(PK):ps.map(key);L=L.filter(k=>k!==x.dataset.ttrav);if(x.checked)L.push(x.dataset.ttrav);t.travelers=ps.map(key).filter(k=>L.includes(k));const nm=ps.filter(p=>t.travelers.includes(key(p))).map(p=>p.name);t.travellers=nm.length>1?nm.slice(0,-1).join(', ')+' y '+nm[nm.length-1]:nm.join('');save(t);$('#tsMsg').textContent='Guardado.';return}

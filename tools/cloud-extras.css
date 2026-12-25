@@ -65,7 +65,26 @@ body.wf-nonow [data-now]{display:none!important}
 .albcta+.albcta{margin-top:12px}
 .alb-th{display:inline-flex;align-items:center;gap:6px;font-size:14px}.alb-th select{font:inherit;font-size:14px;padding:6px;background:#fff;color:#111;border:1px solid #ccc;border-radius:6px}
 .st-hint{margin:0;padding:8px 16px;color:#ddd;font-size:14px;background:#111}.alb-p.st{display:flex;flex-direction:column;align-items:center;gap:10px}.alb-p.st{width:auto!important;height:auto!important;background:none!important;box-shadow:none!important}.st-box{position:relative;overflow:hidden;flex:none}.st-box .alb-sc{position:absolute;left:0;top:0;width:1080px;height:1920px;transform-origin:0 0}.st-b{min-height:40px}
-.duo.many img,.pduo.many img{max-width:30%}
+/* todos los miembros en una fila: --w es el ancho que pueden ocupar y --n cuántos son, así que caben siempre */
+.duo.many,.pduo.many{--w:calc(100vw - 24px);--h:min(var(--max),calc(var(--w)/var(--n)/.43));height:var(--h)!important;max-width:var(--w)}
+.duo.many{--max:clamp(170px,30vh,240px)}.pduo.many{--max:160px}
+.duo.many>*,.pduo.many>*{flex:0 1 auto;min-width:0;object-fit:contain;object-position:bottom}
+.duo.many>*+*,.pduo.many>*+*{margin-left:calc(var(--h)*-.05)!important}
+@media(min-width:701px){.pduo.many{--max:clamp(150px,30vw,330px);--w:54vw}.portal-h:has(.pduo.many) p{max-width:34vw}}
+@media(min-width:761px){.duo.many{--max:clamp(200px,40vh,380px);--w:50vw}}
+.solo{align-self:flex-end;display:block;width:calc(var(--h,150px)*.42);max-width:88px;flex:none!important;margin-bottom:8px}
+.solo img{display:block;width:100%!important;height:auto!important;aspect-ratio:1;border-radius:50%;object-fit:cover}
+.faces>*+*{margin-left:-12px}
+.faces{flex:none}
+/* Personajes */
+.cs-l{list-style:none;margin:8px 0 16px;padding:0}.cs-l li{padding:16px 0;border-top:1px solid var(--line)}.cs-l li>b{font-size:17px}
+.cs-n{display:flex;gap:8px;align-items:center}.cs-n input{flex:1;min-width:0;font:inherit;padding:8px 10px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.cs-r{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}
+.cs{display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}.cs small{color:var(--mute);font-size:13px}
+.cs-i{height:132px;width:100%;display:grid;place-items:center;border-radius:6px;background:var(--panel);margin-bottom:4px;overflow:hidden}
+.cs-i img{display:block;max-width:100%;object-fit:contain}.cs-full img{height:120px}.cs-face img{width:92px;height:92px;border-radius:50%;object-fit:cover}.cs-i span{color:var(--mute);font-size:14px}
+.cs-b{min-height:44px;padding:0 8px;border:0;background:none;color:inherit;font:inherit;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.cs-g{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px;max-height:260px;overflow:auto}.cs-g button{border:1px solid var(--line);border-radius:6px;background:var(--panel);padding:4px;cursor:pointer}.cs-g img{display:block;width:100%;height:84px;object-fit:contain}
 .wf-dup{display:none}
 /* cuenta atrás viva */
 .hero::after{content:"";position:absolute;inset:0;pointer-events:none;background:var(--phg,none);mix-blend-mode:overlay;transition:background .6s}

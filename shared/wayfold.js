@@ -1,9 +1,9 @@
 /* Wayfold · cuentas, carpetas y viajes guardados en Supabase, cifrados en el navegador.
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=47';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=47';
-import { unir, igual } from './unir.js?v=47';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=51';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=51';
+import { unir, igual } from './unir.js?v=51';
 export { unir };
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
@@ -599,20 +599,68 @@ export async function myImg(asset) { const { s } = await myKey(); return img(s.i
 export async function deleteMyImg(asset) { const { s } = await myKey(); await deleteImg(s.id, asset); cdel('i:' + s.id + '/' + asset + '.bin') }
 /* Copia el avatar y las pegatinas a una carpeta, cifrados con la clave de esa carpeta.
    p.en recuerda qué copia corresponde a cada imagen, para no repetir las que ya están. */
-/* auto: al entrar en una carpeta o crearla, pone tu cara y tu cuerpo si aún no estás en sus personajes
+/* Personajes (meta.cast): { name, uid | k, face, full }. Los antiguos solo llevan el nombre.
+   Devuelve, para cada persona de la carpeta, la posición de su personaje, o -1. Nadie comparte personaje.
+   face y full: null si alguien quitó la imagen. faceAuto y fullAuto: no la puso su dueño ni se subió para la carpeta
+   (se copió de otra carpeta o de un viaje), así que la suya la sustituye cuando llegue. */
+export function castOf(f) {
+  const C = f.cast || [], ps = f.people || [], R = ps.map(() => -1), used = new Set();
+  const pasada = ok => ps.forEach((p, i) => { if (R[i] >= 0) return; const n = C.findIndex((c, k) => !used.has(k) && ok(c, p)); if (n >= 0) { R[i] = n; used.add(n) } });
+  const suelto = c => !c.uid && !c.k && !!c.name;
+  pasada((c, p) => c.uid ? c.uid === p.uid : !!c.k && (c.k === p.k || (p.antes || []).includes(c.k)));
+  pasada((c, p) => suelto(c) && [p.name, p.user, ...(p.antes || [])].filter(Boolean).map(normUser).includes(normUser(c.name)));
+  return R;
+}
+/* auto: al entrar en una carpeta o crearla, pone tu cara y tu cuerpo si aún no los tienes en sus personajes
    (cualquier miembro puede ponerse a sí mismo; los stickers siguen siendo solo tuyos). */
 export async function avatarToFolder(fid, say = () => {}, auto = false) {
   const { s } = await myKey(), p = await personal(true);
-  const mine = f => { const x = (f.people || []).find(o => o.uid === s.uid), ns = [s.name, x && x.name, x && x.user].filter(Boolean).map(normUser); return { name: (x && x.name) || s.name, i: (f.cast || []).findIndex(c => c.uid ? c.uid === s.uid : ns.includes(normUser(c.name))) } };
+  const mine = f => {
+    const n = (f.people || []).findIndex(o => o.uid === s.uid), x = f.people && f.people[n];
+    if (x) return { name: x.name || s.name, i: castOf(f)[n] };
+    return { name: s.name, i: (f.cast || []).findIndex(c => c.uid ? c.uid === s.uid : normUser(c.name) === normUser(s.name)) };
+  };
   let f = await folder(fid); if (!auto && !canEditFolder(f, s.uid)) throw err('Solo un administrador de la carpeta puede cambiar sus personajes.', 'no-admin');
+  const falta = (c, k) => !auto || c[k] === undefined || !!c[k + 'Auto'];
   const c0 = (f.cast || [])[mine(f).i] || {}, hay = new Set([c0.face, c0.full, ...(f.stickers || [])]), done = { ...((p.en || {})[fid] || {}) };
-  if (auto && (c0.face || c0.full || !(p.cara || p.cuerpo))) return false;
-  const L = [p.cara, p.cuerpo, ...(auto ? [] : p.pegatinas || [])].filter(a => a && !(done[a] && hay.has(done[a]))); let n = 0;
+  const cara = falta(c0, 'face') && p.cara, cuerpo = falta(c0, 'full') && p.cuerpo;
+  if (auto && !cara && !cuerpo) return false;
+  const L = [cara, cuerpo, ...(auto ? [] : p.pegatinas || [])].filter(a => a && !(done[a] && hay.has(done[a]))); let n = 0;
   for (const a of L) { say(`Subiendo ${++n} de ${L.length}…`); done[a] = await uploadImg(fid, await myImg(a)) }
   f = await folder(fid); const { id: _i, owner: _o, created: _c, ...meta } = f, m = mine(f), cast = (meta.cast || []).slice();
-  if (p.cara || p.cuerpo) { const c = { ...(cast[m.i] || { name: m.name }), uid: s.uid }; if (p.cara) c.face = done[p.cara]; if (p.cuerpo) c.full = done[p.cuerpo]; if (m.i >= 0) cast[m.i] = c; else cast.push(c); meta.cast = cast }
+  if (cara || cuerpo) {
+    const c = { ...(cast[m.i] || { name: m.name }), uid: s.uid }; delete c.k;
+    if (cara && falta(c, 'face')) { c.face = done[cara]; delete c.faceAuto }
+    if (cuerpo && falta(c, 'full')) { c.full = done[cuerpo]; delete c.fullAuto }
+    if (m.i >= 0) cast[m.i] = c; else cast.push(c); meta.cast = cast;
+  }
   if (!auto) meta.stickers = [...new Set([...(meta.stickers || []), ...(p.pegatinas || []).map(a => done[a])])];
   await updateFolder(fid, meta);
   await editPersonal(q => { q.en = { ...(q.en || {}), [fid]: done } }).catch(() => {});
   return true;
+}
+/* A quien le falte la cara o el cuerpo en esta carpeta se le pone el que ya tenga en otra carpeta tuya.
+   Solo entre usuarios con cuenta (mismo uid): dos personas pueden llamarse igual. */
+export async function imagenesDeOtras(fid) {
+  const s = await session(), all = await folders(), f = all.find(x => x.id === fid);
+  if (!f || isOffline() || !canEditFolder(f, s.uid)) return false;
+  const suyo = (g, uid) => { const n = (g.people || []).findIndex(p => p.uid === uid); return n < 0 ? {} : (g.cast || [])[castOf(g)[n]] || {} };
+  const nuevas = [];
+  for (const p of f.people || []) {
+    if (!p.uid) continue;
+    const c = suyo(f, p.uid);
+    for (const k of ['face', 'full']) {
+      if (c[k] !== undefined || (k === 'full' && c.ski)) continue;
+      const g = all.find(x => x.id !== fid && suyo(x, p.uid)[k]); if (!g) continue;
+      try { nuevas.push({ uid: p.uid, k, a: await uploadImg(fid, await img(g.id, suyo(g, p.uid)[k])) }) } catch (e) {}
+    }
+  }
+  if (!nuevas.length) return false;
+  const g = await folder(fid), cast = (g.cast || []).slice();
+  for (const { uid, k, a } of nuevas) {
+    const n = (g.people || []).findIndex(p => p.uid === uid); if (n < 0) continue;
+    let i = castOf({ ...g, cast })[n]; if (i < 0) i = cast.push({ name: g.people[n].name, uid }) - 1;
+    if (cast[i][k] === undefined) cast[i] = { ...cast[i], [k]: a, [k + 'Auto']: 1 };
+  }
+  await updateFolder(fid, { ...g, cast }); return true;
 }
