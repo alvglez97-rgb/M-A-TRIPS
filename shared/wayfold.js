@@ -1,9 +1,9 @@
 /* Wayfold · cuentas, carpetas y viajes guardados en Supabase, cifrados en el navegador.
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=46';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=46';
-import { unir, igual } from './unir.js?v=46';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=47';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=47';
+import { unir, igual } from './unir.js?v=47';
 export { unir };
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
@@ -140,19 +140,40 @@ export async function editFolder(id, patch) {
 /* Quién puede cambiar la carpeta: quien la creó y los administradores que nombró */
 export const canEditFolder = (f, uid) => !!(f.owner || (uid && (f.admins || []).includes(uid)));
 export async function deleteFolder(id) { const { error } = await sb.from('folders').delete().eq('id', id); if (error) throw err('No se pudo borrar: ' + error.message, 'net') }
+/* Personas de la carpeta (meta.people): { name, user, uid }. Quien aún no tiene cuenta es { name, k }: sale en los viajes
+   y en las cuentas, pero no puede abrir nada. En los viajes cada persona se guarda por su clave: uid, k o, en las
+   carpetas antiguas, el nombre. Al ponerle su cuenta la clave pasa a ser el uid y la anterior se queda en «antes»,
+   para que siga siendo la misma persona en los viajes ya guardados. */
+export const personKey = p => p.uid || p.k || p.name;
+export function linkPerson(ps, who, user, uid, alias) {
+  const dup = ps.find(x => x !== who && x.uid === uid), { k: _k, antes, ...rest } = who;
+  const old = [...new Set([...(antes || []), ...((dup && dup.antes) || []), ...(who.uid ? [] : [personKey(who)])])];
+  const p = { ...rest, name: alias || who.name, user, uid }; if (old.length) p.antes = old;
+  return ps.filter(x => x !== dup).map(x => x === who ? p : x);
+}
+/* Añadir a alguien que todavía no tiene cuenta */
+export async function addPending(id, name) {
+  const f = await folder(id), ps = f.people || [], nm = String(name || '').trim().replace(/\s+/g, ' ');
+  if (!nm) throw err('Escribe su nombre.', 'name');
+  if (ps.some(x => normUser(x.name) === normUser(nm))) throw err(`Ya hay alguien que se llama «${nm}» en esta carpeta.`, 'dup');
+  await updateFolder(id, { ...f, people: ps.concat({ name: nm, k: 'p-' + b64u(rnd(9)) }) });
+}
 /* Añadir a alguien por su nombre de usuario (tiene que haberse creado el usuario antes).
-   alias: el nombre con el que sale en los viajes (si no se pone, el de usuario) */
-export async function addMember(id, name, alias) {
+   alias: el nombre con el que sale en los viajes (si no se pone, el de usuario).
+   pend: la clave de la persona sin cuenta a la que pertenece ese usuario, para que pase a ser la misma */
+export async function addMember(id, name, alias, pend) {
   const f = await folder(id); const k = keys.get(id);
   const user = String(name).trim(), uid = await userId(user);
   const { data: p } = await sb.from('profiles').select('id,uid,pub').eq('uid', uid).maybeSingle();
   if (!p) throw err(`No existe el usuario «${user}».`, 'no-user');
+  const ps = f.people || [], who = pend && ps.find(x => !x.uid && personKey(x) === pend), s = await session();
+  if (pend && !who) throw err('Esa persona ya no está en la lista. Cierra y vuelve a abrir los miembros.', 'gone');
+  if (pend && uid === s.uid) throw err('Ese es tu propio usuario. Escribe el de la otra persona.', 'self');
   const { error } = await sb.from('members').insert(await memberRow(k.raw, id, p));
   if (error && error.code !== '23505') throw err('No se pudo añadir: ' + error.message, 'net');
-  const nm = String(alias || '').trim() || user;
-  const ps = (f.people || []).filter(x => x.uid !== uid);
-  const same = ps.find(x => !x.uid && [normUser(nm), normUser(user)].includes(normUser(x.name)));
-  const people = same ? ps.map(x => x === same ? { name: nm, user, uid } : x) : ps.concat({ name: nm, user, uid });
+  const nm = String(alias || '').trim() || user, ya = ps.find(x => x.uid === uid);
+  const same = who || ya || ps.find(x => !x.uid && [normUser(nm), normUser(user)].includes(normUser(x.name)));
+  const people = same ? linkPerson(ps, same, user, uid, who ? who.name : nm) : ps.concat({ name: nm, user, uid });
   const { id: _i, owner: _o, ...meta } = f; await updateFolder(id, { ...meta, people });
 }
 /* Quitar a alguien: por su posición en la lista (sirve también para nombres sin usuario) */
@@ -172,6 +193,7 @@ export async function removeMember(id, idx) {
 export async function renameMember(id, idx, alias) {
   const f = await folder(id), ps = (f.people || []).slice();
   if (!ps[idx]) return; const nm = String(alias || '').trim(); if (!nm) return;
+  if (!ps[idx].uid && !ps[idx].k) ps[idx].k = ps[idx].name; // su clave no cambia aunque cambie el nombre
   ps[idx] = { ...ps[idx], user: ps[idx].user || (ps[idx].uid ? ps[idx].name : undefined), name: nm };
   const { id: _i, owner: _o, ...meta } = f; await updateFolder(id, { ...meta, people: ps });
 }
@@ -409,7 +431,7 @@ export async function joinInvite(inv, k) {
   const f = await folder(row.folder_id);
   if (!(f.people || []).some(x => x.uid === s.uid)) {
     const ps = f.people || [], same = ps.find(x => !x.uid && normUser(x.name) === normUser(s.name));
-    const people = same ? ps.map(x => x === same ? { ...x, user: s.name, uid: s.uid } : x) : ps.concat({ name: s.name, user: s.name, uid: s.uid });
+    const people = same ? linkPerson(ps, same, s.name, s.uid) : ps.concat({ name: s.name, user: s.name, uid: s.uid });
     const { id: _i, owner: _o, ...meta } = f; await updateFolder(row.folder_id, { ...meta, people }).catch(() => {});
   }
   return row.folder_id;
