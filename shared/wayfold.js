@@ -1,9 +1,9 @@
 /* Wayfold · cuentas, carpetas y viajes guardados en Supabase, cifrados en el navegador.
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=52';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=52';
-import { unir, igual } from './unir.js?v=52';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=53';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=53';
+import { unir, igual } from './unir.js?v=53';
 export { unir };
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
@@ -440,7 +440,7 @@ export async function joinInvite(inv, k) {
 /* ---------- enlace de solo lectura ----------
    Copia del viaje sin localizadores, cuentas, documentos ni diario, cifrada con una clave que solo va en el enlace. */
 export function shareClean(t) {
-  const drop = o => { const c = { ...o }; ['conf', 'room', 'img', 'imgBy', 'imgSrc', 'wpic', 'cost', 'price', 'paid', 'amount'].forEach(k => delete c[k]); return c };
+  const drop = o => { const c = { ...o }; ['conf', 'room', 'img', 'imgs', 'tira', 'imgBy', 'imgSrc', 'wpic', 'cost', 'price', 'paid', 'amount'].forEach(k => delete c[k]); return c };
   const out = {};
   ['name', 'greeting', 'subtitle', 'start', 'end', 'travellers', 'notes', 'utcOffset'].forEach(k => { if (t[k] != null) out[k] = t[k] });
   ['events', 'flights', 'hotels', 'restaurants', 'places'].forEach(k => { out[k] = (t[k] || []).map(drop) });

@@ -15,8 +15,8 @@
 <title>Wayfold</title>
 <meta name="description" content="Wayfold: carpetas de viaje privadas para organizar y compartir tus viajes con quien viaja contigo.">
 <link rel="preload" href="shared/fuentes/DMSans_400Regular.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="shared/wayfold.css?v=52">
-<link rel="stylesheet" href="shared/inicio.css?v=52">
+<link rel="stylesheet" href="shared/wayfold.css?v=53">
+<link rel="stylesheet" href="shared/inicio.css?v=53">
 <style>
 body{min-height:100svh;display:flex;flex-direction:column}
 main{flex:1;padding-bottom:48px}
@@ -208,18 +208,18 @@ body:not(.tr) .ioshint,body.solo .ioshint{display:none}.ioshint{display:flex;gap
  <a href="#perfil" data-nav="perfil"><svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7.5" r="4"/><path d="M4.5 20.5c.4-4.6 3.3-7 7.5-7s7.1 2.4 7.5 7z"/></svg><span>Ajustes</span></a>
 </div></nav>
 <footer class="ft"><div class="wrap"><span>Wayfold</span><a href="privacidad/">Privacidad</a><button type="button" class="txt" data-lang>English</button><p class="firma" data-noi18n lang="en">Good things happen within the Fold.</p></div></footer>
-<script src="shared/i18n.js?v=52"></script>
-<script src="shared/lib/supabase.js?v=52"></script>
+<script src="shared/i18n.js?v=53"></script>
+<script src="shared/lib/supabase.js?v=53"></script>
 <script type="module">
-import * as W from './shared/wayfold.js?v=52';
-import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=52';
-import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=52';
-import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=52';
-import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=52';
-import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=52';
+import * as W from './shared/wayfold.js?v=53';
+import { inicioHTML, saludo, initials, fotos, FIRMA } from './shared/inicio.js?v=53';
+import { tipoDeArchivo, tipoEscrito, elegir } from './shared/stickers.js?v=53';
+import { MAX_PEGATINAS, correoHTML, avatarHTML, tipoHTML, textoIA, prepararImagen } from './shared/perfil.js?v=53';
+import { fichaHTML, leerCampos, panelHTML, listaHTML, filtrar, csv } from './shared/usuarios.js?v=53';
+import { COVERS, coverKey, coverVars, coverFace, swatchesHTML, preparePhoto, CHECK } from './shared/cover.js?v=53';
 const $=q=>document.querySelector(q);
 /* Versión nueva: se mira al abrir y al volver a una pestaña que se quedó abierta. No recarga si se está escribiendo. */
-(()=>{const B='p52',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
+(()=>{const B='p53',k='wf-portal-reload';let ult=0;const mira=()=>{if(document.visibilityState==='hidden'||Date.now()-ult<30000)return;ult=Date.now();
  fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='(p\d+)'/);if(!m||m[1]===B||sessionStorage.getItem(k)===m[1])return;
   if(document.querySelector('#dlg[open]')||FORMV()||/^(INPUT|TEXTAREA|SELECT)$/.test((document.activeElement||{}).tagName||'')){ult=0;return}sessionStorage.setItem(k,m[1]);location.reload()}).catch(()=>{})};
  document.addEventListener('visibilitychange',mira);addEventListener('pageshow',mira);setTimeout(mira,0)})();
@@ -316,7 +316,7 @@ async function mapDraw(all,bad){const url=x=>`f/?c=${esc(x.f.id)}#${encodeURICom
  if(!all.length){n.outerHTML=`<div class="empty"><p>Cuando crees viajes en tus carpetas, los verás aquí.</p><a class="btn" href="#travel">Ver mis carpetas</a></div>`;return}
  if(!bad)n.remove();
  $('#me').insertAdjacentHTML('beforeend',`<div class="mp" id="mp" role="region" aria-label="Mapa de tus viajes"></div><ul class="tl">${all.map(x=>`<li><a href="${url(x)}" style="--c:${col(x.f)}"><i></i><span data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><small>${esc([x.f.name,dstr(x.t),x.p?'':T('Sin ubicación en el mapa')].filter(Boolean).join(' · '))}</small></span>${I(ICO.ar)}</a></li>`).join('')}</ul>`);
- const {mountMap}=await import('./shared/map.js?v=52');if(!$('#mp'))return;
+ const {mountMap}=await import('./shared/map.js?v=53');if(!$('#mp'))return;
  mountMap($('#mp'),all.filter(x=>x.p).map(x=>({lat:x.p[0],lng:x.p[1],html:`<a href="${url(x)}" style="--c:${col(x.f)}" data-noi18n><b>${esc(x.t.name||T('Viaje'))}</b><i></i></a>`})))}
 
 /* ---------- portal de entrada ----------
@@ -567,6 +567,34 @@ async function applyPack(name,k){const s=await W.session();if(!s)return;const bo
     ts[tid].deco={...(ts[tid].deco||{}),stk,days};await W.saveTrip(f.id,tid,ts[tid])}}
   location.href='f/?c='+f.id+(tid?'#'+tid:'')}
  catch(e){say('No se pudieron poner las pegatinas: '+(e.message||e))}}
+/* Fotos preparadas por Claude para un viaje: ?fotos=<nombre>#k=<clave>. Va cifrado, como los otros paquetes.
+   Cambia la portada y las fotos de los días. En hoteles, restaurantes y lugares respeta las que hayáis subido
+   vosotros: solo sustituye las automáticas (imgBy), las de este paquete (imgSrc) y los huecos. */
+async function applyFotos(name,k){const box=$('#me'),say=t=>box.innerHTML=`<p class="note">${esc(t)}</p>`;
+ try{say('Abriendo las fotos…');const r=await fetch('imports/'+encodeURIComponent(name)+'.bin',{cache:'no-cache'});if(!r.ok)throw new Error('Este enlace ya no está disponible.');
+  const u=new Uint8Array(await r.arrayBuffer()),raw=Uint8Array.from(atob(k.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)),key=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['decrypt']);
+  const B=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:u.subarray(0,12)},key,u.subarray(12))));
+  const low=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim();
+  /* el viaje: el de la carpeta que diga el paquete; si no está, cualquiera con ese nombre y esas fechas */
+  LIST=await W.folders();let f=null,tid='',t=null;const dias=Object.keys(B.dias);
+  for(const x of [...LIST].sort((a,b)=>new RegExp(B.folder,'i').test(b.name||'')-new RegExp(B.folder,'i').test(a.name||''))){const ts=await W.trips(x.id);
+   tid=Object.keys(ts).find(i=>!i.startsWith('__')&&new RegExp(B.re,'i').test(ts[i].name||'')&&dias.some(d=>d>=ts[i].start&&d<=ts[i].end));if(tid){f=x;t=ts[tid];break}}
+  if(!t)throw new Error('No encuentro el viaje en tus carpetas.');
+  const plan=[],usa=new Set(),pon=(ks,fn)=>{ks.forEach(a=>usa.add(a));plan.push(fn)};
+  const busca=(L,x)=>(L||[]).find(o=>o.id===x.id&&new RegExp(x.re).test(low(o.name||o.title)))||(L||[]).find(o=>new RegExp(x.re).test(low(o.name||o.title)));
+  const libre=o=>!o.img||o.imgBy||o.imgSrc,ids={},src=a=>B.fuentes[a]||'';
+  const una=(o,a)=>pon([a],()=>{o.img=ids[a];o.imgBy='';o.imgSrc=src(a)||'wayfold'});
+  pon([B.portada],()=>{t.cover=ids[B.portada]});
+  dias.filter(d=>d>=t.start&&d<=t.end).forEach(d=>pon([B.dias[d].scene],()=>{const D=t.deco=t.deco||{};D.days=D.days||{};D.days[d]={...(D.days[d]||{}),scene:ids[B.dias[d].scene],cap:B.dias[d].cap}}));
+  for(const x of B.hoteles){const o=busca(t.hotels,x);if(o&&libre(o)&&(!(o.imgs||[]).length||o.imgSrc))pon(x.imgs.map(i=>i[0]),()=>{o.imgs=x.imgs.map(([a,c])=>({id:ids[a],c}));o.img=o.imgs[0].id;o.imgBy='';o.imgSrc=src(x.imgs[0][0])||'wayfold'})}
+  const hechos=new Set();
+  for(const c of ['restaurants','places'])for(const x of B[c]){const o=busca(t[c],x);if(!o||hechos.has(o))continue;hechos.add(o);if(libre(o))una(o,x.img);if(c==='restaurants')pon([],()=>{o.tira=true})}
+  for(const c of ['restaurants','places'])for(const o of t[c]||[]){if(hechos.has(o)||!libre(o))continue;const x=B.guia.find(g=>new RegExp(g.re).test(low(o.name)));if(x)una(o,x.img)}
+  for(const x of B.events){const o=busca(t.events,x);if(o)pon(x.imgs.map(i=>i[0]),()=>{o.imgs=x.imgs.map(([a,c])=>({id:ids[a],c,src:src(a)}))})}
+  const L=[...usa];let n=0;const sube=async()=>{for(let a;a=L.shift();){ids[a]=await W.uploadImg(f.id,new Blob([Uint8Array.from(atob(B.images[a]),c=>c.charCodeAt(0))],{type:'image/webp'}));say(`Subiendo fotos cifradas: ${++n} de ${usa.size}…`)}};
+  await Promise.all([sube(),sube(),sube(),sube()]);
+  plan.forEach(fn=>fn());say('Guardando el viaje…');await W.saveTrip(f.id,tid,t);location.href='f/?c='+f.id+'#'+tid}
+ catch(e){say('No se pudieron poner las fotos: '+(e.message||e))}}
 /* Importar un viaje preparado por Claude: ?imp=<nombre>#k=<clave>. El archivo va cifrado y la clave
    solo viaja en el enlace (la parte tras # nunca llega al servidor). */
 async function importTrip(name,k){const box=$('#me'),say=t=>box.innerHTML=`<p class="note">${esc(t)}</p>`;
@@ -587,6 +615,7 @@ const INVMSG=sessionStorage.getItem('wf-invite')?'Te han invitado a una carpeta.
 if(IMP&&IMPK){W.session().then(s=>s?importTrip(IMP,IMPK):paint('Entra con tu usuario y se importará el viaje.'))}
 else if(new URLSearchParams(location.search).get('importar')==='caras'){W.session().then(s=>s?fixFaces():paint('Entra primero y vuelve a abrir el enlace.'))}
 else if(new URLSearchParams(location.search).get('pack')&&IMPK){const n=new URLSearchParams(location.search).get('pack');W.session().then(s=>s?applyPack(n,IMPK):paint('Entra primero y vuelve a abrir el enlace.'))}
+else if(new URLSearchParams(location.search).get('fotos')&&IMPK){const n=new URLSearchParams(location.search).get('fotos');W.session().then(s=>s?applyFotos(n,IMPK):paint('Entra primero y vuelve a abrir el enlace.'))}
 else if(new URLSearchParams(location.search).get('caras')&&IMPK){const n=new URLSearchParams(location.search).get('caras');W.session().then(s=>s?fixFaces(n,IMPK):paint('Entra primero y vuelve a abrir el enlace.'))}
 else if(new URLSearchParams(location.search).get('importar')==='ma'){W.session().then(s=>s?importMA():paint('Entra primero y vuelve a abrir el enlace.'))}else paint(INVMSG);
 addEventListener('close',e=>{if(e.target.id==='dlg'&&!FORMV())paint()},true);

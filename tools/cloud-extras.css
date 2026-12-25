@@ -165,3 +165,13 @@ body.wfv .edsw{bottom:calc(84px + env(safe-area-inset-bottom))}.edsw[hidden]{dis
 /* los formularios van por encima de la barra de pestañas y del interruptor «Editar» */
 .ov{z-index:55}.sinG{grid-column:1/-1;position:sticky;bottom:0;z-index:3;margin:0;padding:12px 14px;border-radius:6px;background:#A32A1C;color:#fff;font-weight:600}
 body.wfv #cal .wd[aria-current=true] .n{color:inherit}
+/* tira de fotos de un plan: se desliza de lado en el móvil */
+.tira{display:flex;gap:8px;margin:2px 0 10px calc(4.2em + 24px);overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none}.tira::-webkit-scrollbar{display:none}
+.tira button{position:relative;flex:0 0 176px;aspect-ratio:4/3;padding:0;border:0;border-radius:6px;overflow:hidden;background:var(--panel);cursor:pointer;scroll-snap-align:start}
+.tira[data-n="1"] button{flex-basis:min(100%,264px);aspect-ratio:16/10}
+.tira img{display:block;width:100%;height:100%;object-fit:cover;transition:transform .5s}
+.tira span{position:absolute;inset:auto 0 0;padding:26px 10px 8px;background:linear-gradient(0deg,#000000c7,#00000000);color:#fff;font:700 13px/1.25 "DM Sans",sans-serif;text-align:left}
+.tira button:focus-visible{outline-offset:-3px!important;outline-color:#fff!important}
+@media(hover:hover){.tira button:hover img{transform:scale(1.05)}}@media(prefers-reduced-motion:reduce){.tira img{transition:none}}
+@media(max-width:760px){.tira{margin-left:10px;margin-right:calc(-1*max(5vw,16px));padding-right:max(5vw,16px)}.tira button{flex-basis:148px}.tira[data-n="1"] button{flex-basis:calc(100% - 10px)}}
+.tira-g{display:block;width:100%;height:auto;border-radius:6px;margin:4px 0 10px}
