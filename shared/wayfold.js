@@ -1,9 +1,9 @@
 /* Wayfold · cuentas, carpetas y viajes guardados en Supabase, cifrados en el navegador.
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=72';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=72';
-import { unir, igual } from './unir.js?v=72';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=73';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=73';
+import { unir, igual } from './unir.js?v=73';
 export { unir };
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
