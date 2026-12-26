@@ -120,9 +120,12 @@ rep("const FID=new URLSearchParams", "(()=>{const B='@@BUILD@@',k='wf-build-relo
 # avisos en el calendario (.ics): el móvil avisa antes de cada vuelo, reserva y entrada al hotel
 rep("const add=(uid,sum,start,end,loc,desc,allDay)=>{ev.push(['BEGIN:VEVENT',", "const add=(uid,sum,start,end,loc,desc,allDay,al)=>{ev.push(['BEGIN:VEVENT',")
 rep("desc?'DESCRIPTION:'+icsTxt(desc):'','END:VEVENT'].filter(Boolean)", "desc?'DESCRIPTION:'+icsTxt(desc):'',...(al||[]).flatMap(tr=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsTxt(sum),'TRIGGER:'+tr,'END:VALARM']),'END:VEVENT'].filter(Boolean)")
-rep("[f.conf&&'Localizador '+f.conf,f.notes].filter(Boolean).join('\\n'))});", "[f.conf&&'Localizador '+f.conf,f.notes].filter(Boolean).join('\\n'),false,['-PT24H','-PT3H'])});")
-rep("add('r-'+r.id+'-'+t.id,'🍽️ '+r.name,s,addMin(s,90),[r.name,r.city].filter(Boolean).join(', '),r.notes)", "add('r-'+r.id+'-'+t.id,'🍽️ '+r.name,s,addMin(s,90),[r.name,r.city].filter(Boolean).join(', '),r.notes,false,['-PT2H'])")
-rep("[h.conf&&'Reserva '+h.conf,h.room,h.board,h.notes].filter(Boolean).join('\\n'),true)", "[h.conf&&'Reserva '+h.conf,h.room,h.board,h.notes].filter(Boolean).join('\\n'),true,['-PT6H'])")
+rep("[f.conf&&'Localizador '+f.conf,f.notes].filter(Boolean).join('\\n'))});", "'',false,['-PT24H','-PT3H'])});")
+rep("add('r-'+r.id+'-'+t.id,'🍽️ '+r.name,s,addMin(s,90),[r.name,r.city].filter(Boolean).join(', '),r.notes)", "add('r-'+r.id+'-'+t.id,'🍽️ '+r.name,s,addMin(s,90),[r.name,r.city].filter(Boolean).join(', '),'',false,['-PT2H'])")
+rep("[h.conf&&'Reserva '+h.conf,h.room,h.board,h.notes].filter(Boolean).join('\\n'),true)", "[h.room,h.board].filter(Boolean).join('\\n'),true,['-PT6H'])")
+# la copia del calendario sale del cifrado: sin notas ni localizadores
+rep("[v.notes,route].filter(Boolean).join('\\n')", "route")
+rep("v.place,v.notes,true)", "v.place,'',true)")
 rep("'X-WR-CALNAME:'+icsTxt('M&A trips · '+(t.name||'Viaje'))", "'X-WR-CALNAME:'+icsTxt(FOLDER_NAME+' · '+(t.name||'Viaje'))")
 # idioma: fechas y moneda en inglés si se elige English
 rep("const MES=['enero',", "const EN=!!(window.WFI18N&&WFI18N.lang()==='en');\nconst MES=EN?['January','February','March','April','May','June','July','August','September','October','November','December']:['enero',")

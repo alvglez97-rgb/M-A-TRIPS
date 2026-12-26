@@ -797,12 +797,12 @@ body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-wi
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
 <div class="toast" id="toast"></div>
 <div id="book" aria-hidden="true"></div>
-<script src="../shared/i18n.js?v=72"></script>
-<script src="../shared/lib/supabase.js?v=72"></script>
+<script src="../shared/i18n.js?v=73"></script>
+<script src="../shared/lib/supabase.js?v=73"></script>
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='0ec9d364e5e6',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='5a4563771880',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -1272,7 +1272,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdel
    carpeta ni los ven los demás, y no van al PDF ni al enlace para la familia. */
 let MST=null;const MSTU={};
 async function mstLoad(){if(MST||!FPREF('stickers'))return;
- try{const S=await import('../shared/stickers.js?v=72'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
+ try{const S=await import('../shared/stickers.js?v=73'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
   await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
   MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();nowPaint()}catch(e){}}
 const mstSync=()=>{if(MST)mstPaint();else mstLoad()};
@@ -1422,7 +1422,7 @@ function castHTML(){return `<p class="meta">Todos los miembros, con su cara y su
 function castEnt(n){const m=roster()[n];if(!m)return null;FMETA.cast=FMETA.cast||[];const c=m.i<0?{name:m.name}:FMETA.cast[m.i];if(m.i<0)FMETA.cast.push(c);
  if(m.p){if(m.p.uid){c.uid=m.p.uid;delete c.k}else{if(!m.p.k)m.p.k=m.p.name;c.k=m.p.k}}return c}
 async function castUp(inp,k){const n=+inp.dataset['c'+k],f=inp.files[0],msg=$('#wfsMsg');inp.value='';msg.textContent='Preparando la imagen…';
- try{const P=await import('../shared/perfil.js?v=72'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
+ try{const P=await import('../shared/perfil.js?v=73'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
  catch(e){const m=$('#wfsMsg');if(m)m.textContent=e.message||'No se pudo subir la imagen.'}}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest('.cs-l '+s);
  const p=q('[data-cpick]');if(p){const n=+p.dataset.cpick;CPICK=CPICK===n?-1:n;setPaint();setD.querySelector(`[data-cpick="${n}"]`).focus();return}
@@ -2003,7 +2003,7 @@ function despega(t){if(momento(t)!=='durante'||localStorage.getItem('wf-to-'+t.i
 /* ---------- Más ---------- */
 function masHTML(t){const O=OFFS(),A=ADM(),f=(a,b,c)=>`<li><button type="button" ${a}><span><b>${b}</b>${c?`<small>${c}</small>`:''}</span>${CHEV}</button></li>`,g=(h,L)=>{const x=L.filter(Boolean).join('');return x?`<section class="av-s"><h2>${h}</h2><ul class="ma">${x}</ul></section>`:''};
  return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),!O.docs&&f('data-view="doc"','Documentos','Pasaportes, billetes y seguros, cifrados'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
- ${g('Compartir y llevar',[A&&f('data-share','Enlace para la familia','Solo lectura, sin reservas ni notas'),f('data-pdf','Descargar PDF','El dosier del viaje'),f('data-ics','Sincronizar con Calendario','Vuelos, hoteles y planes')])}
+ ${g('Compartir y llevar',[A&&f('data-share','Enlace para la familia','Solo lectura, sin reservas ni notas'),f('data-pdf','Descargar PDF','El dosier del viaje'),f('data-ics','Sincronizar con Calendario','Una copia del viaje, que no se actualiza sola')])}
  ${g('Ajustes',[A&&f('data-portada','Editar portada','Foto, encuadre y personajes'),A&&f('data-mtrip','Datos del viaje','Destino, fechas y consejos'),f('data-ajv','Ajustes del viaje','Permisos, quién viaja y secciones')])}</div></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ajv]'))setOpen('viaje')});
 
@@ -2223,10 +2223,10 @@ const icsTxt=s=>String(s||'').replace(/\\/g,'\\\\').replace(/\n/g,'\\n').replace
 function fold(l){const c=Array.from(l),out=[];let cur='',n=0;for(const ch of c){const b=new TextEncoder().encode(ch).length;if(n+b>73){out.push(cur);cur=' ';n=1}cur+=ch;n+=b}out.push(cur);return out.join('\r\n')}
 function buildIcs(t){const now=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d+/,''),ev=[];
  const add=(uid,sum,start,end,loc,desc,allDay,al)=>{ev.push(['BEGIN:VEVENT','UID:'+uid+'@viajes-ma','DTSTAMP:'+now,allDay?'DTSTART;VALUE=DATE:'+start:'DTSTART:'+start,allDay?'DTEND;VALUE=DATE:'+end:'DTEND:'+end,'SUMMARY:'+icsTxt(sum),loc?'LOCATION:'+icsTxt(loc):'',desc?'DESCRIPTION:'+icsTxt(desc):'',...(al||[]).flatMap(tr=>['BEGIN:VALARM','ACTION:DISPLAY','DESCRIPTION:'+icsTxt(sum),'TRIGGER:'+tr,'END:VALARM']),'END:VEVENT'].filter(Boolean).map(fold).join('\r\n'))};
- (t.flights||[]).forEach(f=>{if(!f.date||!f.dep)return;const fo=aeroOff(f.from,f.date)??offDe(t,f.date,f.dep);const s=utcStamp(f.date,f.dep,fo);let e=s;if(f.arr){const ad=llegaEl(f),ao=aeroOff(f.to,ad)??tripOff(t);e=utcStamp(ad,f.arr.replace(/\s*\(.*\)/,''),ao);if(e<=s||(fo===null)!==(ao===null))e=addMin(s,60)}else e=addMin(s,120);add('f-'+f.id+'-'+t.id,`✈️ ${f.airline||''} ${f.number||''} ${f.from||''}→${f.to||''}`.replace(/\s+/g,' ').trim(),s,e,f.from?`Aeropuerto ${f.from}`:'',[f.conf&&'Localizador '+f.conf,f.notes].filter(Boolean).join('\n'),false,['-PT24H','-PT3H'])});
- (t.events||[]).forEach(v=>{if(!v.date)return;const route=v.route?mapsLinkRoute(v.route):'';if(v.time){const s=utcStamp(v.date,v.time,offDe(t,v.date,v.time));add('e-'+v.id+'-'+t.id,(emojiFor(v.title+' '+(v.place||''),v.kind)+' '+v.title).trim(),s,addMin(s,v.kind==='traslado'?120:90),v.place,[v.notes,route].filter(Boolean).join('\n'))}else{const d=v.date.replace(/-/g,'');add('e-'+v.id+'-'+t.id,v.title,d,iso(new Date(pd(v.date).getTime()+864e5)).replace(/-/g,''),v.place,v.notes,true)}});
- (t.restaurants||[]).forEach(r=>{if(!r.date||!r.time)return;const s=utcStamp(r.date,r.time,offDe(t,r.date,r.time));add('r-'+r.id+'-'+t.id,'🍽️ '+r.name,s,addMin(s,90),[r.name,r.city].filter(Boolean).join(', '),r.notes,false,['-PT2H'])});
- (t.hotels||[]).forEach(h=>{if(!h.checkin)return;add('h-'+h.id+'-'+t.id,'🛏️ '+h.name,h.checkin.replace(/-/g,''),(h.checkout||iso(new Date(pd(h.checkin).getTime()+864e5))).replace(/-/g,''),[h.name,h.city].filter(Boolean).join(', '),[h.conf&&'Reserva '+h.conf,h.room,h.board,h.notes].filter(Boolean).join('\n'),true,['-PT6H'])});
+ (t.flights||[]).forEach(f=>{if(!f.date||!f.dep)return;const fo=aeroOff(f.from,f.date)??offDe(t,f.date,f.dep);const s=utcStamp(f.date,f.dep,fo);let e=s;if(f.arr){const ad=llegaEl(f),ao=aeroOff(f.to,ad)??tripOff(t);e=utcStamp(ad,f.arr.replace(/\s*\(.*\)/,''),ao);if(e<=s||(fo===null)!==(ao===null))e=addMin(s,60)}else e=addMin(s,120);add('f-'+f.id+'-'+t.id,`✈️ ${f.airline||''} ${f.number||''} ${f.from||''}→${f.to||''}`.replace(/\s+/g,' ').trim(),s,e,f.from?`Aeropuerto ${f.from}`:'','',false,['-PT24H','-PT3H'])});
+ (t.events||[]).forEach(v=>{if(!v.date)return;const route=v.route?mapsLinkRoute(v.route):'';if(v.time){const s=utcStamp(v.date,v.time,offDe(t,v.date,v.time));add('e-'+v.id+'-'+t.id,(emojiFor(v.title+' '+(v.place||''),v.kind)+' '+v.title).trim(),s,addMin(s,v.kind==='traslado'?120:90),v.place,route)}else{const d=v.date.replace(/-/g,'');add('e-'+v.id+'-'+t.id,v.title,d,iso(new Date(pd(v.date).getTime()+864e5)).replace(/-/g,''),v.place,'',true)}});
+ (t.restaurants||[]).forEach(r=>{if(!r.date||!r.time)return;const s=utcStamp(r.date,r.time,offDe(t,r.date,r.time));add('r-'+r.id+'-'+t.id,'🍽️ '+r.name,s,addMin(s,90),[r.name,r.city].filter(Boolean).join(', '),'',false,['-PT2H'])});
+ (t.hotels||[]).forEach(h=>{if(!h.checkin)return;add('h-'+h.id+'-'+t.id,'🛏️ '+h.name,h.checkin.replace(/-/g,''),(h.checkout||iso(new Date(pd(h.checkin).getTime()+864e5))).replace(/-/g,''),[h.name,h.city].filter(Boolean).join(', '),[h.room,h.board].filter(Boolean).join('\n'),true,['-PT6H'])});
  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//M&A trips//ES','CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:'+icsTxt(FOLDER_NAME+' · '+(t.name||'Viaje')),...ev,'END:VCALENDAR'].join('\r\n')+'\r\n'}
 function mapsLinkRoute(r){const a=String(r).split('>').map(s=>s.trim()).filter(Boolean);return a.length>1?gmdir(a):''}
 async function saveIcs(){const t=T();if(!t)return;if(!downloads)return toast('Para sincronizar, abre la web en claude.ai desde el navegador.');try{const name=(t.name||'viaje').normalize('NFD').replace(/[^\w]+/g,'-')+'-'+(t.start||'').slice(0,4)+'.ics';const r=await downloads.save({filename:name,data:new Blob([buildIcs(t)],{type:'text/calendar'})});toast(r&&r.status==='delivered'?'Calendario enviado: ábrelo para añadir los planes.':'Abre el archivo .ics para añadir los planes a tu calendario.')}catch(e){toast(e&&e.code==='declined'?'Cancelado.':e&&e.code==='host_unavailable'?'Esta app no puede guardar archivos: ábrelo en Safari o en el ordenador.':'No se pudo crear el calendario.')}}
@@ -2310,8 +2310,8 @@ render();
  /* App instalable: datos en data/trips.json; lo que se toca en el móvil se guarda en este dispositivo */
  const LK=FOLDER+'.local.v1';
  downloads=WFDL;
- try{W=await import('../shared/wayfold.js?v=72')}catch(e){status('No se pudo cargar Wayfold.');return}
- try{IC=await import('../shared/cover.js?v=72')}catch(e){}
+ try{W=await import('../shared/wayfold.js?v=73')}catch(e){status('No se pudo cargar Wayfold.');return}
+ try{IC=await import('../shared/cover.js?v=73')}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
@@ -2341,7 +2341,7 @@ function askLogin(L,msg){return new Promise(done=>{
   catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}})})}
 async function openVault(){
  if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador no puede abrir carpetas cifradas.');
- const L=await import('../shared/wf-lock.js?v=72');
+ const L=await import('../shared/wf-lock.js?v=73');
  const r=await fetch('data/vault.json',{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');
  const v=await r.json();
  let s=await L.session(),o=null,msg='';
