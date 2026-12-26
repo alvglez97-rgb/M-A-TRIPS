@@ -790,6 +790,11 @@ body.wfv{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media(max-width:299px){.av-q{grid-template-columns:1fr}.av-q button{min-height:56px}.av-c{display:none}.av-h .av-t{max-width:none}.vbar-in button span{font-size:10px!important}}
 @media(max-width:359px){.top .faces{display:none}.av-go{padding:10px 16px!important;white-space:nowrap}.av-q button{font-size:13px}.av-h h1{font-size:36px}.av-c>img{height:96px}.fi-d>div{grid-template-columns:1fr;gap:0}}
+/* ================= guías (tools/cloud-guias.js) ================= */
+.gu h4{margin:26px 0 4px!important;font-size:19px!important}.gu h5{margin:18px 0 0;font-size:15px;color:var(--mute)}.gu .gu-t{margin:12px 0 0;line-height:1.5}
+.gu-l{list-style:none;margin:0;padding:0}.gu-l li{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.gu-l li:first-child{border-top:0}.gu-l p{margin:3px 0 0;line-height:1.5}
+.gu-l .gu-p{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--a1);color:#4a2110}.gu-p span{display:block;font-size:13px;font-weight:700;color:var(--a1t)}.gu-p small a,.gu-p small{color:#6b4330}
+.gu-m{display:flex;flex-wrap:wrap;gap:0 18px}.wfs-f textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #76736C;border-radius:6px;background:#fff;color:inherit}
 </style>
 </head>
 <body>
@@ -799,12 +804,12 @@ body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-wi
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
 <div class="toast" id="toast"></div>
 <div id="book" aria-hidden="true"></div>
-<script src="../shared/i18n.js?v=78"></script>
-<script src="../shared/lib/supabase.js?v=78"></script>
+<script src="../shared/i18n.js?v=79"></script>
+<script src="../shared/lib/supabase.js?v=79"></script>
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='f4db5b80ae62',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='2172d25de7d7',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -1014,7 +1019,7 @@ ${stayHTML(t)}<section class="band" id="log"><div class="wrap grid2">
 <div class="mapw">${BM(t)?realMapHTML(t):'<div class="fig" id="fig"></div>'}<ol class="legend">${pts.map((p,i)=>`<li><button type="button" data-k="${p.kind}" data-id="${esc(p.o.id)}"><span class="dot" style="background:${PCOL[p.kind]}">${i+1}</span><span><b>${esc(p.o.name)}</b><span class="meta" style="display:block">${esc(p.o.city||p.o.kind||'')}</span></span></button>${aL({u:gmq(p.lat+','+p.lng),l:'Ver en Google Maps'},'ml')}</li>`).join('')||'<li class="empty">Añade lugares con un enlace de Google Maps.</li>'}</ol></div>${keyDatesHTML(t)}</div></section>
 <section class="band" id="food" style="background:var(--panel)"><div class="wrap"><div class="sh"><div><h2>Restaurantes</h2>${stk('b','🍽️','Los dos, con hambre de casado')}<p>Reservas y recomendaciones. Pon fecha y hora para que aparezcan en el calendario.</p></div>${sk(t,'food','ssk')}<button class="btn" type="button" data-new="restaurants">+ Restaurante</button></div>
 <div class="cards">${(t.restaurants||[]).map(r=>`<div class="cw"><button class="card" type="button" data-k="restaurants" data-id="${esc(r.id)}" style="background:var(--bg)"><span class="pic">${pic('restaurants',r)}</span><span><b>${esc(r.name)}</b>${tag(r.status)}</span><span class="meta">${esc(r.city||'')}${r.date?' · '+esc(fmt(r.date))+(r.time?' '+esc(r.time):''):''}</span>${pedirTop(r)||`<span>${esc(r.notes||'')}</span>`}</button>${aL({u:mapsFor(t,r),l:'Ver en Google Maps'})}</div>`).join('')||'<p class="empty">Sin restaurantes todavía.</p>'}</div></div></section>
-${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${splitHTML(t)}${contHTML(t)}
+${prepHTML(t)}${guiasHTML(t)}${docsHTML()}${moneyHTML(t)}${splitHTML(t)}${contHTML(t)}
 <section class="band" id="pics"><div class="wrap"><div class="sh"><div><h2>Fotos</h2>${stk('a','📸','Alvaro, cámara en mano')}<p>Sube las fotos del viaje; las verás aquí y en el PDF.</p></div>${sk(t,'pics','ssk')}<label class="btn sun" id="upl" style="display:inline-grid;place-items:center">+ Subir fotos<input type="file" id="file" accept="image/*" multiple hidden></label></div>
 <div class="albcta"><div><b>📒 Álbum digital</b><span class="meta">Vuestras fotos en un álbum tipo scrapbook: polaroids, cinta washi, notas a mano, stickers y el diario de cada día.</span></div><button type="button" class="btn sun" data-album>Abrir el álbum</button></div><div class="albcta"><div><b>📱 Stories para Instagram</b><span class="meta">Una imagen vertical por día con vuestras fotos y el estilo del álbum, lista para subir a tu historia.</span></div><button type="button" class="btn" data-stories>Preparar stories</button></div><div class="albcta"><div><b>✨ Resumen del viaje</b><span class="meta">Días, kilómetros, cuentas y vuestros mejores momentos en un carrusel para Instagram.</span></div><button type="button" class="btn" data-recap>Ver resumen</button></div><div class="photos">${(t.photos||[]).map(p=>`<figure class="ph"><img src="${esc(IMG(p.asset))}" alt="${esc(p.caption||'Foto del viaje')}" loading="lazy">${p.caption?`<figcaption>${esc(p.caption)}</figcaption>`:''}<button type="button" data-photo="${esc(p.id)}" aria-label="Editar foto"></button></figure>`).join('')||`<div class="empty" style="display:flex;gap:20px;align-items:center"><img src="${AV.alvaro}" alt="" style="height:150px;flex:none"><span>Todavía no hay fotos: las del viaje irán aquí.</span></div>`}</div></div></section>
 ${(t.history||[]).length||(t.facts||[]).length?`<section class="band" id="hist"><div class="wrap"><div class="sh"><div><h2>Historia y curiosidades</h2>${stk('m','📜','Maria se ha leído la guía')}<p>Para llegar sabiendo un poco del país.</p></div>${sk(t,'hist','ssk')}</div><div class="hist"><ol class="tline">${(t.history||[]).map(h=>`<li><b>${esc(h[0])}</b>${esc(h[1])}</li>`).join('')}</ol><div class="facts">${(t.facts||[]).map(f=>`<div class="fact"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join('')}</div></div></div></section>`:''}
@@ -1274,7 +1279,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdel
    carpeta ni los ven los demás, y no van al PDF ni al enlace para la familia. */
 let MST=null;const MSTU={};
 async function mstLoad(){if(MST||!FPREF('stickers'))return;
- try{const S=await import('../shared/stickers.js?v=78'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
+ try{const S=await import('../shared/stickers.js?v=79'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
   await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
   MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();nowPaint()}catch(e){}}
 const mstSync=()=>{if(MST)mstPaint();else mstLoad()};
@@ -1424,7 +1429,7 @@ function castHTML(){return `<p class="meta">Todos los miembros, con su cara y su
 function castEnt(n){const m=roster()[n];if(!m)return null;FMETA.cast=FMETA.cast||[];const c=m.i<0?{name:m.name}:FMETA.cast[m.i];if(m.i<0)FMETA.cast.push(c);
  if(m.p){if(m.p.uid){c.uid=m.p.uid;delete c.k}else{if(!m.p.k)m.p.k=m.p.name;c.k=m.p.k}}return c}
 async function castUp(inp,k){const n=+inp.dataset['c'+k],f=inp.files[0],msg=$('#wfsMsg');inp.value='';msg.textContent='Preparando la imagen…';
- try{const P=await import('../shared/perfil.js?v=78'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
+ try{const P=await import('../shared/perfil.js?v=79'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
  catch(e){const m=$('#wfsMsg');if(m)m.textContent=e.message||'No se pudo subir la imagen.'}}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest('.cs-l '+s);
  const p=q('[data-cpick]');if(p){const n=+p.dataset.cpick;CPICK=CPICK===n?-1:n;setPaint();setD.querySelector(`[data-cpick="${n}"]`).focus();return}
@@ -2054,7 +2059,7 @@ function despega(t){if(momento(t)!=='durante'||localStorage.getItem('wf-to-'+t.i
 
 /* ---------- Más ---------- */
 function masHTML(t){const O=OFFS(),A=ADM(),f=(a,b,c)=>`<li><button type="button" ${a}><span><b>${b}</b>${c?`<small>${c}</small>`:''}</span>${CHEV}</button></li>`,g=(h,L)=>{const x=L.filter(Boolean).join('');return x?`<section class="av-s"><h2>${h}</h2><ul class="ma">${x}</ul></section>`:''};
- return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),adaptaVer(t)&&f('data-adapta','Adaptarse al destino','Sueño, luz y cambio de hora'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),!O.docs&&f('data-view="doc"','Documentos','Pasaportes, billetes y seguros, cifrados'),!O.food&&(t.restaurants||[]).length&&momento(t)!=='despues'&&f('data-pedir','Qué pedir','Platos para enseñar en cada restaurante'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
+ return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),adaptaVer(t)&&f('data-adapta','Adaptarse al destino','Sueño, luz y cambio de hora'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),f('data-view="doc"','Guías y documentos',O.docs?'Recomendaciones de quien ya ha ido':'Recomendaciones, pasaportes, billetes y seguros'),!O.food&&(t.restaurants||[]).length&&momento(t)!=='despues'&&f('data-pedir','Qué pedir','Platos para enseñar en cada restaurante'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
  ${g('Compartir y llevar',[A&&f('data-share','Enlace para la familia','Solo lectura, sin reservas ni notas'),f('data-pdf','Descargar PDF','El dosier del viaje'),f('data-ics','Sincronizar con Calendario','Una copia del viaje, que no se actualiza sola')])}
  ${g('Ajustes',[A&&f('data-portada','Editar portada','Foto, encuadre y personajes'),A&&f('data-mtrip','Datos del viaje','Destino, fechas y consejos'),f('data-ajv','Ajustes del viaje','Permisos, quién viaja y secciones')])}</div></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ajv]'))setOpen('viaje')});
@@ -2077,7 +2082,7 @@ const VIEWS=[['ahora','Ahora',['ahora'],'<path d="M3.5 11 12 4l8.500 7M6 9.500V2
  ['res','Reservas',['stay','log','food'],'<path d="M4 7h16v3.500a1.800 1.800 0 0 0 0 3.500v3.500H4V14a1.800 1.800 0 0 0 0-3.500z"/><path d="M14.500 7.500v9" stroke-dasharray="2 2"/>'],
  ['lug','Explorar',['see','map'],'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'],
  ['mas','Más',['mas'],'<path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="2.800"/>'],
- ['prep','Preparativos',['prep'],'',1],['cue','Cuentas',['money','split'],'',1],['fot','Fotos',['pics'],'',1],['doc','Documentos',['docs'],'',1],['info','Información práctica',['cont','info','hist','tips'],'',1]];
+ ['prep','Preparativos',['prep'],'',1],['cue','Cuentas',['money','split'],'',1],['fot','Fotos',['pics'],'',1],['doc','Guías y documentos',['guias','docs'],'',1],['info','Información práctica',['cont','info','hist','tips'],'',1]];
 const vDe=k=>VIEWS.find(x=>x[0]===k);
 /* Durante un viaje se entra por Ahora; quien haya apagado «Abrir Ahora solo» entra por el itinerario */
 const raizV=t=>t&&momento(t)==='durante'&&(!FPREF('autonow')||offOf(t).now)?'plan':'ahora';
@@ -2115,6 +2120,44 @@ document.addEventListener('click',e=>{if(document.body.classList.contains('wfv')
 
 /* Los enlaces para la familia que ya existían llevaban las notas de cada plan: se vuelven a guardar sin ellas */
 function limpiaEnlaces(){if(W.isOffline&&W.isOffline())return;Object.values(trips).filter(t=>t.share&&!t.share.sinNotas&&ME&&ROLE(t,ME.uid)!=='read').forEach(async t=>{try{await W.shareTrip(FID,t.id,t,t.share);t.share.sinNotas=1;save(t)}catch(e){}})}
+/* ---------- Guías: recomendaciones de quien ya ha ido, dentro de «Guías y documentos» ----------
+   t.guias = [{id, title, by, url, zona, text, sitios}]. text es el mensaje tal cual se pega; aquí solo se ordena al
+   pintarlo. sitios (opcional) = [{id, n, maps: [[nombre, búsqueda]], pedir, src, url}] completa el sitio llamado n:
+   maps: [] lo deja sin enlace al mapa. Las guías no van en el enlace para la familia (shareClean no las copia). */
+const GU_VINETA=/^\s*[*•·▪–-]\s+/;
+function guiaTitulo(s){const x=s.replace(/^[^\p{L}\p{N}¿¡]+/u,'').replace(/[:\s]+$/,'');return x===x.toUpperCase()?x.charAt(0)+x.slice(1).toLowerCase():x}
+/* Líneas con viñeta: sitios («Nombre: por qué»). En mayúsculas, con emoji delante o acabadas en dos puntos: títulos */
+function guiaLee(text){const out=[];for(const l of String(text||'').split('\n')){const s=l.trim();if(!s)continue;
+ if(GU_VINETA.test(l)){const x=s.replace(GU_VINETA,''),m=x.match(/^([^:]{1,60}):\s+(.+)$/);out.push(m?{k:'sitio',n:m[1].trim(),d:m[2]}:{k:'sitio',n:x.length<=60?x:'',d:x.length<=60?'':x});continue}
+ const corto=s.length<=70&&/\p{L}/u.test(s),may=s===s.toUpperCase();
+ out.push(corto&&(may||/^\p{Extended_Pictographic}/u.test(s))?{k:'h',s:guiaTitulo(s)}:corto&&/:$/.test(s)?{k:'h2',s:guiaTitulo(s)}:{k:'p',s})}
+ return out}
+const guiaEnl=s=>esc(s).replace(/https:\/\/[^\s<]+[^\s<.,;)]/g,u=>`<a href="${u}" target="_blank" rel="noopener">${u.replace(/^https:\/\/(www\.)?/,'').slice(0,40)}</a>`);
+function guiaSitio(g,x){const e=(g.sitios||[]).find(s=>nrm(s.n)===nrm(x.n))||{},M=e.maps||(x.n?[[x.n,[x.n,g.zona].filter(Boolean).join(', ')]]:[]);
+ return `<li>${x.n?`<b>${esc(x.n)}</b>`:''}${x.d?`<p>${guiaEnl(x.d)}</p>`:''}${e.pedir?`<p class="gu-p"><span>${L10('Qué pide la gente')}</span> ${esc(e.pedir)}${e.src?` <small>${httpsOk(e.url)?`<a href="${esc(e.url)}" target="_blank" rel="noopener">${esc(e.src)}</a>`:esc(e.src)}</small>`:''}</p>`:''}${M.length?`<div class="gu-m">${M.map(([n,q])=>`<a class="av-l" href="${gmq(q)}" target="_blank" rel="noopener">${M.length>1?esc(n):L10('Ver en el mapa')}</a>`).join('')}</div>`:''}</li>`}
+function guiaCuerpo(g){let h='',ul=false;const cierra=()=>{if(ul){h+='</ul>';ul=false}};
+ for(const x of guiaLee(g.text)){if(x.k==='sitio'){if(!ul){h+='<ul class="gu-l">';ul=true}h+=guiaSitio(g,x);continue}cierra();h+=x.k==='h'?`<h4>${esc(x.s)}</h4>`:x.k==='h2'?`<h5>${esc(x.s)}</h5>`:`<p class="gu-t">${guiaEnl(x.s)}</p>`}
+ cierra();return h}
+function guiasHTML(t){const L=t.guias||[],n=g=>guiaLee(g.text).filter(x=>x.k==='sitio').length;
+ return `<section class="band" id="guias"><div class="wrap"><div class="sh"><div><h2>Guías</h2><p>Recomendaciones de gente que ya ha ido.</p></div>${ADM()?'<button type="button" class="btn alt" data-gunew>Añadir guía</button>':''}</div>
+ ${L.length?`<div class="ds">${L.map(g=>`<button type="button" class="ds-i" data-guia="${esc(g.id)}"><span><b data-noi18n>${esc(g.title)}</b><small><span data-noi18n>${esc(g.by||'')}</span>${g.by&&n(g)?' · ':''}${n(g)?`<span>${n(g)===1?'1 sitio':n(g)+' sitios'}</span>`:''}</small></span>${CHEV}</button>`).join('')}</div>`:'<p class="empty">Pega aquí el mensaje de alguien que ya haya ido y se ordenará solo.</p>'}</div></section>`}
+function guiaOpen(id){const t=T(),g=((t||{}).guias||[]).find(x=>x.id===id);if(!g)return;
+ wfDlg(`<div class="gu"><h3 tabindex="-1" autofocus data-noi18n>${esc(g.title)}</h3>${g.by?`<p class="meta" data-noi18n>${esc(g.by)}</p>`:''}<div data-noi18n>${guiaCuerpo(g)}</div>
+ <div class="fi-p">${httpsOk(g.url)?`<a class="av-l" href="${esc(g.url)}" target="_blank" rel="noopener">Ver la guía original</a>`:''}${ADM()?`<button type="button" class="av-l" data-gued="${esc(id)}">Editar</button>`:''}<button type="button" class="btn alt" data-dclose>Cerrar</button></div></div>`);wfD.scrollTop=0}
+function guiaForm(id){const t=T();if(!t||!ADM())return;const g=(t.guias||[]).find(x=>x.id===id)||{};
+ wfDlg(`<h3 tabindex="-1" autofocus>${g.id?'Editar guía':'Añadir guía'}</h3><form class="wfs-f" data-guform="${esc(g.id||'')}"><label>Título<input name="title" required maxlength="80" value="${esc(g.title||'')}"></label><label>De quién es (opcional)<input name="by" maxlength="80" value="${esc(g.by||'')}"></label><label>Ciudad o zona (opcional)<input name="zona" maxlength="80" value="${esc(g.zona||'')}"></label><label>Enlace (opcional)<input name="url" type="url" inputmode="url" pattern="https://.+" placeholder="https://" value="${esc(g.url||'')}"></label><label>Recomendaciones<textarea name="text" rows="10" maxlength="20000">${esc(g.text||'')}</textarea></label><p class="meta">Pega el mensaje tal cual. Las líneas que empiezan por * o por un guion salen como sitios. La zona ayuda a encontrarlos en el mapa.</p><p class="wfs-msg" id="guMsg" role="alert"></p><div class="wfs-row" style="gap:8px">${g.id?`<button type="button" class="btn alt" data-gudel="${esc(g.id)}">Borrar</button>`:''}<button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Guardar</button></div></form>`);wfD.scrollTop=0}
+const guiasRepinta=()=>{const y=scrollY;render();scrollTo(0,y)};
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-guform]');if(!f)return;e.preventDefault();const t=T();if(!t||!ADM())return;
+ const v={};for(const k of ['title','by','zona','url','text'])v[k]=f[k].value.trim();
+ if(!v.title)return;if(!v.text&&!v.url){$('#guMsg').textContent='Pega las recomendaciones o pon un enlace.';return}
+ const g=(t.guias=t.guias||[]).find(x=>x.id===f.dataset.guform);if(g)Object.assign(g,v);else t.guias.push({id:uid(),...v});
+ save(t);wfD.close();guiasRepinta();toast('Guía guardada.')});
+document.addEventListener('click',e=>{let b;const q=s=>e.target.closest(s);
+ if((b=q('[data-guia]'))){guiaOpen(b.dataset.guia);return}
+ if(q('[data-gunew]')){guiaForm('');return}
+ if((b=q('[data-gued]'))){guiaForm(b.dataset.gued);return}
+ if((b=q('[data-gudel]'))){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='¿Borrar?';return}const t=T();if(!t||!ADM())return;t.guias=(t.guias||[]).filter(x=>x.id!==b.dataset.gudel);save(t);wfD.close();guiasRepinta();toast('Guía borrada.')}});
+
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{
@@ -2362,8 +2405,8 @@ render();
  /* App instalable: datos en data/trips.json; lo que se toca en el móvil se guarda en este dispositivo */
  const LK=FOLDER+'.local.v1';
  downloads=WFDL;
- try{W=await import('../shared/wayfold.js?v=78')}catch(e){status('No se pudo cargar Wayfold.');return}
- try{IC=await import('../shared/cover.js?v=78')}catch(e){}
+ try{W=await import('../shared/wayfold.js?v=79')}catch(e){status('No se pudo cargar Wayfold.');return}
+ try{IC=await import('../shared/cover.js?v=79')}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
@@ -2393,7 +2436,7 @@ function askLogin(L,msg){return new Promise(done=>{
   catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}})})}
 async function openVault(){
  if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador no puede abrir carpetas cifradas.');
- const L=await import('../shared/wf-lock.js?v=78');
+ const L=await import('../shared/wf-lock.js?v=79');
  const r=await fetch('data/vault.json',{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');
  const v=await r.json();
  let s=await L.session(),o=null,msg='';

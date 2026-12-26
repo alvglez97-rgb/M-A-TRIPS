@@ -21,6 +21,7 @@ Portal de carpetas de viaje con usuarios. Cada persona se crea su usuario, crea 
 - `shared/perfil.js`: correo, avatar y pegatinas de cada usuario, con el texto para crearlos en ChatGPT.
 - `shared/stickers.js`: para qué es cada sticker y con qué planes encaja. Dentro de los viajes, cada usuario ve solo los suyos.
 - Fotos de un viaje preparadas aparte: `?fotos=<nombre>#k=<clave>` abre `imports/<nombre>.bin` (cifrado) y pone portada, foto de cada día, hoteles, restaurantes, lugares y la tira de fotos de los planes (`imgs`). No cambia las fotos que haya subido alguien en hoteles, restaurantes y lugares.
+- Guías de un viaje (`t.guias`, en Más → «Guías y documentos»; `tools/cloud-guias.js`): el mensaje de quien ya ha ido, tal como se pega, ordenado al pintarlo en títulos y sitios con enlace al mapa. Las ven los miembros de la carpeta y no van en el enlace para la familia. `?guias=<nombre>#k=<clave>` abre `imports/<nombre>.bin` (cifrado) y añade las guías que falten y lo que hay que pedir en los restaurantes del viaje, sin tocar lo ya escrito.
 - `tools/version.py`: pone una versión nueva a todos los archivos. Hay que ejecutarlo antes de publicar cualquier cambio, o el navegador puede mezclar piezas de dos versiones.
 - `shared/config.js`: URL y clave publishable de Supabase (públicas por diseño).
 - `supabase/schema.sql`: tablas, reglas de acceso y alta de usuarios. Se pega en el SQL Editor.
