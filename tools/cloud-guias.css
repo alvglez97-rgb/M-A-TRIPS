@@ -1,0 +1,5 @@
+/* ================= guías (tools/cloud-guias.js) ================= */
+.gu h4{margin:26px 0 4px!important;font-size:19px!important}.gu h5{margin:18px 0 0;font-size:15px;color:var(--mute)}.gu .gu-t{margin:12px 0 0;line-height:1.5}
+.gu-l{list-style:none;margin:0;padding:0}.gu-l li{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.gu-l li:first-child{border-top:0}.gu-l p{margin:3px 0 0;line-height:1.5}
+.gu-l .gu-p{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--a1);color:#4a2110}.gu-p span{display:block;font-size:13px;font-weight:700;color:var(--a1t)}.gu-p small a,.gu-p small{color:#6b4330}
+.gu-m{display:flex;flex-wrap:wrap;gap:0 18px}.wfs-f textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #76736C;border-radius:6px;background:#fff;color:inherit}

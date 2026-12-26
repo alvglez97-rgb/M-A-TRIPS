@@ -74,7 +74,7 @@ rep("const CURS=['EUR','USD','CRC'];", "const CURS=['EUR','JPY','USD','GBP','CRC
 rep("const DECO=t=>t.deco||{},", "const DECO=t=>{const d=t.deco||{},L=(FMETA.stickers||[]).filter(x=>(FMETA.stickerFor||{})[x]===t.id);if(!L.length||d.stk)return d;const ks=['hero','see','map','food','hist','tips','pics','end'],stk={};ks.forEach((k,i)=>stk[k]=L[i%L.length]);const days={};let n=ks.length;const a=pd(t.start),b=pd(t.end);for(let x=new Date(a);x<=b&&n<200;x.setDate(x.getDate()+1)){const k=iso(x);days[k]=Object.assign({stk:[L[n++%L.length]]},(d.days||{})[k]||{})}return Object.assign({},d,{stk,days})},")
 # extras: cuentas del grupo, tiempo y nieve, modo «ahora» (código en tools/cloud-extras.js)
 rep("${hz}\n<section class=\"band\" id=\"cal\">", "${hz}${wxHTML(t)}\n<section class=\"band\" id=\"cal\">")
-rep("${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${contHTML(t)}", "${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${splitHTML(t)}${contHTML(t)}")
+rep("${prepHTML(t)}${docsHTML()}${moneyHTML(t)}${contHTML(t)}", "${prepHTML(t)}${guiasHTML(t)}${docsHTML()}${moneyHTML(t)}${splitHTML(t)}${contHTML(t)}")
 rep(" drawMap();cvUpdate();rmInit();navSpy();\n}", " drawMap();cvUpdate();rmInit();navSpy();applyView();wxPaint();autoPics(T());\n}")
 # tira de fotos debajo de cada plan (tools/cloud-extras.js)
 rep("<p>${esc(o.more)}</p></details>`:''}${aL(itemLink(t,o))}", "<p>${esc(o.more)}</p></details>`:''}${tiraHTML(o)}${aL(itemLink(t,o))}")
@@ -83,7 +83,7 @@ rep("<button type=\"button\" class=\"tocb\" data-toc aria-label=\"Índice\">☰<
 rep("[[hasHoy?'hoy':'cal','Resumen'],['map','Mapa'],", "[[hasHoy?'hoy':'cal','Resumen'],['wx','Tiempo'],['map','Mapa'],")
 rep("['money','Presupuesto'],['cont','Contactos']", "['money','Presupuesto'],['split','Cuentas'],['cont','Contactos']")
 rep("['hoy','cal','map','see','stay','log','food','prep','docs','money','cont','pics','hist','info','tips'].includes(i)", "['hoy','cal','map','see','stay','log','food','prep','docs','money','split','cont','pics','hist','info','tips'].includes(i)||i==='wx'&&wxSpots(t).length>0")
-rep("/* ---------- events ---------- */", open(os.path.join(ROOT, 'tools', 'cloud-extras.js'), encoding='utf-8').read() + open(os.path.join(ROOT, 'tools', 'cloud-viaje.js'), encoding='utf-8').read() + "\n/* ---------- events ---------- */")
+rep("/* ---------- events ---------- */", open(os.path.join(ROOT, 'tools', 'cloud-extras.js'), encoding='utf-8').read() + open(os.path.join(ROOT, 'tools', 'cloud-viaje.js'), encoding='utf-8').read() + open(os.path.join(ROOT, 'tools', 'cloud-guias.js'), encoding='utf-8').read() + "\n/* ---------- events ---------- */")
 rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-extras.css'), encoding='utf-8').read() + "</style>\n</head>")
 rep("const pic=(k,o)=>o.img?`<img src=\"${esc(IMG(o.img))}\" alt=\"\" loading=\"lazy\">`:artSVG(defArt(k,o));", "const pic=(k,o)=>o.img?`<img src=\"${esc(IMG(o.img))}\" alt=\"\" loading=\"lazy\">${o.imgBy?`<small class=\"wcr\">${esc(o.imgBy)}</small>`:''}`:foldSVG(o.id);")
 rep("const pic=(k,o)=>o.img?", "const pic=(k,o)=>o.img&&fotoOK(o)?")
@@ -280,7 +280,7 @@ rep("</style>\n</head>", """.wfsd{border:0;border-radius:22px;padding:0;width:mi
 i=s.index('<style>');j=s.index('</style>',i);css=s[i:j].split('\n')
 css=[l if l.startswith('.pg') else re.sub(r'''(["'])(?:Cormorant Garamond|Instrument Sans)\1[^;}!]*''','"DM Sans",system-ui,sans-serif',l) for l in css]
 s=s[:i]+'\n'.join(css)+s[j:]
-rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-theme.css'), encoding='utf-8').read() + open(os.path.join(ROOT, 'tools', 'cloud-viaje.css'), encoding='utf-8').read() + "</style>\n</head>")
+rep("</style>\n</head>", open(os.path.join(ROOT, 'tools', 'cloud-theme.css'), encoding='utf-8').read() + open(os.path.join(ROOT, 'tools', 'cloud-viaje.css'), encoding='utf-8').read() + open(os.path.join(ROOT, 'tools', 'cloud-guias.css'), encoding='utf-8').read() + "</style>\n</head>")
 # textos: tocar enseña, no edita; y las frases no son siempre ticas
 rep("<h3 style=\"margin-top:36px\">Habla como un tico</h3>", "<h3 style=\"margin-top:36px\">${/costa rica/i.test(t.name)?'Habla como un tico':'Frases para el viaje'}</h3>")
 rep("Lo que conviene tener en cuenta. Edítalo desde “Editar datos del viaje”.", "Lo que conviene tener en cuenta.")
