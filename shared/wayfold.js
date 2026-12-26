@@ -1,9 +1,9 @@
 /* Wayfold · cuentas, carpetas y viajes guardados en Supabase, cifrados en el navegador.
    Supabase solo guarda datos ilegibles: la contraseña real nunca sale del dispositivo
    (a Supabase se le manda otra clave derivada de ella). Necesita shared/lib/supabase.js cargado antes. */
-import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=71';
-import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=71';
-import { unir, igual } from './unir.js?v=71';
+import { SUPABASE_URL, SUPABASE_KEY } from './config.js?v=72';
+import { b64, unb64, rnd, userId, normUser, unlock, makeUser, wrapKey, aes, encWith, decWith, tx, openRaw, sealRaw, importPriv } from './wf-lock.js?v=72';
+import { unir, igual } from './unir.js?v=72';
 export { unir };
 
 const S = crypto.subtle, TE = new TextEncoder(), TD = new TextDecoder();
@@ -352,6 +352,7 @@ export async function uploadImg(id, blob) {
   const bytes = await encWith(key, new Uint8Array(await blob.arrayBuffer()));
   const { error } = await sb.storage.from('wayfold').upload(id + '/' + asset + '.bin', new Blob([bytes]), { contentType: 'application/octet-stream' });
   if (error) throw err('No se pudo subir la foto: ' + error.message, 'net');
+  cput('i:' + id + '/' + asset + '.bin', bytes);
   return asset;
 }
 const MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', webp: 'image/webp', gif: 'image/gif' };
@@ -364,7 +365,27 @@ export async function img(id, asset) {
   else { bytes = new Uint8Array(await data.arrayBuffer()); cput('i:' + path, bytes) }
   return new Blob([await decWith(key, bytes)], { type: MIME[asset.split('.').pop()] || 'application/octet-stream' });
 }
-export async function deleteImg(id, asset) { await sb.storage.from('wayfold').remove([id + '/' + asset + '.bin']) }
+export async function deleteImg(id, asset) { await sb.storage.from('wayfold').remove([id + '/' + asset + '.bin']); cdel('i:' + id + '/' + asset + '.bin') }
+
+/* ---------- listo para salir ----------
+   guardado() mira qué hay en este dispositivo sin descargar nada. Las otras dos guardan lo que falta y, al revés que
+   cput, avisan si no se ha podido (code 'sitio': el dispositivo no tiene espacio). */
+export async function guardado(id, assets) {
+  const s = await session(), K = new Set(await tx('readonly', st => st.getAllKeys())), ms = (s && await cget('m:' + s.id)) || [];
+  return { viaje: K.has('c:t:' + id) && ms.some(m => m.folder_id === id), faltan: assets.filter(a => !K.has('c:i:' + id + '/' + a + '.bin')) };
+}
+const guarda = (k, v) => tx('readwrite', st => st.put(v, 'c:' + k)).catch(e => { throw err('No se pudo guardar en este dispositivo.', /quota/i.test((e && e.name) || '') ? 'sitio' : 'disco') });
+export async function guardaImg(id, asset) {
+  const path = id + '/' + asset + '.bin', { data, error } = await sb.storage.from('wayfold').download(path);
+  if (error) throw err('No se pudo descargar.', isNetErr(error) ? 'net' : 'falta');
+  await guarda('i:' + path, new Uint8Array(await data.arrayBuffer()));
+}
+export async function guardaCarpeta(id) {
+  await folder(id);
+  const { data, error } = await sb.from('trips').select('id,data,updated_at').eq('folder_id', id);
+  if (error) throw err('No se pudieron cargar los viajes: ' + error.message, 'net');
+  await guarda('t:' + id, data);
+}
 
 /* ---------- código de recuperación ----------
    La llave privada se guarda también cifrada con un código largo que solo tiene el usuario.

@@ -96,7 +96,7 @@ export async function opener(priv, session, vault) {
 
 /* Sesión en este dispositivo: la llave privada queda guardada sin poder exportarse */
 const DB = () => new Promise((ok, ko) => { const r = indexedDB.open('wayfold', 2); r.onupgradeneeded = () => { const d = r.result; if (!d.objectStoreNames.contains('keys')) d.createObjectStore('keys') }; r.onsuccess = () => ok(r.result); r.onerror = () => ko(r.error) });
-export const tx = async (mode, fn) => { const db = await DB(); return new Promise((ok, ko) => { const t = db.transaction('keys', mode); const r = fn(t.objectStore('keys')); t.oncomplete = () => ok(r && r.result); t.onerror = () => ko(t.error) }) };
+export const tx = async (mode, fn) => { const db = await DB(); return new Promise((ok, ko) => { const t = db.transaction('keys', mode); const r = fn(t.objectStore('keys')); t.oncomplete = () => ok(r && r.result); t.onerror = t.onabort = () => ko(t.error) }) };
 let mem = null; /* sesión sin recordar: solo mientras la pestaña está abierta */
 export async function login(name, pw, remember, base = './') {
   const uid = await userId(name);

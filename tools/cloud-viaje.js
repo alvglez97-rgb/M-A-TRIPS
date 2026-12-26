@@ -190,7 +190,33 @@ function rutaHTML(t){const L=[...(t.flights||[]).filter(f=>f.date).map(f=>({s:f.
  const n=days(t).length;return `<section class="av-s av-r"><div class="av-sh"><h2>Tu ruta</h2><span>${n} ${n===1?'día':'días'}</span></div>${L.length?`<ul class="av-e">${L.map(x=>{const im=x.k==='hotels'?fichaFoto(t,'hotels',x.o):null;return `<li><button type="button" data-ficha="${x.k}|${esc(x.o.id)}"><span class="av-i">${im?`<img src="${esc(im.u)}" alt="" loading="lazy">`:icv(x.k==='flights'?'avion':'cama')}</span><span class="av-x"><b data-noi18n>${esc(x.z&&nrm(x.z)!==nrm(x.b)?x.z:x.b)}</b><small>${esc(x.m)}</small>${x.z&&nrm(x.z)!==nrm(x.b)?`<small data-noi18n>${esc(x.b)}</small>`:''}</span>${CHEV}</button></li>`}).join('')}</ul>`:`<p class="meta">Añade los vuelos y el alojamiento, y aquí verás el viaje por etapas.</p><button type="button" class="btn alt" data-view="res">Ir a Reservas</button>`}</section>`}
 function porHacerHTML(t){if(OFFS().prep)return '';const L=t.todos||[],h=L.filter(x=>x.done).length,F=L.filter(x=>!x.done).slice(0,4);
  return `<section class="av-s av-p"><div class="av-sh"><h2>Preparativos</h2>${L.length?`<span class="av-n">${h} de ${L.length}</span>`:''}</div>${L.length?`<div class="av-b"><i style="width:${Math.round(h/L.length*100)}%"></i></div>${F.length?`<ul class="chk">${F.map(x=>`<li><label><input type="checkbox" data-lk="todos" data-id="${esc(x.id)}"><span data-noi18n>${esc(x.text)}</span></label></li>`).join('')}</ul>`:'<p class="meta">Está todo hecho.</p>'}<button type="button" class="av-l" data-view="prep">Ver todo y la maleta</button>`:`<p class="meta">Apunta lo que falta por reservar o preparar.</p><button type="button" class="btn alt" data-view="prep">Empezar la lista</button>`}</section>`}
-function antesHTML(t){return `${portadaHTML(t,'antes')}${atajos(t,'antes')}${avisosHTML(t)}${vienenHTML(t)}<div class="av-g">${rutaHTML(t)}${porHacerHTML(t)}</div>`}
+/* ---------- Listo para salir ----------
+   Qué se podrá abrir sin cobertura en este dispositivo. Solo se marca lo que se ha comprobado aquí (W.guardado).
+   Sale en «Ahora» la semana antes de salir; en Más se abre siempre. LS es lo último que se comprobó. */
+let LS=null,LSB='',LSM='';
+const APARATO=matchMedia('(pointer:coarse)').matches?'este móvil':'este ordenador';
+const paginaURL=()=>location.origin+location.pathname;
+async function listoMira(t){const F=[...new Set(JSON.stringify(t).match(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g)||[])],D=offOf(t).docs?[]:[...new Set(vItems.filter(x=>x.m.file).map(x=>x.m.file.asset))];
+ try{const [g,pag]=await Promise.all([W.guardado(FID,[...new Set([...F,...D])]),window.caches?caches.match(paginaURL()):null]),no=new Set(g.faltan);
+  LS={id:t.id,datos:g.viaje,pag:!!pag,F:[F.filter(a=>!no.has(a)).length,F.length],D:[D.filter(a=>!no.has(a)).length,D.length],faltan:g.faltan};LS.ok=LS.datos&&LS.pag&&!no.size}catch(e){LS=null}
+ listoPinta()}
+function listoPinta(){if(VIEW==='ahora')nowPaint();const d=$('#lsD'),t=T();if(d&&t)d.innerHTML=listoHTML(t,1)}
+function listoHTML(t,todo){if(!LS||LS.id!==t.id)return '';
+ const f=(ok,b,s)=>`<li${ok?'':' class="no"'}><i aria-hidden="true">${ok?'<svg viewBox="0 0 24 24"><path d="M5 12.500 10 17 19 7"/></svg>':'!'}</i><span><b>${b}</b><small>${s}</small></span></li>`,it=LS.datos&&LS.pag,msg=`<p class="meta" role="status">${LSM}</p>`;
+ return `<h2>Listo para salir</h2><p class="meta">${LS.ok?`Lo que habéis subido se abre sin cobertura en ${APARATO}.`:`Lo que podrás abrir sin cobertura en ${APARATO}.`}</p>${LS.ok&&!todo?'':`<ul>${f(it,'Itinerario y reservas',it?'Guardado':'Sin guardar')}${LS.F[1]?f(LS.F[0]===LS.F[1],'Fotos',`${LS.F[0]} de ${LS.F[1]} guardadas`):''}${LS.D[1]?f(LS.D[0]===LS.D[1],'Documentos de la carpeta',`${LS.D[0]} de ${LS.D[1]} guardados`):''}</ul>`}${LS.ok?'':`<button type="button" class="btn"${todo?'':' id="lsY"'} data-listo-ya${LSB?' disabled':''}>${LSB||'Guardar lo que falta'}</button>`}${LSM?msg:''}${todo?'<p class="meta">El mapa y las fotos de internet necesitan conexión. Cada persona lo guarda en su propio dispositivo.</p>':''}`}
+const listoCard=t=>{const h=t.start&&t.start<=masDias(iso(todayT(t)),7)?listoHTML(t):'';return h?`<section class="av-s ls${LS.ok?' ok':''}">${h}</section>`:''};
+async function listoGuarda(t){if(LSB||!LS)return;const L=LS.faltan,n=L.length;let i=0,mal=0,e$=null;LSM='';
+ try{if(navigator.onLine===false)throw{code:'net'};LSB='Guardando…';listoPinta();
+  if(navigator.storage&&navigator.storage.persist&&APARATO==='este móvil')navigator.storage.persist().catch(()=>{});
+  if(!LS.datos)await W.guardaCarpeta(FID);
+  if(!LS.pag&&window.caches){await fetch(paginaURL());await new Promise(r=>setTimeout(r,400))}
+  for(const a of L){LSB=`Guardando ${++i} de ${n}…`;listoPinta();try{await W.guardaImg(FID,a)}catch(e){if(e.code!=='falta')throw e;mal++}}
+ }catch(e){e$=e}
+ LSB='';LSM=e$?e$.code==='sitio'?`No queda espacio en ${APARATO}. Libera un poco y vuelve a probar.`:e$.code==='net'||W.isNetErr(e$)?'Ahora no hay conexión. Vuelve a probar con wifi o datos.':'No se ha podido guardar. Vuelve a probar.':mal?mal===1?'Hay 1 archivo que ya no está disponible.':`Hay ${mal} archivos que ya no están disponibles.`:'';
+ await listoMira(t);if(!LSM&&LS&&!LS.ok){LSM='Algo ha quedado sin guardar. Cierra la web, ábrela con conexión y vuelve a probar.';listoPinta()}}
+document.addEventListener('click',e=>{const t=T();if(!t)return;if(e.target.closest('[data-listo-ya]')){listoGuarda(t);return}
+ if(!e.target.closest('[data-listo]'))return;LSM='';wfDlg(`<div id="lsD" class="ls">${listoHTML(t,1)}</div><button type="button" class="btn alt" style="margin-top:14px" data-dclose>Cerrar</button>`);listoMira(t)});
+function antesHTML(t){return `${portadaHTML(t,'antes')}${listoCard(t)}${atajos(t,'antes')}${avisosHTML(t)}${vienenHTML(t)}<div class="av-g">${rutaHTML(t)}${porHacerHTML(t)}</div>`}
 function saldarHTML(t){if(OFFS().split||!gastos(t).length)return '';const D=settle(balances(t));return `<section class="av-s"><div class="av-sh"><h2>Cuentas del grupo</h2></div><p>${D.length?`${D.length===1?'Queda 1 pago':`Quedan ${D.length} pagos`} por cerrar.`:'Está todo saldado.'}</p><button type="button" class="av-l" data-view="cue">Ver las cuentas</button></section>`}
 function despuesHTML(t){const n=(t.photos||[]).length;return `${portadaHTML(t,'despues')}${atajos(t,'despues')}<div class="av-g">${saldarHTML(t)}${OFFS().pics?'':`<section class="av-s"><div class="av-sh"><h2>Recuerdos</h2></div><p>${n?`${n} ${n===1?'foto guardada':'fotos guardadas'}.`:'Reunid aquí las fotos del viaje para el álbum.'}</p><button type="button" class="av-l" data-view="fot">${n?'Ver las fotos y el álbum':'Subir fotos'}</button></section>`}</div>${rutaHTML(t)}`}
 /* ---------- La nota de la noche ----------
@@ -242,7 +268,7 @@ function despega(t){if(momento(t)!=='durante'||localStorage.getItem('wf-to-'+t.i
 
 /* ---------- Más ---------- */
 function masHTML(t){const O=OFFS(),A=ADM(),f=(a,b,c)=>`<li><button type="button" ${a}><span><b>${b}</b>${c?`<small>${c}</small>`:''}</span>${CHEV}</button></li>`,g=(h,L)=>{const x=L.filter(Boolean).join('');return x?`<section class="av-s"><h2>${h}</h2><ul class="ma">${x}</ul></section>`:''};
- return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),!O.docs&&f('data-view="doc"','Documentos','Pasaportes, billetes y seguros, cifrados'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
+ return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),!O.docs&&f('data-view="doc"','Documentos','Pasaportes, billetes y seguros, cifrados'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
  ${g('Compartir y llevar',[A&&f('data-share','Enlace para la familia','Solo lectura, sin reservas ni notas'),f('data-pdf','Descargar PDF','El dosier del viaje'),f('data-ics','Sincronizar con Calendario','Vuelos, hoteles y planes')])}
  ${g('Ajustes',[A&&f('data-portada','Editar portada','Foto, encuadre y personajes'),A&&f('data-mtrip','Datos del viaje','Destino, fechas y consejos'),f('data-ajv','Ajustes del viaje','Permisos, quién viaja y secciones')])}</div></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ajv]'))setOpen('viaje')});
@@ -285,7 +311,7 @@ function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  const ed=$('#wfEdit');if(ed)document.body.append(ed);
  vh.dataset.v=VIEW;vh.innerHTML=`${v[4]?`<button type="button" class="av-l vh-b" data-view="mas">Más</button>`:`<span class="vh-k" data-noi18n>${esc(t.name||'Viaje')} · ${esc(fechas(t))}</span>`}<h2>${esc(v[1])}</h2>`;
  [...app.children].forEach(el=>{if(el===vh){el.hidden=VIEW==='ahora';return}if(el.classList.contains('hero')||el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id);const h=el.querySelector(':scope>.wrap>.sh h2,:scope>.wrap>h2');if(h)h.classList.toggle('wf-dup',h.textContent.trim()===v[1])});
- if(VIEW==='ahora'){$('#ahora')._h='';nowPaint();despega(t)}
+ if(VIEW==='ahora'){$('#ahora')._h='';nowPaint();despega(t);if(momento(t)==='antes'&&!LSB)listoMira(t)}
  if(VIEW==='mas')$('#mas').innerHTML=masHTML(t);
  if(VIEW==='plan'){const c=$('#cal'),w=$('#wx');if(c&&w)c.after(w);if(!DAYSEL||!days(t).includes(DAYSEL))DAYSEL=pickDay(t);document.querySelectorAll('#cal .day').forEach(d=>d.hidden=d.id!=='d'+DAYSEL);document.querySelectorAll('#cal .wd').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go==='d'+DAYSEL)));
   const wk=$('#cal .week'),on=wk&&wk.querySelector('[aria-current=true]');if(on)wk.scrollLeft=on.offsetLeft-wk.offsetLeft-wk.clientWidth/2+on.offsetWidth/2;wxVacio()}
