@@ -5,7 +5,10 @@
 let ME=null,SH={};
 const shKey=(k,t)=>`__${k}.${t}.`;
 const shRows=(k,t)=>Object.keys(SH).filter(r=>r.startsWith(shKey(k,t||cur))).sort((a,b)=>(SH[a].at||'').localeCompare(SH[b].at||'')).map(r=>({row:r,...SH[r]}));
-async function shSave(row,o){SH[row]=o;RAW[row]=o;try{const r=await W.saveTrip(FID,row,o);if(r&&r.unido&&SH[row]===o){SH[row]=RAW[row]=r.unido;if(!busy())repaint('split',splitHTML)}}catch(e){if(e.code==='gone')quitado(row);else toast('No se pudo guardar. Reintenta en un momento.')}}
+async function shSave(row,o){SH[row]=o;RAW[row]=o;try{const r=await W.saveTrip(FID,row,o);if(r&&r.unido&&SH[row]===o){SH[row]=RAW[row]=r.unido;if(!busy())repaint('split',splitHTML)}return r&&r.queued?'cola':'ok'}catch(e){if(e.code==='gone')quitado(row);else toast('No se pudo guardar. Reintenta en un momento.');return ''}}
+/* Un gasto o un pago nuevo: si no se guarda, se quita de la página y devuelve ''. Con el mismo id, reintentar no lo duplica */
+async function gastoNuevo(t,id,o){const row=shKey('x',t.id)+id,r=await shSave(row,o);if(!r){delete SH[row];delete RAW[row]}repaint('split',splitHTML);return r}
+const COLA='Guardado aquí. Se enviará al volver la conexión.';
 async function shDel(row){delete SH[row];delete RAW[row];try{await W.deleteTrip(FID,row)}catch(e){toast('No se pudo borrar.')}}
 const busy=()=>{const a=document.activeElement;return a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)&&a.value||$('#ov.on')||document.querySelector('dialog[open]')};
 /* ---------- lo que cambian los demás ----------
@@ -60,14 +63,38 @@ function splitHTML(t){
  <h3 class="lg">Movimientos</h3><table class="bud"><tbody>${xs.slice().reverse().map(x=>{const fs=(x.for||[]).length?x.for:ps.map(p=>p.k);return `<tr><td>${x.pay?'🤝':chip(x.by)}</td><td>${x.pay?`<b>${esc(pName(x.by))}</b> devuelve a <b>${esc(pName(fs[0]))}</b>`:`<b>${esc(x.c)}</b><br><span class="meta">Pagó ${esc(pName(x.by))} · ${fs.length===ps.length?'entre todos':esc(fs.map(pName).join(', '))}</span>`}</td><td class="n">${money(+x.amt||0,x.cur)}${x.cur!=='EUR'?`<br><span class="meta">${money(toEur(t,+x.amt||0,x.cur),'EUR')}</span>`:''}</td><td><button type="button" class="x" data-sxdel="${esc(x.row)}" aria-label="Quitar">×</button></td></tr>`}).join('')||'<tr><td class="meta">Sin gastos todavía.</td></tr>'}</tbody></table></div></section>`;
 }
 
+/* Apuntar un gasto desde «Ahora»: importe, concepto y listo. Paga quien lo apunta y se reparte entre todos, salvo que se cambie */
+const SINDEC=['JPY','CRC'];
+function monedaDe(t){const c=Object.keys((t.budget||{}).rates||{}).find(c=>CURS.includes(c)&&c!=='EUR');if(c)return c;const s=nrm([t.country,t.name].filter(Boolean).join(' '));
+ return /japon|japan/.test(s)?'JPY':/costa rica/.test(s)?'CRC':/reino unido|united kingdom|inglaterra|england|escocia|scotland/.test(s)?'GBP':/estados unidos|united states|\busa\b|ee ?uu/.test(s)?'USD':'EUR'}
+/* «18.400» son dieciocho mil cuatrocientos: el último separador solo es decimal si lleva detrás una o dos cifras */
+function importe(v,c){v=String(v).replace(/[^\d.,]/g,'');if(SINDEC.includes(c))v=v.replace(/[.,]\d{1,2}$/,'').replace(/[.,]/g,'');else{const m=v.match(/^(.*)[.,](\d{1,2})$/);v=m?(m[1].replace(/[.,]/g,'')||'0')+'.'+m[2]:v.replace(/[.,]/g,'')}return +v||0}
+function gastoOpen(){const t=T();if(!t||!ME)return;const ps=PPL(),c=monedaDe(t);
+ wfDlg(`<h2>Apuntar gasto</h2><form class="sxnew gx" id="gxnew" data-gid="${uid()}" novalidate><label for="gxA">¿Cuánto?</label><div class="row"><input id="gxA" name="amt" inputmode="decimal" autocomplete="off" enterkeyhint="next"><select name="cur" aria-label="Moneda">${CURS.map(x=>`<option${x===c?' selected':''}>${x}</option>`).join('')}</select></div><p class="meta" id="gxE" aria-live="polite"></p>
+ <label>¿Qué ha sido?<input name="c" autocomplete="off" enterkeyhint="done"></label>
+ <details><summary><span><b id="gxP"></b><span id="gxF"></span></span><span class="gx-c">Cambiar</span></summary><label>Pagó<select name="by">${ps.map(p=>`<option value="${esc(p.k)}"${p.k===ME.uid?' selected':''}>${esc(p.name)}</option>`).join('')}</select></label><fieldset><legend>Para quién</legend>${ps.map(p=>`<label class="sxp"><input type="checkbox" name="for" value="${esc(p.k)}" checked> <span data-noi18n>${esc(p.name)}</span></label>`).join('')}</fieldset></details>
+ <p class="sinG" id="gxM" role="alert" hidden></p><div class="wfs-row" style="gap:8px"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Guardar</button></div></form>`);gastoPinta();$('#gxA').focus()}
+function gastoPinta(){const f=$('#gxnew'),t=T();if(!f||!t)return;const c=f.cur.value,a=importe(f.amt.value,c),n=f.querySelectorAll('[name=for]:checked').length,ps=PPL();
+ $('#gxE').textContent=a>0&&c!=='EUR'?tx(`${money(a,c)}, unos ${money(toEur(t,a,c),'EUR')}`,`${money(a,c)}, about ${money(toEur(t,a,c),'EUR')}`):a>0?money(a,c):'';
+ $('#gxP').textContent=f.by.value===ME.uid?tx('Pagas tú','You pay'):tx(`Paga ${pName(f.by.value)}`,`${pName(f.by.value)} pays`);
+ $('#gxF').textContent=n===ps.length?tx(`Entre los ${n}`,`Split between all ${n}`):n===1?tx('Para 1 persona','For 1 person'):tx(`Entre ${n} de ${ps.length}`,`Split between ${n} of ${ps.length}`)}
+const gastoFalta=m=>{const p=$('#gxM');p.textContent=L10(m);p.hidden=!m};
+for(const ev of ['input','change'])document.addEventListener(ev,e=>{if(e.target.closest&&e.target.closest('#gxnew')){gastoFalta('');gastoPinta()}});
+document.addEventListener('click',e=>{if(e.target.closest('[data-gasto]'))gastoOpen()});
+
 document.addEventListener('submit',async e=>{const f=e.target,t=T();if(!t||!ME)return;
+ if(f.id==='gxnew'){e.preventDefault();const b=f.querySelector('[type=submit]'),cur=f.cur.value,a=importe(f.amt.value,cur),c=f.c.value.trim(),fs=[...f.querySelectorAll('[name=for]:checked')].map(i=>i.value);if(b.disabled)return;
+  if(!(a>0)){gastoFalta('Escribe cuánto ha costado.');return f.amt.focus()}if(!c){gastoFalta('Escribe qué ha sido.');return f.c.focus()}if(!fs.length)return gastoFalta('Elige al menos una persona.');
+  b.disabled=true;const r=await gastoNuevo(t,f.dataset.gid,{c,amt:a,cur,by:f.by.value,for:fs.length===PPL().length?[]:fs,who:ME.uid,at:new Date().toISOString()});b.disabled=false;
+  if(!r)return gastoFalta('No se ha guardado. Vuelve a probar.');if(f.isConnected)wfD.close();toast(r==='cola'?COLA:'Gasto apuntado.');return}
  if(f.id==='sxnew'){e.preventDefault();const a=parseFloat(f.amt.value),fs=[...f.querySelectorAll('[name=for]:checked')].map(i=>i.value);if(!f.c.value.trim()||!(a>0))return;if(!fs.length)return toast('Elige al menos una persona.');
-  const id=uid();await shSave(shKey('x',t.id)+id,{c:f.c.value.trim(),amt:a,cur:CURS.includes(f.cur.value)?f.cur.value:'EUR',by:f.by.value,for:fs.length===PPL().length?[]:fs,who:ME.uid,at:new Date().toISOString()});repaint('split',splitHTML);toast('Gasto apuntado.');return}
+  const b=f.querySelector('[type=submit]');if(b.disabled)return;b.disabled=true;const v={c:f.c.value.trim(),amt:a,cur:CURS.includes(f.cur.value)?f.cur.value:'EUR',by:f.by.value,for:fs.length===PPL().length?[]:fs,who:ME.uid,at:new Date().toISOString()},r=await gastoNuevo(t,uid(),v);b.disabled=false;
+  if(r)toast(r==='cola'?COLA:'Gasto apuntado.');else{const g=$('#sxnew');if(g){g.c.value=v.c;g.amt.value=a;g.cur.value=v.cur;g.by.value=v.by;g.querySelectorAll('[name=for]').forEach(i=>i.checked=fs.includes(i.value))}}return}
 });
 document.addEventListener('click',async e=>{const b=e.target.closest('[data-sxdel],[data-sxpay]');if(!b)return;const t=T();if(!t||!ME)return;
  if(b.dataset.sxdel){if(!b.dataset.sure){b.dataset.sure=1;b.dataset.was=b.textContent;b.textContent='¿Seguro?';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent=b.dataset.was}},3000);return}
   await shDel(b.dataset.sxdel);repaint('split',splitHTML);return}
- if(b.dataset.sxpay){const[a,c,m]=b.dataset.sxpay.split('|'),id=uid();await shSave(shKey('x',t.id)+id,{pay:1,c:'Pago',amt:+m,cur:'EUR',by:a,for:[c],who:ME.uid,at:new Date().toISOString()});repaint('split',splitHTML);toast(`${pName(a)} ha saldado ${money(+m,'EUR')} con ${pName(c)}.`)}
+ if(b.dataset.sxpay){const[a,c,m]=b.dataset.sxpay.split('|'),r=await gastoNuevo(t,uid(),{pay:1,c:'Pago',amt:+m,cur:'EUR',by:a,for:[c],who:ME.uid,at:new Date().toISOString()});if(r)toast(r==='cola'?COLA:`${pName(a)} ha saldado ${money(+m,'EUR')} con ${pName(c)}.`)}
 });
 
 /* ---------- tiempo y nieve (Open-Meteo, gratis y sin clave) ---------- */

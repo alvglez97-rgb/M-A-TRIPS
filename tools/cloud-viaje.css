@@ -30,6 +30,8 @@ body.wfv .btn.alt,.wfsd .btn.alt,.tj .btn.alt{background:var(--v1);color:var(--v
 /* accesos */
 .av-q{display:grid;grid-template-columns:repeat(var(--n),minmax(0,1fr));gap:10px}
 .av-q button{border:0;border-radius:14px;min-height:84px;padding:12px 6px;display:grid;justify-items:center;align-content:center;gap:6px;font:inherit;font-weight:700;font-size:14px;line-height:1.2;cursor:pointer}
+.gx{margin-top:14px}.gx label,.gx details b{font-weight:700}.gx .meta{margin:0;min-height:1.4em}.gx input:not([type=checkbox]),.gx select{border-radius:14px!important;padding:12px 14px!important;font-size:17px!important}.gx #gxA{font-size:28px!important;font-weight:700;min-width:0}
+.gx details{background:var(--v1);color:var(--v1t);border-radius:16px;margin:6px 0 8px}.gx summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 16px;min-height:44px}.gx summary::-webkit-details-marker{display:none}.gx summary b,.gx summary b+span{display:block}.gx-c{font-weight:700}.gx details[open] .gx-c{visibility:hidden}.gx details>:is(label,fieldset){margin:0 14px 14px}
 .av-q.uno button{min-height:56px;display:flex;align-items:center;justify-content:center;gap:12px;font-size:16px}.av-q .v{background:var(--v1);color:var(--v1t)}.av-q .a{background:var(--a1);color:var(--a1t)}.av-q .l{background:var(--l1);color:var(--l1t)}
 /* bloques */
 .av-g{display:grid;gap:14px;grid-template-columns:minmax(0,1fr);align-items:start}.av-g>div:not([class]){display:grid;gap:14px}
