@@ -757,6 +757,8 @@ body.wfv .dsc{margin-top:0;aspect-ratio:auto;border-radius:14px;line-height:0}bo
 body.wfv .stay-hero{height:clamp(240px,34vw,360px)}body.wfv .stay-hero h2{font-size:clamp(28px,4vw,48px)!important;font-weight:700!important}
 .rseg,.lgb .vseg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rs-doc{border:0!important;background:none!important;color:var(--cta)!important;font-weight:700!important}
 body.wfv .vseg button{border-radius:999px;min-height:44px}body.wfv .vseg button[aria-pressed=true]{background:var(--cta);border-color:var(--cta);color:#fff}
+/* adaptarse al destino */
+.ad p{margin:6px 0 0}.adp h4{font-size:18px;margin:22px 0 6px}.adp :is(ul,ol){list-style:none;margin:0;padding:0}.adp li{padding:9px 0;border-top:1px solid var(--line);line-height:1.4}.adp ol li{display:grid;grid-template-columns:92px minmax(0,1fr);gap:10px}.adp p{line-height:1.45;margin:6px 0}.adp section .meta{margin-top:8px}.adp>.meta{margin-top:18px}.adf{font-size:14px}.adf a{color:var(--cta)}.adp>.btn{margin-top:10px}
 /* listo para salir */
 .ls ul{list-style:none;margin:10px 0 0;padding:0}.ls li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.ls li>i{width:28px;height:28px;border-radius:50%;background:var(--cta);color:#fff;display:grid;place-items:center;flex:none;font-style:normal;font-weight:700}.ls li.no>i{background:var(--a1);color:var(--a1t)}.ls svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ls li>span{display:grid;min-width:0}.ls small{color:var(--mute);font-size:14px}.ls .meta{margin:4px 0 0}.ls>.btn{width:100%;min-height:48px;margin-top:8px}.ls>.btn~.meta,.ls ul~.meta{margin-top:10px}
 @media(max-width:699px){.av:has(>.ls:not(.ok)) .av-h{min-height:230px}}
@@ -797,12 +799,12 @@ body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-wi
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
 <div class="toast" id="toast"></div>
 <div id="book" aria-hidden="true"></div>
-<script src="../shared/i18n.js?v=73"></script>
-<script src="../shared/lib/supabase.js?v=73"></script>
+<script src="../shared/i18n.js?v=74"></script>
+<script src="../shared/lib/supabase.js?v=74"></script>
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='5a4563771880',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='0c12893b7a7a',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -1272,7 +1274,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdel
    carpeta ni los ven los demás, y no van al PDF ni al enlace para la familia. */
 let MST=null;const MSTU={};
 async function mstLoad(){if(MST||!FPREF('stickers'))return;
- try{const S=await import('../shared/stickers.js?v=73'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
+ try{const S=await import('../shared/stickers.js?v=74'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
   await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
   MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();nowPaint()}catch(e){}}
 const mstSync=()=>{if(MST)mstPaint();else mstLoad()};
@@ -1422,7 +1424,7 @@ function castHTML(){return `<p class="meta">Todos los miembros, con su cara y su
 function castEnt(n){const m=roster()[n];if(!m)return null;FMETA.cast=FMETA.cast||[];const c=m.i<0?{name:m.name}:FMETA.cast[m.i];if(m.i<0)FMETA.cast.push(c);
  if(m.p){if(m.p.uid){c.uid=m.p.uid;delete c.k}else{if(!m.p.k)m.p.k=m.p.name;c.k=m.p.k}}return c}
 async function castUp(inp,k){const n=+inp.dataset['c'+k],f=inp.files[0],msg=$('#wfsMsg');inp.value='';msg.textContent='Preparando la imagen…';
- try{const P=await import('../shared/perfil.js?v=73'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
+ try{const P=await import('../shared/perfil.js?v=74'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
  catch(e){const m=$('#wfsMsg');if(m)m.textContent=e.message||'No se pudo subir la imagen.'}}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest('.cs-l '+s);
  const p=q('[data-cpick]');if(p){const n=+p.dataset.cpick;CPICK=CPICK===n?-1:n;setPaint();setD.querySelector(`[data-cpick="${n}"]`).focus();return}
@@ -1950,7 +1952,51 @@ async function listoGuarda(t){if(LSB||!LS)return;const L=LS.faltan,n=L.length;le
  await listoMira(t);if(!LSM&&LS&&!LS.ok){LSM='Algo ha quedado sin guardar. Cierra la web, ábrela con conexión y vuelve a probar.';listoPinta()}}
 document.addEventListener('click',e=>{const t=T();if(!t)return;if(e.target.closest('[data-listo-ya]')){listoGuarda(t);return}
  if(!e.target.closest('[data-listo]'))return;LSM='';wfDlg(`<div id="lsD" class="ls">${listoHTML(t,1)}</div><button type="button" class="btn alt" style="margin-top:14px" data-dclose>Cerrar</button>`);listoMira(t)});
-function antesHTML(t){return `${portadaHTML(t,'antes')}${listoCard(t)}${atajos(t,'antes')}${avisosHTML(t)}${vienenHTML(t)}<div class="av-g">${rutaHTML(t)}${porHacerHTML(t)}</div>`}
+/* ---------- Adaptarse al destino ----------
+   Horas de luz: tabla 2 de Waterhouse et al. (The Lancet, 2007), para quien duerme más o menos de 23:00 a 7:00. Hacia el
+   este hasta 9 husos el reloj interno se adelanta 1 h al día; hacia el oeste, y desde 10 hacia el este, se retrasa 2 h al día.
+   Lo de antes y durante el vuelo, de CDC (Yellow Book) y NHS. Los textos van en los dos idiomas aquí, con tx(). */
+const tx=(es,en)=>EN?en:es;
+const FUENTES=[['CDC, Yellow Book: jet lag','https://www.cdc.gov/yellow-book/hcp/travel-air-sea/jet-lag-disorder.html'],['NHS: jet lag','https://www.nhs.uk/conditions/jet-lag/'],['The Lancet, 2007 (PDF)','https://fatiguemanagersnetwork.org/wp-content/uploads/Waterhouse-et-al.2007_Jet-Lag-Trends-and-Coping-Strategies.pdf'],['CDC, Yellow Book: trombosis','https://www.cdc.gov/yellow-book/hcp/travel-air-sea/deep-vein-thrombosis-and-pulmonary-embolism.html']];
+const hm=h=>{const m=Math.round(((h%24)+24)%24*60);return `${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`};
+/* n: horas que hay que sumar al reloj de salida. d, h: día y hora de llegada. Una fila por día hasta que ya no hace falta */
+function luzDias(n,d,h){const este=n>0&&n<10,w=n>0?24-n:-n,L=[];if(h>=17){d=masDias(d,1);h=0}
+ for(let k=0;k<9;k++){let ev,bu;if(este){if(n+3-k<=7)break;ev=[7,n+3-k];bu=[n+5-k,n+11-k]}else{if(5-w+2*k>=-1)break;ev=[29-w+2*k,23];bu=[21-w+2*k,27-w+2*k]}
+  if(!k){ev=[Math.max(ev[0],h),ev[1]];bu=[Math.max(bu[0],h),bu[1]]}bu=[Math.max(bu[0],7),Math.min(bu[1],21)];
+  L.push({d:masDias(d,k),ev:ev[1]-ev[0]>=.5?ev:null,bu:bu[1]-bu[0]>=.5?bu:null})}return L}
+const difer=(a,b)=>{let n=b-a;if(n>12)n-=24;if(n<-12)n+=24;return n};
+function adapta(t){if(!t.start)return null;const V=(t.flights||[]).filter(f=>f.date&&f.dep&&f.arr).sort((a,b)=>(a.date+a.dep).localeCompare(b.date+b.dep)),u=ultimaIda(t),i=V.indexOf(u);if(i<0)return null;
+ const ida=V.slice(0,i+1).filter(f=>f.date>=masDias(u.date,-2)),a=aeroOff(ida[0].from,ida[0].date),d=llegaEl(u),b=aeroOff(u.to,d)??tripOff(t);if(a===null||b===null)return null;
+ const n=difer(a,b),hora=f=>{const[x,y]=horaL(f).split(':').map(Number);return x+(y||0)/60},R={n,d,sale:ida[0].date,llega:llegaMs(t,u),corto:Math.round((pd(t.end||t.start)-pd(d))/864e5)<=2};
+ /* en cada vuelo, cuánto coincide con la noche del destino (de 23:00 a 7:00) */
+ R.ida=ida.map(f=>{const s=saleMs(f),l=llegaMs(t,f);let m=null;if(s!==null&&l!==null)for(let k=-3;k<=1;k++){const x=enUTC(masDias(d,k),'23:00',b),p=Math.max(x,s+36e5),q=Math.min(x+8*36e5,l-36e5);if(q-p>=54e5&&(!m||q-p>m[1]))m=[p-s,q-p]}return{f,m,sabe:s!==null&&l!==null}});
+ R.dias=R.corto?[]:luzDias(n,d,hora(u));
+ const z=V[V.length-1];if(z!==u&&!R.corto){const dz=llegaEl(z),c=aeroOff(z.to,dz),o=aeroOff(z.from,z.date)??b;if(c!==null&&Math.abs(difer(c,a))<=1){R.vd=dz;const est=Math.round((pd(z.date)-pd(d))/864e5);if(est>=Math.abs(n))R.vuelta=luzDias(difer(b,c),dz,hora(z))}}
+ return R}
+const horasTxt=ms=>{const h=Math.max(1,Math.round(ms/36e5));return tx(`${h} ${h===1?'hora':'horas'}`,`${h} ${h===1?'hour':'hours'}`)};
+const antesTxt=A=>A.n>0&&A.n<10?tx('acuéstate y levántate 1 hora antes de lo normal','go to bed and get up 1 hour earlier than usual'):tx('acuéstate y levántate 1 hora más tarde de lo normal','go to bed and get up 1 hour later than usual');
+const vueloTxt=x=>!x.sabe?tx('Duerme solo si en el destino es de noche.','Sleep only if it is night at your destination.'):x.m?tx(`Intenta dormir unas ${horasTxt(x.m[1])}, desde ${horasTxt(x.m[0])} después de despegar: en el destino será de noche.`,`Try to sleep for about ${horasTxt(x.m[1])}, starting ${horasTxt(x.m[0])} after take-off: it will be night at your destination.`):tx('Intenta aguantar despierto: en el destino será de día. Si no puedes, duerme 20 o 30 minutos.','Try to stay awake: it will be daytime at your destination. If you can’t, sleep for 20 or 30 minutes.');
+const luzTxt=x=>[x.bu&&tx(`Busca la luz del día de ${hm(x.bu[0])} a ${hm(x.bu[1])}.`,`Get daylight from ${hm(x.bu[0])} to ${hm(x.bu[1])}.`),x.ev&&tx(`Evita la luz fuerte de ${hm(x.ev[0])} a ${hm(x.ev[1])}.`,`Avoid bright light from ${hm(x.ev[0])} to ${hm(x.ev[1])}.`)].filter(Boolean).join(' ');
+/* Lo que toca hoy, para la tarjeta de «Ahora» */
+function adaptaHoy(t){const A=adapta(t);if(!A||Math.abs(A.n)<3)return '';const td=iso(todayT(t)),f=Math.round((pd(A.sale)-pd(td))/864e5);
+ if(A.corto)return f>=0&&f<=3||Date.now()<A.llega?tx('Es una estancia corta: seguid con vuestro horario de casa siempre que podáis.','It is a short stay: keep to your home schedule whenever you can.'):'';
+ if(f>0)return f<=3?(s=>tx('Esta noche, ','Tonight, ')+s+'.')(antesTxt(A)):'';
+ if(Date.now()<A.llega){const x=A.ida.find(x=>{const l=llegaMs(t,x.f);return l===null||l>Date.now()});return x?`${x.f.from||''} → ${x.f.to||''}: ${vueloTxt(x)}`:''}
+ const x=A.dias.find(x=>x.d===td);return x?luzTxt(x):''}
+const adaptaCard=t=>{const s=adaptaHoy(t);return s?`<section class="av-s ad" data-noi18n><h2>${tx('Para adaptarte','To help you adjust')}</h2><p>${esc(s)}</p><button type="button" class="av-l" data-adapta>${tx('Ver el plan completo','See the full plan')}</button></section>`:''};
+const adaptaVer=t=>{const A=adapta(t);return A&&Math.abs(A.n)>=3&&(momento(t)!=='despues'||iso(new Date())<=masDias(t.end||t.start,7))?A:null};
+function adaptaHTML(t,A){const sec=(h,x)=>`<section><h4>${h}</h4>${x}</section>`,ul=L=>`<ul>${L.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul>`,tabla=L=>`<ol>${L.map(x=>`<li><b>${esc(corta(x.d))}</b><span>${luzTxt(x)}</span></li>`).join('')}</ol>`,N=hm(Math.abs(A.n)).replace(/:00$/,''),mas=A.n>0;
+ const W=[0,1,2].map(k=>wxOf(t,masDias(A.d,k))).filter(w=>w&&w.lo!=null&&w.hi!=null),lo=W.length?Math.round(Math.min(...W.map(w=>w.lo))):null,hi=W.length?Math.round(Math.max(...W.map(w=>w.hi))):null;
+ return `<div class="adp" data-noi18n><h3 tabindex="-1" autofocus>${tx('Adaptarse al destino','Adjusting to your destination')}</h3><p class="meta">${tx(`Allí son ${N} horas ${mas?'más':'menos'} que en casa.`,`It is ${N} hours ${mas?'ahead of':'behind'} home.`)}</p>`
+ +(A.corto?sec(tx('Estancia corta','Short stay'),`<p>${tx('En dos días el cuerpo no llega a cambiar de hora. Comed y dormid según el horario de casa siempre que podáis.','Your body clock can’t change in two days. Eat and sleep on home time whenever you can.')}</p>`):sec(tx('Antes de salir','Before you leave'),`<p>${tx('Las dos o tres noches anteriores','For the two or three nights before')}, ${antesTxt(A)}${tx('. Si solo queda una noche, también ayuda.','. Even one night helps.')}</p>`))
+ +sec(tx('En el avión','On the plane'),`${A.corto?'':ul([tx('Pon el reloj en la hora del destino al subir.','Set your watch to destination time when you board.'),...A.ida.map(x=>`<b>${esc(x.f.from||'')} → ${esc(x.f.to||'')}.</b> ${vueloTxt(x)}`)])}${ul([tx('Bebe agua y no te pases con el alcohol ni el café.','Drink water, and go easy on alcohol and coffee.'),tx('Levántate de vez en cuando y mueve los gemelos.','Get up now and then and move your calves.')])}`)
+ +(A.corto?'':sec(tx('Al llegar: la luz','On arrival: light'),`<p>${tx('Es lo que más ayuda a cambiar la hora del cuerpo. Horas del destino:','It is what helps your body clock most. Destination time:')}</p>${tabla(A.dias)}<p class="meta">${tx('Para evitarla, quédate en interiores o ponte gafas de sol, pero no si conduces y ves peor. Cuando anochece, ya no hay luz que buscar.','To avoid it, stay indoors or wear sunglasses, but not if you are driving and they make it harder to see. Once it is dark there is no daylight to get.')}</p>`)
+ +sec(tx('Los primeros días','The first few days'),ul([tx('Come y acuéstate a la hora local desde el primer día.','Eat and go to bed on local time from day one.'),tx('Pon el despertador para no dormir de más.','Set an alarm so you don’t oversleep.'),tx('Si te vence el sueño, una siesta de 20 o 30 minutos.','If you can’t keep going, nap for 20 or 30 minutes.'),tx('El último café, seis horas antes de acostarte.','Last coffee six hours before bed.'),tx('Deja los planes largos y conducir para cuando hayas descansado.','Leave long plans and driving until you have rested.'),lo!==null&&(lo<=8||hi>=30)&&tx(`Los primeros días, entre ${lo} y ${hi} grados: ${hi>=30?'bebe a menudo y evita el sol del mediodía':'lleva ropa por capas'}.`,`${lo} to ${hi} degrees in the first days: ${hi>=30?'drink often and avoid the midday sun':'dress in layers'}.`)])))
+ +(A.vd&&!A.corto?sec(tx('Al volver a casa','Back home'),A.vuelta?`<p>${tx('Lo mismo, con la hora de casa:','The same, on home time:')}</p>${tabla(A.vuelta)}`:`<p>${tx('Seguramente no te habrás adaptado del todo. Vuelve a tu horario desde el primer día y sal a la calle de día.','You probably won’t have fully adjusted. Go back to your schedule from day one and get outside in daylight.')}</p>`):'')
+ +sec(tx('Medicinas y melatonina','Medicines and melatonin'),`<p>${tx('Si tomas medicación a una hora fija, estás embarazada o tienes una enfermedad, pregunta antes a tu médico. Con la melatonina las fuentes no coinciden: el CDC la contempla en dosis bajas y la sanidad británica no la recomienda. Consúltalo en la farmacia.','If you take medicine at set times, are pregnant or have a health condition, ask your doctor first. Sources disagree on melatonin: the CDC considers low doses and the NHS does not recommend it. Ask a pharmacist.')}</p>`)
+ +`<p class="meta">${tx('Consejos generales, no médicos. Las horas son orientativas, para quien suele dormir de 23:00 a 7:00.','General advice, not medical. Times are a guide for people who usually sleep from 23:00 to 7:00.')}</p><p class="adf">${tx('Fuentes','Sources')}: ${FUENTES.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(' · ')}</p><button type="button" class="btn alt" data-dclose>${tx('Cerrar','Close')}</button></div>`}
+document.addEventListener('click',e=>{if(!e.target.closest('[data-adapta]'))return;const t=T(),A=t&&adapta(t);if(A){wfDlg(adaptaHTML(t,A));wfD.scrollTop=0}});
+function antesHTML(t){return `${portadaHTML(t,'antes')}${adaptaCard(t)}${listoCard(t)}${atajos(t,'antes')}${avisosHTML(t)}${vienenHTML(t)}<div class="av-g">${rutaHTML(t)}${porHacerHTML(t)}</div>`}
 function saldarHTML(t){if(OFFS().split||!gastos(t).length)return '';const D=settle(balances(t));return `<section class="av-s"><div class="av-sh"><h2>Cuentas del grupo</h2></div><p>${D.length?`${D.length===1?'Queda 1 pago':`Quedan ${D.length} pagos`} por cerrar.`:'Está todo saldado.'}</p><button type="button" class="av-l" data-view="cue">Ver las cuentas</button></section>`}
 function despuesHTML(t){const n=(t.photos||[]).length;return `${portadaHTML(t,'despues')}${atajos(t,'despues')}<div class="av-g">${saldarHTML(t)}${OFFS().pics?'':`<section class="av-s"><div class="av-sh"><h2>Recuerdos</h2></div><p>${n?`${n} ${n===1?'foto guardada':'fotos guardadas'}.`:'Reunid aquí las fotos del viaje para el álbum.'}</p><button type="button" class="av-l" data-view="fot">${n?'Ver las fotos y el álbum':'Subir fotos'}</button></section>`}</div>${rutaHTML(t)}`}
 /* ---------- La nota de la noche ----------
@@ -1989,7 +2035,7 @@ function duranteHTML(t){const ds=days(t),now=tripNow(t),td=iso(todayT(t)),di=ds.
  <div class="av-g av-du"><div>${nxt}${avisosHTML(t)}</div><div>
  ${nd&&!(nd!==td&&hoyQ.length)?'':`<section class="av-s"><div class="av-sh"><h2>${resto.length&&!nd?'Después':'Hoy'}</h2><button type="button" class="av-l" data-verdia="${td}">Día completo</button></div>${hoyQ.length?`<ol class="av-hoy">${hoyQ.map(x=>`<li><button type="button" data-ficha="${x.o.k}|${esc(x.o.o.id)}"><time>${esc(x.o.time||'—')}</time><span><b data-noi18n>${esc(x.o.title)}</b>${sub(x)?`<small>${esc(sub(x))}</small>`:''}${x.o.k==='restaurants'?pedirTop(x.o.o):''}</span></button></li>`).join('')}</ol>`:`<p class="meta">${nx&&nx.d===td?'No hay nada más apuntado para hoy.':'No queda nada más para hoy.'}</p>`}</section>`}
  ${h?`<section class="av-ho"><div><p class="av-k">Esta noche</p><button type="button" class="av-hn" data-ficha="hotels|${esc(h.id)}" data-noi18n>${esc(h.name)}</button></div><div class="av-bt">${dir?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${enc(dir)}" target="_blank" rel="noopener">Volver al hotel</a>`:''}<button type="button" class="btn alt" data-dest="hotels|${esc(h.id)}">Enseñar destino</button></div></section>`:''}</div></div>
- ${atajos(t,'durante')}${vienenHTML(t,true)}
+ ${adaptaCard(t)}${atajos(t,'durante')}${vienenHTML(t,true)}
  <div class="av-g av-he">${stopsHTML(t,td,true)}<div class="av-s av-tr">${trHTML(t)}${c$&&c$!=='EUR'?`<label class="nconv"><input type="number" inputmode="decimal" id="nowCv" placeholder="1000" aria-label="Importe en ${esc(c$)}"> ${esc(c$)} = <b id="nowCvO">–</b></label>`:''}${fr?`<div class="nfr"><span class="nlab">Frase del momento</span><b data-noi18n>${esc(fr[0])}</b><span>${esc(fr[1])}</span></div>`:''}</div></div>`}
 const ahoraHTML=t=>{const m=momento(t);return `<div class="wrap av ${m}">${m==='durante'&&!OFFS().now?duranteHTML(t):m==='despues'?despuesHTML(t):antesHTML(t)}</div>`};
 function nowPaint(){const el=$('#ahora'),t=T();if(!el||!t||VIEW!=='ahora')return;const v=($('#nowCv')||{}).value,f=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:'';
@@ -2002,7 +2048,7 @@ function despega(t){if(momento(t)!=='durante'||localStorage.getItem('wf-to-'+t.i
 
 /* ---------- Más ---------- */
 function masHTML(t){const O=OFFS(),A=ADM(),f=(a,b,c)=>`<li><button type="button" ${a}><span><b>${b}</b>${c?`<small>${c}</small>`:''}</span>${CHEV}</button></li>`,g=(h,L)=>{const x=L.filter(Boolean).join('');return x?`<section class="av-s"><h2>${h}</h2><ul class="ma">${x}</ul></section>`:''};
- return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),!O.docs&&f('data-view="doc"','Documentos','Pasaportes, billetes y seguros, cifrados'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
+ return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),adaptaVer(t)&&f('data-adapta','Adaptarse al destino','Sueño, luz y cambio de hora'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),!O.docs&&f('data-view="doc"','Documentos','Pasaportes, billetes y seguros, cifrados'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
  ${g('Compartir y llevar',[A&&f('data-share','Enlace para la familia','Solo lectura, sin reservas ni notas'),f('data-pdf','Descargar PDF','El dosier del viaje'),f('data-ics','Sincronizar con Calendario','Una copia del viaje, que no se actualiza sola')])}
  ${g('Ajustes',[A&&f('data-portada','Editar portada','Foto, encuadre y personajes'),A&&f('data-mtrip','Datos del viaje','Destino, fechas y consejos'),f('data-ajv','Ajustes del viaje','Permisos, quién viaja y secciones')])}</div></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ajv]'))setOpen('viaje')});
@@ -2310,8 +2356,8 @@ render();
  /* App instalable: datos en data/trips.json; lo que se toca en el móvil se guarda en este dispositivo */
  const LK=FOLDER+'.local.v1';
  downloads=WFDL;
- try{W=await import('../shared/wayfold.js?v=73')}catch(e){status('No se pudo cargar Wayfold.');return}
- try{IC=await import('../shared/cover.js?v=73')}catch(e){}
+ try{W=await import('../shared/wayfold.js?v=74')}catch(e){status('No se pudo cargar Wayfold.');return}
+ try{IC=await import('../shared/cover.js?v=74')}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
@@ -2341,7 +2387,7 @@ function askLogin(L,msg){return new Promise(done=>{
   catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}})})}
 async function openVault(){
  if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador no puede abrir carpetas cifradas.');
- const L=await import('../shared/wf-lock.js?v=73');
+ const L=await import('../shared/wf-lock.js?v=74');
  const r=await fetch('data/vault.json',{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');
  const v=await r.json();
  let s=await L.session(),o=null,msg='';
