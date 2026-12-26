@@ -757,6 +757,10 @@ body.wfv .dsc{margin-top:0;aspect-ratio:auto;border-radius:14px;line-height:0}bo
 body.wfv .stay-hero{height:clamp(240px,34vw,360px)}body.wfv .stay-hero h2{font-size:clamp(28px,4vw,48px)!important;font-weight:700!important}
 .rseg,.lgb .vseg{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.rs-doc{border:0!important;background:none!important;color:var(--cta)!important;font-weight:700!important}
 body.wfv .vseg button{border-radius:999px;min-height:44px}body.wfv .vseg button[aria-pressed=true]{background:var(--cta);border-color:var(--cta);color:#fff}
+/* listo para salir */
+.ls ul{list-style:none;margin:10px 0 0;padding:0}.ls li{display:flex;align-items:center;gap:14px;padding:10px 0;border-top:1px solid var(--line)}.ls li>i{width:28px;height:28px;border-radius:50%;background:var(--cta);color:#fff;display:grid;place-items:center;flex:none;font-style:normal;font-weight:700}.ls li.no>i{background:var(--a1);color:var(--a1t)}.ls svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.ls li>span{display:grid;min-width:0}.ls small{color:var(--mute);font-size:14px}.ls .meta{margin:4px 0 0}.ls>.btn{width:100%;min-height:48px;margin-top:8px}.ls>.btn~.meta,.ls ul~.meta{margin-top:10px}
+@media(max-width:699px){.av:has(>.ls:not(.ok)) .av-h{min-height:230px}}
+@media(min-width:700px){.av>.ls>.btn{width:auto}}
 /* explorar */
 .lgb{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;padding-top:12px}.lgf{display:flex;gap:18px;flex-wrap:wrap}.lgf button{min-height:44px;border:0;border-bottom:2px solid transparent;background:none;padding:0;font:inherit;color:var(--mute);cursor:pointer}.lgf button[aria-pressed=true]{color:var(--ink);font-weight:700;border-color:var(--cta)}
 body.wfv #see{background:none!important;padding-top:12px}body.wfv #see .sh{display:none}body.wfv #see .see{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:18px}
@@ -793,12 +797,12 @@ body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-wi
 <div class="ov" id="ov"><div class="dlg" role="dialog" aria-modal="true" aria-labelledby="dlgT"><h3 id="dlgT" style="margin-bottom:14px"></h3><form id="dlgF"></form></div></div>
 <div class="toast" id="toast"></div>
 <div id="book" aria-hidden="true"></div>
-<script src="../shared/i18n.js?v=71"></script>
-<script src="../shared/lib/supabase.js?v=71"></script>
+<script src="../shared/i18n.js?v=72"></script>
+<script src="../shared/lib/supabase.js?v=72"></script>
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='aeab02314c1a',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='0ec9d364e5e6',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -1268,7 +1272,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-tdel
    carpeta ni los ven los demás, y no van al PDF ni al enlace para la familia. */
 let MST=null;const MSTU={};
 async function mstLoad(){if(MST||!FPREF('stickers'))return;
- try{const S=await import('../shared/stickers.js?v=71'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
+ try{const S=await import('../shared/stickers.js?v=72'),p=await W.personal(),L=(p.pegatinas||[]).filter(a=>(p.tipos||{})[a]);
   await Promise.all([...L,p.cuerpo].filter(Boolean).map(async a=>{try{MSTU[a]=URL.createObjectURL(await W.myImg(a))}catch(e){}}));
   MST={S,p:{...p,pegatinas:L.filter(a=>MSTU[a])}};mstPaint();nowPaint()}catch(e){}}
 const mstSync=()=>{if(MST)mstPaint();else mstLoad()};
@@ -1418,7 +1422,7 @@ function castHTML(){return `<p class="meta">Todos los miembros, con su cara y su
 function castEnt(n){const m=roster()[n];if(!m)return null;FMETA.cast=FMETA.cast||[];const c=m.i<0?{name:m.name}:FMETA.cast[m.i];if(m.i<0)FMETA.cast.push(c);
  if(m.p){if(m.p.uid){c.uid=m.p.uid;delete c.k}else{if(!m.p.k)m.p.k=m.p.name;c.k=m.p.k}}return c}
 async function castUp(inp,k){const n=+inp.dataset['c'+k],f=inp.files[0],msg=$('#wfsMsg');inp.value='';msg.textContent='Preparando la imagen…';
- try{const P=await import('../shared/perfil.js?v=71'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
+ try{const P=await import('../shared/perfil.js?v=72'),b=await P.prepararImagen(f,k==='face'?'cara':'cuerpo');msg.textContent='Subiendo…';const id=await upPlain(b),c=castEnt(n);if(!c)return;c[k]=id;delete c[k+'Auto'];CPICK=-1;setPaint();await setSave(k==='face'?'Cara guardada.':'Cuerpo guardado.')}
  catch(e){const m=$('#wfsMsg');if(m)m.textContent=e.message||'No se pudo subir la imagen.'}}
 document.addEventListener('click',async e=>{const q=s=>e.target.closest('.cs-l '+s);
  const p=q('[data-cpick]');if(p){const n=+p.dataset.cpick;CPICK=CPICK===n?-1:n;setPaint();setD.querySelector(`[data-cpick="${n}"]`).focus();return}
@@ -1920,7 +1924,33 @@ function rutaHTML(t){const L=[...(t.flights||[]).filter(f=>f.date).map(f=>({s:f.
  const n=days(t).length;return `<section class="av-s av-r"><div class="av-sh"><h2>Tu ruta</h2><span>${n} ${n===1?'día':'días'}</span></div>${L.length?`<ul class="av-e">${L.map(x=>{const im=x.k==='hotels'?fichaFoto(t,'hotels',x.o):null;return `<li><button type="button" data-ficha="${x.k}|${esc(x.o.id)}"><span class="av-i">${im?`<img src="${esc(im.u)}" alt="" loading="lazy">`:icv(x.k==='flights'?'avion':'cama')}</span><span class="av-x"><b data-noi18n>${esc(x.z&&nrm(x.z)!==nrm(x.b)?x.z:x.b)}</b><small>${esc(x.m)}</small>${x.z&&nrm(x.z)!==nrm(x.b)?`<small data-noi18n>${esc(x.b)}</small>`:''}</span>${CHEV}</button></li>`}).join('')}</ul>`:`<p class="meta">Añade los vuelos y el alojamiento, y aquí verás el viaje por etapas.</p><button type="button" class="btn alt" data-view="res">Ir a Reservas</button>`}</section>`}
 function porHacerHTML(t){if(OFFS().prep)return '';const L=t.todos||[],h=L.filter(x=>x.done).length,F=L.filter(x=>!x.done).slice(0,4);
  return `<section class="av-s av-p"><div class="av-sh"><h2>Preparativos</h2>${L.length?`<span class="av-n">${h} de ${L.length}</span>`:''}</div>${L.length?`<div class="av-b"><i style="width:${Math.round(h/L.length*100)}%"></i></div>${F.length?`<ul class="chk">${F.map(x=>`<li><label><input type="checkbox" data-lk="todos" data-id="${esc(x.id)}"><span data-noi18n>${esc(x.text)}</span></label></li>`).join('')}</ul>`:'<p class="meta">Está todo hecho.</p>'}<button type="button" class="av-l" data-view="prep">Ver todo y la maleta</button>`:`<p class="meta">Apunta lo que falta por reservar o preparar.</p><button type="button" class="btn alt" data-view="prep">Empezar la lista</button>`}</section>`}
-function antesHTML(t){return `${portadaHTML(t,'antes')}${atajos(t,'antes')}${avisosHTML(t)}${vienenHTML(t)}<div class="av-g">${rutaHTML(t)}${porHacerHTML(t)}</div>`}
+/* ---------- Listo para salir ----------
+   Qué se podrá abrir sin cobertura en este dispositivo. Solo se marca lo que se ha comprobado aquí (W.guardado).
+   Sale en «Ahora» la semana antes de salir; en Más se abre siempre. LS es lo último que se comprobó. */
+let LS=null,LSB='',LSM='';
+const APARATO=matchMedia('(pointer:coarse)').matches?'este móvil':'este ordenador';
+const paginaURL=()=>location.origin+location.pathname;
+async function listoMira(t){const F=[...new Set(JSON.stringify(t).match(/[0-9a-f]{32}\.(png|jpe?g|webp|gif)/g)||[])],D=offOf(t).docs?[]:[...new Set(vItems.filter(x=>x.m.file).map(x=>x.m.file.asset))];
+ try{const [g,pag]=await Promise.all([W.guardado(FID,[...new Set([...F,...D])]),window.caches?caches.match(paginaURL()):null]),no=new Set(g.faltan);
+  LS={id:t.id,datos:g.viaje,pag:!!pag,F:[F.filter(a=>!no.has(a)).length,F.length],D:[D.filter(a=>!no.has(a)).length,D.length],faltan:g.faltan};LS.ok=LS.datos&&LS.pag&&!no.size}catch(e){LS=null}
+ listoPinta()}
+function listoPinta(){if(VIEW==='ahora')nowPaint();const d=$('#lsD'),t=T();if(d&&t)d.innerHTML=listoHTML(t,1)}
+function listoHTML(t,todo){if(!LS||LS.id!==t.id)return '';
+ const f=(ok,b,s)=>`<li${ok?'':' class="no"'}><i aria-hidden="true">${ok?'<svg viewBox="0 0 24 24"><path d="M5 12.500 10 17 19 7"/></svg>':'!'}</i><span><b>${b}</b><small>${s}</small></span></li>`,it=LS.datos&&LS.pag,msg=`<p class="meta" role="status">${LSM}</p>`;
+ return `<h2>Listo para salir</h2><p class="meta">${LS.ok?`Lo que habéis subido se abre sin cobertura en ${APARATO}.`:`Lo que podrás abrir sin cobertura en ${APARATO}.`}</p>${LS.ok&&!todo?'':`<ul>${f(it,'Itinerario y reservas',it?'Guardado':'Sin guardar')}${LS.F[1]?f(LS.F[0]===LS.F[1],'Fotos',`${LS.F[0]} de ${LS.F[1]} guardadas`):''}${LS.D[1]?f(LS.D[0]===LS.D[1],'Documentos de la carpeta',`${LS.D[0]} de ${LS.D[1]} guardados`):''}</ul>`}${LS.ok?'':`<button type="button" class="btn"${todo?'':' id="lsY"'} data-listo-ya${LSB?' disabled':''}>${LSB||'Guardar lo que falta'}</button>`}${LSM?msg:''}${todo?'<p class="meta">El mapa y las fotos de internet necesitan conexión. Cada persona lo guarda en su propio dispositivo.</p>':''}`}
+const listoCard=t=>{const h=t.start&&t.start<=masDias(iso(todayT(t)),7)?listoHTML(t):'';return h?`<section class="av-s ls${LS.ok?' ok':''}">${h}</section>`:''};
+async function listoGuarda(t){if(LSB||!LS)return;const L=LS.faltan,n=L.length;let i=0,mal=0,e$=null;LSM='';
+ try{if(navigator.onLine===false)throw{code:'net'};LSB='Guardando…';listoPinta();
+  if(navigator.storage&&navigator.storage.persist&&APARATO==='este móvil')navigator.storage.persist().catch(()=>{});
+  if(!LS.datos)await W.guardaCarpeta(FID);
+  if(!LS.pag&&window.caches){await fetch(paginaURL());await new Promise(r=>setTimeout(r,400))}
+  for(const a of L){LSB=`Guardando ${++i} de ${n}…`;listoPinta();try{await W.guardaImg(FID,a)}catch(e){if(e.code!=='falta')throw e;mal++}}
+ }catch(e){e$=e}
+ LSB='';LSM=e$?e$.code==='sitio'?`No queda espacio en ${APARATO}. Libera un poco y vuelve a probar.`:e$.code==='net'||W.isNetErr(e$)?'Ahora no hay conexión. Vuelve a probar con wifi o datos.':'No se ha podido guardar. Vuelve a probar.':mal?mal===1?'Hay 1 archivo que ya no está disponible.':`Hay ${mal} archivos que ya no están disponibles.`:'';
+ await listoMira(t);if(!LSM&&LS&&!LS.ok){LSM='Algo ha quedado sin guardar. Cierra la web, ábrela con conexión y vuelve a probar.';listoPinta()}}
+document.addEventListener('click',e=>{const t=T();if(!t)return;if(e.target.closest('[data-listo-ya]')){listoGuarda(t);return}
+ if(!e.target.closest('[data-listo]'))return;LSM='';wfDlg(`<div id="lsD" class="ls">${listoHTML(t,1)}</div><button type="button" class="btn alt" style="margin-top:14px" data-dclose>Cerrar</button>`);listoMira(t)});
+function antesHTML(t){return `${portadaHTML(t,'antes')}${listoCard(t)}${atajos(t,'antes')}${avisosHTML(t)}${vienenHTML(t)}<div class="av-g">${rutaHTML(t)}${porHacerHTML(t)}</div>`}
 function saldarHTML(t){if(OFFS().split||!gastos(t).length)return '';const D=settle(balances(t));return `<section class="av-s"><div class="av-sh"><h2>Cuentas del grupo</h2></div><p>${D.length?`${D.length===1?'Queda 1 pago':`Quedan ${D.length} pagos`} por cerrar.`:'Está todo saldado.'}</p><button type="button" class="av-l" data-view="cue">Ver las cuentas</button></section>`}
 function despuesHTML(t){const n=(t.photos||[]).length;return `${portadaHTML(t,'despues')}${atajos(t,'despues')}<div class="av-g">${saldarHTML(t)}${OFFS().pics?'':`<section class="av-s"><div class="av-sh"><h2>Recuerdos</h2></div><p>${n?`${n} ${n===1?'foto guardada':'fotos guardadas'}.`:'Reunid aquí las fotos del viaje para el álbum.'}</p><button type="button" class="av-l" data-view="fot">${n?'Ver las fotos y el álbum':'Subir fotos'}</button></section>`}</div>${rutaHTML(t)}`}
 /* ---------- La nota de la noche ----------
@@ -1972,7 +2002,7 @@ function despega(t){if(momento(t)!=='durante'||localStorage.getItem('wf-to-'+t.i
 
 /* ---------- Más ---------- */
 function masHTML(t){const O=OFFS(),A=ADM(),f=(a,b,c)=>`<li><button type="button" ${a}><span><b>${b}</b>${c?`<small>${c}</small>`:''}</span>${CHEV}</button></li>`,g=(h,L)=>{const x=L.filter(Boolean).join('');return x?`<section class="av-s"><h2>${h}</h2><ul class="ma">${x}</ul></section>`:''};
- return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),!O.docs&&f('data-view="doc"','Documentos','Pasaportes, billetes y seguros, cifrados'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
+ return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),!O.docs&&f('data-view="doc"','Documentos','Pasaportes, billetes y seguros, cifrados'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
  ${g('Compartir y llevar',[A&&f('data-share','Enlace para la familia','Solo lectura, sin reservas ni notas'),f('data-pdf','Descargar PDF','El dosier del viaje'),f('data-ics','Sincronizar con Calendario','Vuelos, hoteles y planes')])}
  ${g('Ajustes',[A&&f('data-portada','Editar portada','Foto, encuadre y personajes'),A&&f('data-mtrip','Datos del viaje','Destino, fechas y consejos'),f('data-ajv','Ajustes del viaje','Permisos, quién viaja y secciones')])}</div></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ajv]'))setOpen('viaje')});
@@ -2015,7 +2045,7 @@ function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  const ed=$('#wfEdit');if(ed)document.body.append(ed);
  vh.dataset.v=VIEW;vh.innerHTML=`${v[4]?`<button type="button" class="av-l vh-b" data-view="mas">Más</button>`:`<span class="vh-k" data-noi18n>${esc(t.name||'Viaje')} · ${esc(fechas(t))}</span>`}<h2>${esc(v[1])}</h2>`;
  [...app.children].forEach(el=>{if(el===vh){el.hidden=VIEW==='ahora';return}if(el.classList.contains('hero')||el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id);const h=el.querySelector(':scope>.wrap>.sh h2,:scope>.wrap>h2');if(h)h.classList.toggle('wf-dup',h.textContent.trim()===v[1])});
- if(VIEW==='ahora'){$('#ahora')._h='';nowPaint();despega(t)}
+ if(VIEW==='ahora'){$('#ahora')._h='';nowPaint();despega(t);if(momento(t)==='antes'&&!LSB)listoMira(t)}
  if(VIEW==='mas')$('#mas').innerHTML=masHTML(t);
  if(VIEW==='plan'){const c=$('#cal'),w=$('#wx');if(c&&w)c.after(w);if(!DAYSEL||!days(t).includes(DAYSEL))DAYSEL=pickDay(t);document.querySelectorAll('#cal .day').forEach(d=>d.hidden=d.id!=='d'+DAYSEL);document.querySelectorAll('#cal .wd').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go==='d'+DAYSEL)));
   const wk=$('#cal .week'),on=wk&&wk.querySelector('[aria-current=true]');if(on)wk.scrollLeft=on.offsetLeft-wk.offsetLeft-wk.clientWidth/2+on.offsetWidth/2;wxVacio()}
@@ -2280,8 +2310,8 @@ render();
  /* App instalable: datos en data/trips.json; lo que se toca en el móvil se guarda en este dispositivo */
  const LK=FOLDER+'.local.v1';
  downloads=WFDL;
- try{W=await import('../shared/wayfold.js?v=71')}catch(e){status('No se pudo cargar Wayfold.');return}
- try{IC=await import('../shared/cover.js?v=71')}catch(e){}
+ try{W=await import('../shared/wayfold.js?v=72')}catch(e){status('No se pudo cargar Wayfold.');return}
+ try{IC=await import('../shared/cover.js?v=72')}catch(e){}
  if(!W.ready){status('Wayfold aún no está conectado a su base de datos.');return}
  if(!await W.session()){location.href='../?next='+encodeURIComponent(location.pathname+location.search);return}
  if(!FID){location.href='../';return}
@@ -2311,7 +2341,7 @@ function askLogin(L,msg){return new Promise(done=>{
   catch(err){$('#wfMsg').textContent=err.code==='bad-password'?'La contraseña no es correcta.':(err.message||String(err));b.disabled=false;b.textContent='Entrar'}})})}
 async function openVault(){
  if(!(window.crypto&&crypto.subtle))throw new Error('Este navegador no puede abrir carpetas cifradas.');
- const L=await import('../shared/wf-lock.js?v=71');
+ const L=await import('../shared/wf-lock.js?v=72');
  const r=await fetch('data/vault.json',{cache:'no-cache'});if(!r.ok)throw new Error('No se pudo cargar la carpeta. Ábrela una vez con conexión.');
  const v=await r.json();
  let s=await L.session(),o=null,msg='';
