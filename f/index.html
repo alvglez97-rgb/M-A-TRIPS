@@ -831,6 +831,13 @@ body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-wi
 .av-du :is(button,a):focus-visible,.av-now :is(button,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .av-du .av-side>.av-q{margin:0}
 .av-du .av-side>.av-s:empty{display:none}
+/* A visible translation action, using the existing Wayfold Travel palette. */
+.av-tr .wf-translate{margin:0;gap:8px}
+.av-tr .wf-translate .nlab{margin:0;font-size:18px!important}
+.av-tr .wf-translate .nrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:2px 0}
+.av-tr .wf-translate .wf-tr-link{background:var(--cta);color:#fff;min-height:44px;justify-content:center;text-align:center;line-height:1.35;padding:9px 13px;font-size:14px;overflow-wrap:anywhere}
+.av-tr .wf-translate .wf-tr-back{background:var(--v1);color:var(--v1t)}
+.av-tr .wf-translate .nsub{font-size:13px;line-height:1.4;color:var(--mute);opacity:1}
 @media(min-width:740px){
  .av.durante .av-du{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
  .av-du>.av-main,.av-du>.av-side{gap:16px}
@@ -1807,7 +1814,12 @@ function stopsOf(t,d){return ((t.dayPlaces||{})[d]||[]).map(([k,id])=>{const o=(
 function stopsHTML(t,hd,inTrip){const L=stopsOf(t,hd);const go=o=>{const u=typeof mapsFor==='function'?mapsFor(t,o):'';return u?`<a class="nbtn" href="${esc(u)}" target="_blank" rel="noopener">Cómo llegar ›</a>`:''};
  return `<div class="nstops"><span class="nlab">${inTrip?'Hoy vamos a':'El primer día vamos a'}</span>${L.map(({k,o})=>`<div class="nstop"><b>${k==='restaurants'?'🍽️':k==='hotels'?'🏨':'📍'} ${esc(o.name)}</b><div class="nrow">${go(o)}<button type="button" class="nbtn" data-dest="${k}|${esc(o.id)}">Enseñar destino</button>${ADM()?`<button type="button" class="nbtn nx" data-dpx="${k}|${esc(o.id)}" aria-label="Quitar">×</button>`:''}</div></div>`).join('')}${ADM()?`<button type="button" class="nbtn nadd" data-dpadd="${hd}">+ ${L.length?'Otro sitio':'Elegir los sitios de hoy'}</button>`:L.length?'':'<p class="meta">Todavía no hay sitios elegidos.</p>'}</div>`}
 /* Sin traductor propio: enviaba lo escrito a un servicio externo. El enlace abre Google Translate con los idiomas puestos y sin ningún texto. */
-function trHTML(t){const L=natOf(t);if(!L||L[0]==='es')return '';return `<div class="ntr"><span class="nlab">Traducir · español → ${esc(L[2])}</span><div class="nrow"><a class="nbtn" href="https://translate.google.com/?sl=es&tl=${L[0]==='zh'?'zh-CN':L[0]}&op=translate" target="_blank" rel="noopener">Abrir Google Translate ›</a></div><p class="nsub">Se abre fuera de Wayfold. Lo que escribas allí lo recibe Google.</p></div>`}
+function trHTML(t){
+ const L=natOf(t),lang=L&&L[0]!=='es'?(L[0]==='zh'?'zh-CN':L[0]):'',url=(from,to)=>'https://translate.google.com/?sl='+encodeURIComponent(from)+'&tl='+encodeURIComponent(to)+'&op=translate';
+ const link=(id,from,to,label,secondary=false)=>`<a id="${id}" class="nbtn wf-tr-link${secondary?' wf-tr-back':''}" href="${esc(url(from,to))}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+ const labels=lang?` ${link('nowTranslateOut','es',lang,tx('Traducir al '+L[2],'Translate from Spanish'))}${link('nowTranslateBack',lang,'es',tx('Traducir al español','Translate into Spanish'),true)}`:link('nowTranslateOpen','auto','es',tx('Abrir traductor','Open translator'));
+ return `<section class="ntr wf-translate" aria-labelledby="nowTranslateTitle"><h2 id="nowTranslateTitle" class="nlab">${tx('Traductor','Translator')}</h2><div class="nrow">${labels}</div><p class="nsub">${tx('Se abre Google Translate en otra pestaña. Escribe o utiliza la voz allí; Wayfold no envía texto de tu viaje.','Google Translate opens in another tab. Type or use voice there; Wayfold does not send your trip text.')}</p></section>`
+}
 let dpD=null;
 function dpOpen(d){const t=T();if(!t)return;const cur=new Set(((t.dayPlaces||{})[d]||[]).map(x=>x.join('|')));const all=[...(t.places||[]).filter(p=>!isAirport(p)).map(o=>['places',o]),...(t.restaurants||[]).map(o=>['restaurants',o]),...(t.hotels||[]).map(o=>['hotels',o])];
  const h=`<h3>Sitios del ${esc(fmt(d))}</h3><p class="meta">Marca a dónde vais ese día. Saldrán en «Ahora» con el botón para el taxista.</p><div class="dp-l">${all.map(([k,o])=>`<label class="wfs-sw"><input type="checkbox" data-dp="${k}|${esc(o.id)}" data-day="${d}"${cur.has(k+'|'+o.id)?' checked':''}><span><b>${k==='restaurants'?'🍽️':k==='hotels'?'🏨':'📍'} ${esc(o.name)}</b>${o.city?`<small>${esc(o.city)}</small>`:''}</span></label>`).join('')||'<p class="meta">Añade antes lugares o restaurantes al viaje.</p>'}</div><div class="first-b" style="margin-top:14px"><button type="button" class="btn" data-dclose>Hecho</button></div>`;
