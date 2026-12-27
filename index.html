@@ -190,6 +190,12 @@ dialog#dlg::backdrop{background:#15202280}
 .invs li{display:flex;align-items:center;justify-content:space-between;gap:12px;color:var(--mute);font-size:14px;padding:6px 0}
 .code{font:700 20px/1.5 ui-monospace,Menlo,monospace;letter-spacing:.05em;border:1px solid var(--campo);border-radius:6px;padding:16px;text-align:center;user-select:all;-webkit-user-select:all;word-break:break-all}
 body:not(.tr) .ioshint,body.solo .ioshint{display:none}.ioshint{display:flex;gap:8px;align-items:flex-start;background:var(--tinta);color:#fff;border-radius:6px;padding:14px 8px 14px 16px;width:min(560px,100% - 32px);margin:32px auto 0}.ioshint p{margin:0;font-size:14px;flex:1}.ioshint .ibt{margin:-6px 0}.ioshint .ibt:hover{background:#fff2}
+/* Wayfold Travel · Vista de carpetas. El acceso existente sigue siendo un único enlace. */
+.px .px-action{justify-self:start;display:inline-flex;align-items:center;gap:10px;margin-top:12px;padding:10px 16px;background:#fff;color:#0B4A4F;border-radius:999px;font-weight:700;font-size:14px;min-height:44px}
+.px .px-action .ico{width:17px;height:17px;flex:none}
+.px:focus-visible{outline:3px solid #0B4A4F;outline-offset:4px}
+.px-t{gap:2px;max-width:100%}
+@media(min-width:700px){.px{min-height:288px}.prox.esp{min-height:364px}}
 </style>
 </head>
 <body>
@@ -295,7 +301,7 @@ async function cargarViajes(){const k=LIST.map(f=>f.id).join();if(TRIPS&&TRIPSK=
 async function proximoPaint(tk){const box=$('#prox');if(!box)return;box.classList.toggle('esp',HAYV);const{L}=await cargarViajes();if(tk!==PAINT||!box.isConnected)return;
  const n=new Date(),hoy=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`,x=L.filter(x=>x.t.start&&(x.t.end||x.t.start)>=hoy).sort((a,b)=>a.t.start.localeCompare(b.t.start))[0];
  if(!x){HAYV=false;box.remove();return}HAYV=true;const[y,m,d]=x.t.start.split('-').map(Number),fal=Math.round((new Date(y,m-1,d)-new Date(n.getFullYear(),n.getMonth(),n.getDate()))/864e5),h=(x.t.hotels||[]).find(h=>(h.imgs||[]).length||h.img),im=x.t.cover||(h&&((h.imgs||[])[0]||{id:h.img}).id),fc=x.t.cover&&x.t.coverFoc;
- box.classList.remove('esp');box.innerHTML=`<a class="px" href="f/?c=${esc(x.f.id)}#${encodeURIComponent(x.id)}" style="background-color:${COVERS[coverKey(x.f)].deep}"><svg class="px-f" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M520 0H1200V300Z" fill="#fff" opacity=".16"/><path d="M1200 300L520 0 0 420V520H380Z" opacity=".12"/><path d="M1200 300V520H380Z" opacity=".34"/><path d="M520 0L1200 300 380 520" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/></svg><span class="px-c">${fal>1?`En ${fal} días`:fal===1?'Mañana':'En marcha'}</span><span class="px-t"><small data-noi18n>${esc(x.f.name)}</small><b data-noi18n>${esc(x.t.name||T('Viaje'))}</b><small data-noi18n>${esc(dstr(x.t))}</small></span></a><h2>Carpetas</h2>`;
+ box.classList.remove('esp');box.innerHTML=`<a class="px" href="f/?c=${esc(x.f.id)}#${encodeURIComponent(x.id)}" style="background-color:${COVERS[coverKey(x.f)].deep}"><svg class="px-f" viewBox="0 0 1200 520" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><path d="M520 0H1200V300Z" fill="#fff" opacity=".16"/><path d="M1200 300L520 0 0 420V520H380Z" opacity=".12"/><path d="M1200 300V520H380Z" opacity=".34"/><path d="M520 0L1200 300 380 520" fill="none" stroke="#fff" stroke-opacity=".28" stroke-width="1.5"/></svg><span class="px-c">${fal>1?`En ${fal} días`:fal===1?'Mañana':'En marcha'}</span><span class="px-t"><small data-noi18n>${esc(x.f.name)}</small><b data-noi18n>${esc(x.t.name||T('Viaje'))}</b><small data-noi18n>${esc(dstr(x.t))}</small><span class="px-action">${T('Abrir viaje')}${I(ICO.ar)}</span></span></a><h2>Carpetas</h2>`;
  if(im){const u=await photoURL(x.f.id,im),a=box.querySelector('.px');if(u&&a){a.insertAdjacentHTML('afterbegin',`<img src="${u}" alt="" style="object-position:${fc?+fc.x:50}% ${fc?+fc.y:50}%">`)}}}
 /* Las fotos de portada van cifradas: se descifran aquí y sustituyen a la textura */
 const PHOTOS=new Map();
