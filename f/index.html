@@ -797,6 +797,70 @@ body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-wi
 .gu-l{list-style:none;margin:0;padding:0}.gu-l li{padding:14px 0;border-top:1px solid var(--line);overflow-wrap:anywhere}.gu-l li:first-child{border-top:0}.gu-l p{margin:3px 0 0;line-height:1.5}
 .gu-l .gu-p{margin-top:8px;padding:10px 12px;border-radius:10px;background:var(--a1);color:#4a2110}.gu-p span{display:block;font-size:13px;font-weight:700;color:var(--a1t)}.gu-p small a,.gu-p small{color:#6b4330}
 .gu-m{display:flex;flex-wrap:wrap;gap:0 18px}.wfs-f textarea{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:10px 12px;border:1px solid #76736C;border-radius:6px;background:#fff;color:inherit}
+/* Wayfold · Sprint 01 — Ahora: prioridad, contexto horario y diseño adaptable */
+.av.durante .av-now{gap:14px 20px;align-items:center;padding:18px 20px}
+.av-now>div:first-child{min-width:0}
+.av-now h1{font-size:clamp(23px,3vw,32px);overflow-wrap:anywhere}
+.av-clockset{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:center;max-width:100%}
+.av-clockset .av-clk{display:grid;gap:3px;align-items:start;min-width:0}
+.av-clockset .av-clk b{font-size:clamp(32px,4.2vw,48px)}
+.av-clockset .av-clk small{font-size:13px;line-height:1.35;opacity:.95}
+.av-clockset .av-clk+.av-clk{border-left:1px solid #ffffff65;padding-left:22px}
+.av-du>.av-main,.av-du>.av-side{display:grid;gap:14px;min-width:0;align-content:start}
+.av-du .av-nx{min-height:220px}
+.av-du .av-nx .av-t{padding:60px 18px 18px}
+.av-du .av-nx .av-chip{font-size:13px;left:18px;top:15px;max-width:calc(100% - 112px)}
+.av-du .av-nx h2{font-size:clamp(23px,3.2vw,30px)!important;line-height:1.15!important;max-width:100%}
+.av-du .av-nx .av-k{font-size:13px;color:#fff;font-weight:600;letter-spacing:.02em}
+.av-du .av-nx .av-d{font-size:15px;line-height:1.45;overflow-wrap:anywhere}
+.av-du .av-bt{gap:7px 10px;margin-top:12px}
+.av-du .av-nx .av-l{font-weight:700}
+.av-fly{border:1px solid var(--line);display:grid;gap:9px}
+.av-fly .av-fly-top{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.av-fly .av-fly-top .icv{color:var(--cta);width:24px;height:24px;flex:none}
+.av-fly .av-k{color:var(--mute)}
+.av-fly .av-route{font-size:clamp(24px,4vw,36px);font-weight:700;letter-spacing:-.03em;line-height:1.15;overflow-wrap:anywhere}
+.av-fly .av-arr{display:grid;gap:3px;line-height:1.4}
+.av-fly .av-arr b{font-size:17px}
+.av-fly .av-l{justify-self:start;margin-bottom:-5px}
+.av-du .av-q button{min-height:64px;padding:10px 6px}
+.av-du .av-q .icv{width:24px;height:24px}
+.av-du .av-s,.av-du .av-ho{min-width:0}
+.av-du .av-hoy b,.av-du .av-hoy small{overflow-wrap:anywhere}
+.av-du .av-sh{flex-wrap:wrap;gap:2px 12px}
+.av-du :is(button,a):focus-visible,.av-now :is(button,a):focus-visible{outline:2px solid currentColor;outline-offset:3px}
+.av-du .av-side>.av-q{margin:0}
+.av-du .av-side>.av-s:empty{display:none}
+/* A visible translation action, using the existing Wayfold Travel palette. */
+.av-tr .wf-translate{margin:0;gap:8px}
+.av-tr .wf-translate .nlab{margin:0;font-size:18px!important}
+.av-tr .wf-translate .nrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:2px 0}
+.av-tr .wf-translate .wf-tr-link{background:var(--cta);color:#fff;min-height:44px;justify-content:center;text-align:center;line-height:1.35;padding:9px 13px;font-size:14px;overflow-wrap:anywhere}
+.av-tr .wf-translate .wf-tr-back{background:var(--v1);color:var(--v1t)}
+.av-tr .wf-translate .nsub{font-size:13px;line-height:1.4;color:var(--mute);opacity:1}
+@media(min-width:740px){
+ .av.durante .av-du{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;align-items:start}
+ .av-du>.av-main,.av-du>.av-side{gap:16px}
+ .av-du .av-nx{min-height:240px}
+ .av-du .av-nx .av-t{padding:65px 24px 23px}
+ .av-du .av-nx .av-chip{left:24px;top:18px}
+ .av-du .av-practical{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:739px){
+ .av-du>.av-main,.av-du>.av-side{display:contents}
+ .av-du>.av-side>*{order:1}
+ .av-du .av-practical{order:2}
+}
+@media(max-width:420px){
+ .av.durante .av-now{padding:16px}
+ .av-clockset:has(.av-clk+.av-clk){width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .av-clockset .av-clk small{overflow-wrap:anywhere}
+ .av-clockset{gap:10px 16px}
+ .av-clockset .av-clk+.av-clk{padding-left:16px}
+ .av-du .av-nx .av-t{padding-left:16px;padding-right:16px}
+ .av-du .av-nx .mst{width:56px;height:68px}
+ .av-du .av-q button{font-size:13px;min-height:60px}
+}
 </style>
 </head>
 <body>
@@ -1750,7 +1814,12 @@ function stopsOf(t,d){return ((t.dayPlaces||{})[d]||[]).map(([k,id])=>{const o=(
 function stopsHTML(t,hd,inTrip){const L=stopsOf(t,hd);const go=o=>{const u=typeof mapsFor==='function'?mapsFor(t,o):'';return u?`<a class="nbtn" href="${esc(u)}" target="_blank" rel="noopener">Cómo llegar ›</a>`:''};
  return `<div class="nstops"><span class="nlab">${inTrip?'Hoy vamos a':'El primer día vamos a'}</span>${L.map(({k,o})=>`<div class="nstop"><b>${k==='restaurants'?'🍽️':k==='hotels'?'🏨':'📍'} ${esc(o.name)}</b><div class="nrow">${go(o)}<button type="button" class="nbtn" data-dest="${k}|${esc(o.id)}">Enseñar destino</button>${ADM()?`<button type="button" class="nbtn nx" data-dpx="${k}|${esc(o.id)}" aria-label="Quitar">×</button>`:''}</div></div>`).join('')}${ADM()?`<button type="button" class="nbtn nadd" data-dpadd="${hd}">+ ${L.length?'Otro sitio':'Elegir los sitios de hoy'}</button>`:L.length?'':'<p class="meta">Todavía no hay sitios elegidos.</p>'}</div>`}
 /* Sin traductor propio: enviaba lo escrito a un servicio externo. El enlace abre Google Translate con los idiomas puestos y sin ningún texto. */
-function trHTML(t){const L=natOf(t);if(!L||L[0]==='es')return '';return `<div class="ntr"><span class="nlab">Traducir · español → ${esc(L[2])}</span><div class="nrow"><a class="nbtn" href="https://translate.google.com/?sl=es&tl=${L[0]==='zh'?'zh-CN':L[0]}&op=translate" target="_blank" rel="noopener">Abrir Google Translate ›</a></div><p class="nsub">Se abre fuera de Wayfold. Lo que escribas allí lo recibe Google.</p></div>`}
+function trHTML(t){
+ const L=natOf(t),lang=L&&L[0]!=='es'?(L[0]==='zh'?'zh-CN':L[0]):'',url=(from,to)=>'https://translate.google.com/?sl='+encodeURIComponent(from)+'&tl='+encodeURIComponent(to)+'&op=translate';
+ const link=(id,from,to,label,secondary=false)=>`<a id="${id}" class="nbtn wf-tr-link${secondary?' wf-tr-back':''}" href="${esc(url(from,to))}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+ const labels=lang?` ${link('nowTranslateOut','es',lang,tx('Traducir al '+L[2],'Translate from Spanish'))}${link('nowTranslateBack',lang,'es',tx('Traducir al español','Translate into Spanish'),true)}`:link('nowTranslateOpen','auto','es',tx('Abrir traductor','Open translator'));
+ return `<section class="ntr wf-translate" aria-labelledby="nowTranslateTitle"><h2 id="nowTranslateTitle" class="nlab">${tx('Traductor','Translator')}</h2><div class="nrow">${labels}</div><p class="nsub">${tx('Se abre Google Translate en otra pestaña. Escribe o utiliza la voz allí; Wayfold no envía texto de tu viaje.','Google Translate opens in another tab. Type or use voice there; Wayfold does not send your trip text.')}</p></section>`
+}
 let dpD=null;
 function dpOpen(d){const t=T();if(!t)return;const cur=new Set(((t.dayPlaces||{})[d]||[]).map(x=>x.join('|')));const all=[...(t.places||[]).filter(p=>!isAirport(p)).map(o=>['places',o]),...(t.restaurants||[]).map(o=>['restaurants',o]),...(t.hotels||[]).map(o=>['hotels',o])];
  const h=`<h3>Sitios del ${esc(fmt(d))}</h3><p class="meta">Marca a dónde vais ese día. Saldrán en «Ahora» con el botón para el taxista.</p><div class="dp-l">${all.map(([k,o])=>`<label class="wfs-sw"><input type="checkbox" data-dp="${k}|${esc(o.id)}" data-day="${d}"${cur.has(k+'|'+o.id)?' checked':''}><span><b>${k==='restaurants'?'🍽️':k==='hotels'?'🏨':'📍'} ${esc(o.name)}</b>${o.city?`<small>${esc(o.city)}</small>`:''}</span></label>`).join('')||'<p class="meta">Añade antes lugares o restaurantes al viaje.</p>'}</div><div class="first-b" style="margin-top:14px"><button type="button" class="btn" data-dclose>Hecho</button></div>`;
@@ -1799,16 +1868,25 @@ const vuelos=t=>(t.flights||[]).map(f=>{if(!f.date||!f.dep||f.arr)return f;const
 function ultimaIda(t){if(!t.start)return null;const h=(t.hotels||[]).map(x=>x.checkin).filter(Boolean).sort()[0]||t.start,max=masDias(t.start,2),lim=h<t.start?t.start:h>max?max:h,V=vuelos(t).filter(f=>f.date&&f.arr&&f.date<=max).sort((a,b)=>(a.date+(a.dep||'')).localeCompare(b.date+(b.dep||'')));
  return V.filter(f=>f.date<=lim).pop()||V[0]||null}
 /* La zona en la que está escrita cada hora: hasta aterrizar, la de casa; luego, la del destino. null si no se sabe */
-function offDe(t,d,h){const u=ultimaIda(t);if(u&&d+(h||'12:00')<llegaEl(u)+u.arr){const f=(t.flights||[]).filter(f=>f.date&&f.dep).sort((a,b)=>(a.date+a.dep).localeCompare(b.date+b.dep))[0],o=f&&aeroOff(f.from,d);return o??-pd(d).getTimezoneOffset()/60}return tripOff(t)}
+function offDe(t,d,h){const u=ultimaIda(t);if(u&&d+String(h||'12:00').padStart(5,'0')<llegaEl(u)+horaL(u).padStart(5,'0')){const f=(t.flights||[]).filter(f=>f.date&&f.dep).sort((a,b)=>(a.date+a.dep).localeCompare(b.date+b.dep))[0],o=f&&aeroOff(f.from,d);return o??null}return tripOff(t)}
 const saleMs=f=>{const o=f.date&&f.dep?aeroOff(f.from,f.date):null;return o===null?null:enUTC(f.date,f.dep,o)};
 const llegaMs=(t,f)=>{if(!f.date||!f.arr)return null;const d=llegaEl(f),o=aeroOff(f.to,d)??tripOff(t);return o===null?null:enUTC(d,f.arr,o)};
 const volando=t=>{const n=Date.now();return vuelos(t).find(f=>{const a=saleMs(f),b=llegaMs(t,f);return a!==null&&b!==null&&a<=n&&n<b})||null};
 /* Milisegundos que faltan de verdad para algo con hora, o null si no se puede saber */
 function faltaMs(t,k,o,d){const h=k==='flights'?o.dep:o.time;if(!d||!h)return null;if(k==='flights'){const m=saleMs(o);return m===null?null:m-Date.now()}const z=offDe(t,d,h);return z===null?null:enUTC(d,h,z)-Date.now()}
 /* La hora que marca el reloj donde estáis: el aeropuerto del último vuelo aterrizado o el destino */
-function tripNow(t){const n=new Date(),u=ultimaIda(t),lu=u&&llegaMs(t,u);if(lu?n.getTime()<lu:t.start&&iso(n)<t.start)return n;
- const f=vuelos(t).map(f=>({f,m:llegaMs(t,f)})).filter(x=>x.m!==null&&x.m<=n.getTime()).sort((a,b)=>a.m-b.m).pop(),off=(f?aeroOff(f.f.to,llegaEl(f.f)):null)??tripOff(t);if(off===null)return n;
- const x=new Date(n.getTime()+off*36e5);return new Date(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate(),x.getUTCHours(),x.getUTCMinutes(),x.getUTCSeconds())}
+/* The itinerary is the reference, not a live aircraft/location feed. Keep departure-day context in flight. */
+function wfWallDate(n,off){const x=new Date(n.getTime()+off*36e5);return new Date(x.getUTCFullYear(),x.getUTCMonth(),x.getUTCDate(),x.getUTCHours(),x.getUTCMinutes(),x.getUTCSeconds())}
+function wfTripClock(t,n=new Date()){
+  const V=vuelos(t),ms=n.getTime(),f=V.find(f=>{const a=saleMs(f),b=llegaMs(t,f);return a!==null&&b!==null&&a<=ms&&ms<b});
+  if(f){const o=aeroOff(f.from,f.date);if(o!==null)return {date:wfWallDate(n,o),kind:'departure',code:f.from,flight:f}}
+  const u=ultimaIda(t),lu=u&&llegaMs(t,u),last=V.map(f=>({f,m:llegaMs(t,f)})).filter(x=>x.m!==null&&x.m<=ms).sort((a,b)=>a.m-b.m).pop();
+  if(!last&&(lu!=null?ms<lu:t.start&&iso(n)<t.start))return {date:n,kind:'device'};
+  const a=last?aeroOff(last.f.to,llegaEl(last.f)):null,off=a??tripOff(t);
+  if(off===null)return {date:n,kind:'device'};
+  return {date:wfWallDate(n,off),kind:a!==null?'arrival':'destination',code:a!==null?last.f.to:''}
+}
+function tripNow(t){return wfTripClock(t).date}
 const todayT=t=>{const n=tripNow(t);return new Date(n.getFullYear(),n.getMonth(),n.getDate())};
 const enCasa=t=>{const n=tripNow(t);return Math.abs(n-new Date())<6e4};
 const momento=t=>{const td=iso(todayT(t));return !t.start||td<t.start?'antes':td>(t.end||t.start)&&!volando(t)?'despues':'durante'};
@@ -2052,31 +2130,46 @@ function notaTiempo(t,d,vuela){const e=vuela?' en destino':'';const w=wxOf(t,d);
 function notaHTML(t,d,H){const td=iso(todayT(t)),dia=d===td?'Hoy':d===masDias(td,1)?'Mañana':'El primer día',yo=ME?(PPL().find(p=>p.k===ME.uid)||ME).name:'',L=dayItems(t,d).map(o=>({d,o})),p=L.filter(x=>x.o.time).sort((a,b)=>a.o.time.localeCompare(b.o.time))[0],h=p?p.o.time.padStart(5,'0'):'';
  let im=null;for(const x of L)if(im=fichaFoto(t,x.o.k,x.o.o))break;if(!im&&IMG(t.cover))im={u:IMG(t.cover)};
  const vuela=p&&p.o.k==='flights',tit=!L.length?'sin planes':vuela?'toca volar':!h||h>='09:30'?'sin prisa':h<'08:00'?'toca madrugar':'desde las '+horaC(h),now=tripNow(t);
- return `<section class="av-no"><div class="av-nof">${im?`<img src="${esc(im.u)}" alt="">`:foldSVG(d)}<p><span data-noi18n>${esc(t.name)}</span>${H==='h1'?`<span data-noi18n>${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</span>`:`<span data-noi18n>${esc(corta(d))}</span>`}</p>${im&&im.by?`<small class="wcr">${esc(im.by)}</small>`:''}</div><div class="av-not"><p class="av-noh">${H==='h1'?`Buenas noches${yo?`, <span data-noi18n>${esc(yo)}</span>`:''}`:'Nota de la noche'}</p><${H} tabindex="-1">${dia}, ${tit}.</${H}>
+ return `<section class="av-no"><div class="av-nof">${im?`<img src="${esc(im.u)}" alt="">`:foldSVG(d)}<p><span data-noi18n>${esc(t.name)}</span>${H==='h1'?`<span data-noi18n>${wfClockText(now)} · ${esc(wfClockLabel(wfTripClock(t)))}</span>`:`<span data-noi18n>${esc(corta(d))}</span>`}</p>${im&&im.by?`<small class="wcr">${esc(im.by)}</small>`:''}</div><div class="av-not"><p class="av-noh">${H==='h1'?`Buenas noches${yo?`, <span data-noi18n>${esc(yo)}</span>`:''}`:'Nota de la noche'}</p><${H} tabindex="-1">${dia}, ${tit}.</${H}>
  <p class="av-now2">${p?`<span>${vuela?'El vuelo sale':'Lo primero es'} a la${/^0?1:/.test(p.o.time)?'':'s'} ${esc(horaC(p.o.time))}.</span> `:L.length?'<span>No hay nada con hora fija.</span> ':'<span>El día es vuestro.</span> '}${notaTiempo(t,d,vuela)}</p>
  ${L.length?`<ol>${L.slice(0,5).map(x=>`<li><button type="button" data-ficha="${x.o.k}|${esc(x.o.o.id)}"><time>${esc(x.o.time?horaC(x.o.time):'—')}</time><span><b data-noi18n>${esc(x.o.title)}</b>${subDe(x)?`<small data-noi18n>${esc(subDe(x))}</small>`:''}${x.o.k==='restaurants'&&/^(reservado|confirmado)$/.test(x.o.st||'')?'<small>Reservado</small>':''}</span></button></li>`).join('')}</ol>${L.length>5?`<p class="av-nom">Y ${L.length-5} más</p>`:''}`:''}
  <button type="button" class="btn" data-verdia="${d}">${dia==='Mañana'?'Ver mañana':dia==='Hoy'?'Ver hoy':'Ver el primer día'}</button></div></section>`}
 function notaDia(t){const m=momento(t),td=iso(todayT(t));if(!t.start||m==='despues')return null;if(m==='antes')return t.start;const d=tripNow(t).getHours()<6?td:masDias(td,1);return d>(t.end||t.start)?null:d}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-nota]'))return;const t=T(),d=t&&notaDia(t);if(!d)return;wfDlg(`${notaHTML(t,d,'h3')}<button type="button" class="btn alt" style="margin-top:14px" data-dclose>Cerrar</button>`)});
 
-function duranteHTML(t){const ds=days(t),now=tripNow(t),td=iso(todayT(t)),di=ds.indexOf(td),A=todo(t),fl=volando(t),pasado=x=>!x.o.time&&x.d===td&&(/^Check-out/.test(x.o.title)?now.getHours()>=12:/^Check-in/.test(x.o.title)&&now.getHours()>=21),quedan=x=>{const m=x.o.time?faltaMs(t,x.o.k,x.o.o,x.d):null;return m??x.at-now},up=A.filter(x=>quedan(x)>=0&&!pasado(x)),nx=up[0],w=wxOf(t,td),s=wxSpot(t,td),wc=s&&WX['wx.'+s.lat+','+s.lng],cu=wc&&wc.cur&&!enCasa(t)?wc.cur:null;
+const wfClockLabel=c=>c.kind==='departure'?tx('Hora en origen','Time at origin')+(c.code?' · '+c.code:''):c.kind==='arrival'?tx('Hora local','Local time')+(c.code?' · '+c.code:''):c.kind==='destination'?tx('Hora del destino','Destination time'):tx('Hora del dispositivo','Device time');
+const wfClockText=d=>String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+function wfClocksHTML(t,fl){
+ const n=new Date(),c=wfTripClock(t,n),clock=(d,l)=>`<div class="av-clk"><b data-noi18n>${wfClockText(d)}</b><small data-noi18n>${esc(l)} · ${esc(corta(iso(d)))}</small></div>`;
+ const b=fl&&aeroOff(fl.to,llegaEl(fl));
+ return `<div class="av-clockset">${clock(c.date,wfClockLabel(c))}${b!=null&&c.kind==='departure'&&fl.to&&fl.to!==fl.from?clock(wfWallDate(n,b),tx('Hora en destino','Time at destination')+' · '+fl.to):''}</div>`
+}
+function wfFlightHTML(fl){
+ const a=fl.arr&&!fl.est? `<p class="av-arr"><span class="meta">${tx('Llegada prevista · hora del aeropuerto','Scheduled arrival · airport time')} ${esc(fl.to||'')}</span><b data-noi18n>${esc(horaL(fl))} · ${esc(corta(llegaEl(fl)))}</b></p>`:`<p class="meta">${tx('Hora de llegada sin confirmar en la reserva.','Arrival time unconfirmed in the booking.')}</p>`;
+ return `<section class="av-s av-fly"><div class="av-fly-top"><h2>${tx('En vuelo','In flight')}</h2>${icv('avion')}</div><p class="av-route" data-noi18n>${esc(fl.from||'—')} → ${esc(fl.to||'—')}</p><p class="av-k">${tx('Según el itinerario guardado, no es seguimiento en directo.','Based on the saved itinerary, not live tracking.')}</p>${a}<button type="button" class="av-l" data-ficha="flights|${esc(fl.id)}">${tx('Ver reserva','View booking')}</button></section>`
+}
+function wfNextTime(t,x){
+ const k=x.o.k,o=x.o.o,h=x.o.time;
+ const label=k==='flights'?tx('Salida','Departure')+(o.from?' · '+o.from:''):h&&offDe(t,x.d,h)!==null?tx('Hora local','Local time'):h?tx('Hora prevista','Planned time'):tx('Sin hora fija','No set time');
+ return [corta(x.d),h,label].filter(Boolean).join(' · ')
+}
+function duranteHTML(t){const ds=days(t),now=tripNow(t),td=iso(todayT(t)),di=ds.indexOf(td),A=todo(t),fl=volando(t),pasado=x=>!x.o.time&&x.d===td&&(/^Check-out/.test(x.o.title)?now.getHours()>=12:/^Check-in/.test(x.o.title)&&now.getHours()>=21),quedan=x=>{const m=x.o.time?faltaMs(t,x.o.k,x.o.o,x.d):null;return m??x.at-now},up=A.filter(x=>quedan(x)>=0&&!pasado(x)).sort((a,b)=>quedan(a)-quedan(b)),nx=up[0],w=fl?null:wxOf(t,td),s=wxSpot(t,td),wc=s&&WX['wx.'+s.lat+','+s.lng],cu=wc&&wc.cur&&!fl&&!enCasa(t)?wc.cur:null;
  const resto=up.filter(x=>x.d===td&&x!==nx);
  const h=sleep(t,td),c$=Object.keys((t.budget||{}).rates||{})[0],ph=t.phrases||[],fr=ph.length?ph[Math.floor(Date.now()/36e5)%ph.length]:null,hh=now.getHours(),yo=ME?(PPL().find(p=>p.k===ME.uid)||ME).name:'';
  const sub=subDe,nd=diaNota(t,now,td,up,quedan),hoyQ=nd&&nd!==td?up.filter(x=>x.d===td):resto;
  let nxt='<section class="av-s"><h2>Nada más planeado</h2><p class="meta">Disfrutad. Si os apetece algo, en Explorar están los sitios que guardasteis.</p><button type="button" class="btn alt" data-view="lug">Elegir un sitio</button></section>';
  if(!nx&&td>=(t.end||t.start))nxt=`<section class="av-s"><h2>Hoy termina el viaje</h2>${(t.flights||[]).some(f=>f.date>=(t.end||t.start))?'<p class="meta">Ya no queda nada en el plan. Buen regreso.</p>':'<p class="meta">No hay vuelo de vuelta guardado. Si volvéis en avión, añádelo en Reservas para tener aquí la hora.</p><button type="button" class="btn alt" data-view="res">Ir a Reservas</button>'}</section>`;
  if(nx){const k=nx.o.k,o=nx.o.o,im=fichaFoto(t,k,o),l=itemLink(t,nx.o),x=destino(t,k,o.id);
-  nxt=`<section class="av-nx${im?' foto':''}"><div class="av-bg">${im?`<img src="${esc(im.u)}" alt="">`:foldSVG(o.id)}</div>${im&&im.by?`<small class="wcr">${esc(im.by)}</small>`:''}<span class="av-chip">${(ms=>ms!==null&&ms<432e5?esc(durTxt(ms).replace(/^e/,'E').replace(/^a/,'A')):nx.d===td?'Hoy':nx.d===masDias(td,1)?'Mañana':esc(cuando(nx.d)))(faltaMs(t,k,o,nx.d))}</span>${mstNow(nx)}<div class="av-t"><p class="av-k">Lo siguiente</p><h2 data-noi18n>${esc(k==='flights'?`${o.from||''} → ${o.to||''}`:nx.o.title)}</h2><p class="av-d">${esc([nx.o.time,sub(nx)].filter(Boolean).join(' · '))}</p>${k==='restaurants'?pedirTop(o):''}<div class="av-bt">${l?`<a class="btn" href="${esc(l.u)}" target="_blank" rel="noopener">Cómo llegar</a>`:''}${x?`<button type="button" class="btn" data-dest="${k}|${esc(o.id)}">Enseñar destino</button>`:''}<button type="button" class="av-l" data-ficha="${k}|${esc(o.id)}">${k==='events'?'Ver detalles':'Ver reserva'}</button></div></div></section>`}
- if(fl)nxt=`<section class="av-s"><h2>En vuelo</h2><p data-noi18n><b>${esc(fl.from||'')} → ${esc(fl.to||'')}</b></p>${fl.est?'':`<p class="meta">${esc(llegaTxt(fl).replace(/^l/,'L'))}, hora de allí.</p>`}<button type="button" class="av-l" data-ficha="flights|${esc(fl.id)}">Ver reserva</button></section>`+(nx?nxt:'');
+  nxt=`<section class="av-nx${im?' foto':''}"><div class="av-bg">${im?`<img src="${esc(im.u)}" alt="">`:foldSVG(o.id)}</div>${im&&im.by?`<small class="wcr">${esc(im.by)}</small>`:''}<span class="av-chip">${(ms=>ms!==null&&ms<432e5?esc(durTxt(ms).replace(/^e/,'E').replace(/^a/,'A')):fl?esc(corta(nx.d)):nx.d===td?'Hoy':nx.d===masDias(td,1)?'Mañana':esc(cuando(nx.d)))(faltaMs(t,k,o,nx.d))}</span>${mstNow(nx)}<div class="av-t"><p class="av-k">Lo siguiente</p><h2 data-noi18n>${esc(k==='flights'?`${o.from||''} → ${o.to||''}`:nx.o.title)}</h2><p class="av-d">${esc([wfNextTime(t,nx),sub(nx)].filter(Boolean).join(' · '))}</p>${k==='restaurants'?pedirTop(o):''}<div class="av-bt">${l?`<a class="btn" href="${esc(l.u)}" target="_blank" rel="noopener">Cómo llegar</a>`:''}${x?`<button type="button" class="btn" data-dest="${k}|${esc(o.id)}">Enseñar destino</button>`:''}<button type="button" class="av-l" data-ficha="${k}|${esc(o.id)}">${k==='events'?'Ver detalles':'Ver reserva'}</button></div></div></section>`}
+ if(fl)nxt=wfFlightHTML(fl)+(nx?nxt:'');
  const dir=h&&(ll(h)||h.address||h.name);
  if(nd)nxt=notaHTML(t,nd,'h1');
- return `${nd?'':`<header class="av-now"><div><p class="av-k">Día ${di<0?ds.length:di+1} de ${ds.length} · <span data-noi18n>${esc(t.name)}</span></p><h1>${hh<6||hh>=21?'Buenas noches':hh<13?'Buenos días':'Buenas tardes'}${yo?`, <span data-noi18n>${esc(yo)}</span>`:''}</h1></div><div class="av-clk"><b>${String(hh).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}</b><small>${enCasa(t)?'':'hora local · '}${esc(DIA[now.getDay()].slice(0,3))} ${now.getDate()}</small></div>
+ const practical=`<div class="av-g av-he av-practical">${stopsHTML(t,td,true)}<div class="av-s av-tr">${trHTML(t)}${c$&&c$!=='EUR'?`<label class="nconv"><input type="number" inputmode="decimal" id="nowCv" placeholder="1000" aria-label="Importe en ${esc(c$)}"> ${esc(c$)} = <b id="nowCvO">–</b></label>`:''}${fr?`<div class="nfr"><span class="nlab">Frase del momento</span><b data-noi18n>${esc(fr[0])}</b><span>${esc(fr[1])}</span></div>`:''}</div></div>`;
+ return `${nd?'':`<header class="av-now"><div><p class="av-k">Día ${di<0?ds.length:di+1} de ${ds.length} · <span data-noi18n>${esc(t.name)}</span></p><h1>${hh<6||hh>=21?'Buenas noches':hh<13?'Buenos días':'Buenas tardes'}${yo?`, <span data-noi18n>${esc(yo)}</span>`:''}</h1></div>${wfClocksHTML(t,fl)}
  ${cu?`<p class="av-w">${wmo(cu.weather_code)[0]} ${deg(cu.temperature_2m)}<span>${w?`${deg(w.lo)} a ${deg(w.hi)}`:''}</span></p>`:w?`<p class="av-w">${wmo(w.c)[0]} ${deg(w.lo)} a ${deg(w.hi)}</p>`:''}</header>`}
- <div class="av-g av-du"><div>${nxt}${avisosHTML(t)}</div><div>
+ <div class="av-g av-du"><div class="av-main">${nxt}${avisosHTML(t)}${fl?'':practical}</div><div class="av-side">${atajos(t,'durante')}
  ${nd&&!(nd!==td&&hoyQ.length)?'':`<section class="av-s"><div class="av-sh"><h2>${resto.length&&!nd?'Después':'Hoy'}</h2><button type="button" class="av-l" data-verdia="${td}">Día completo</button></div>${hoyQ.length?`<ol class="av-hoy">${hoyQ.map(x=>`<li><button type="button" data-ficha="${x.o.k}|${esc(x.o.o.id)}"><time>${esc(x.o.time||'—')}</time><span><b data-noi18n>${esc(x.o.title)}</b>${sub(x)?`<small>${esc(sub(x))}</small>`:''}${x.o.k==='restaurants'?pedirTop(x.o.o):''}</span></button></li>`).join('')}</ol>`:`<p class="meta">${nx&&nx.d===td?'No hay nada más apuntado para hoy.':'No queda nada más para hoy.'}</p>`}</section>`}
- ${h?`<section class="av-ho"><div><p class="av-k">Esta noche</p><button type="button" class="av-hn" data-ficha="hotels|${esc(h.id)}" data-noi18n>${esc(h.name)}</button></div><div class="av-bt">${dir?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${enc(dir)}" target="_blank" rel="noopener">Volver al hotel</a>`:''}<button type="button" class="btn alt" data-dest="hotels|${esc(h.id)}">Enseñar destino</button></div></section>`:''}</div></div>
- ${atajos(t,'durante')}${vienenHTML(t,true)}
- <div class="av-g av-he">${stopsHTML(t,td,true)}<div class="av-s av-tr">${trHTML(t)}${c$&&c$!=='EUR'?`<label class="nconv"><input type="number" inputmode="decimal" id="nowCv" placeholder="1000" aria-label="Importe en ${esc(c$)}"> ${esc(c$)} = <b id="nowCvO">–</b></label>`:''}${fr?`<div class="nfr"><span class="nlab">Frase del momento</span><b data-noi18n>${esc(fr[0])}</b><span>${esc(fr[1])}</span></div>`:''}</div></div>`}
+ ${h?`<section class="av-ho"><div><p class="av-k">Esta noche</p><button type="button" class="av-hn" data-ficha="hotels|${esc(h.id)}" data-noi18n>${esc(h.name)}</button></div><div class="av-bt">${dir?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${enc(dir)}" target="_blank" rel="noopener">Volver al hotel</a>`:''}<button type="button" class="btn alt" data-dest="hotels|${esc(h.id)}">Enseñar destino</button></div></section>`:''}${vienenHTML(t,true)}${fl?practical:''}</div></div>`}
 const ahoraHTML=t=>{const m=momento(t);return `<div class="wrap av ${m}">${m==='durante'&&!OFFS().now?duranteHTML(t):m==='despues'?despuesHTML(t):antesHTML(t)}</div>`};
 function nowPaint(){const el=$('#ahora'),t=T();if(!el||!t||VIEW!=='ahora')return;const v=($('#nowCv')||{}).value,f=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:'';
  const h=ahoraHTML(t);if(el._h===h)return;el._h=h;el.innerHTML=h;if(v&&$('#nowCv')){$('#nowCv').value=v;nowCv()}if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true})}
