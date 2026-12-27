@@ -861,6 +861,58 @@ body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-wi
  .av-du .av-nx .mst{width:56px;height:68px}
  .av-du .av-q button{font-size:13px;min-height:60px}
 }
+/* Sprint 02: el petróleo se reserva para las superficies comunes; cada portada conserva su identidad de carpeta. */
+body.wfv .av-now,.nowov,.nav .nowb{background:var(--cta,#0B4A4F)}
+body.wfv .vbar button[aria-current=true]::before{background:var(--cta,#0B4A4F)}
+body.wfv .av-nx:not(.foto){background:var(--cta,#0B4A4F)}
+body.wfv .av-nx:not(.foto)>.av-bg{display:none}
+.wf-story-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.wf-story-entry>div{flex:1 1 200px;min-width:0}
+.wf-story-entry p{margin-top:5px}
+.wf-story-excerpt{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute)}
+.wf-story-access{border:1px solid #D4DBD8;background:var(--hoja);color:var(--cta);border-radius:12px;padding:12px 14px;min-height:44px;display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;text-align:left;font:inherit;font-weight:700;cursor:pointer}
+.wf-story-access>span:last-child{font-size:13px;font-weight:500;text-align:right}
+.wf-story{display:grid;gap:16px;max-width:1220px;margin:0 auto}
+.wf-story-cover{position:relative;isolation:isolate;overflow:hidden;border-radius:var(--r);background:var(--wfg,#10444B);color:#fff;min-height:clamp(220px,32vw,380px);display:flex;align-items:flex-end}
+.wf-story-cover-text{padding:clamp(20px,4vw,36px);max-width:100%;overflow-wrap:anywhere}
+.wf-story-cover h1{font-size:clamp(36px,6vw,68px)!important;color:#fff;line-height:1.04;margin:7px 0 10px;letter-spacing:-.03em}
+.wf-story-cover p{margin:0;color:#fff;font-size:15px}
+.wf-story-cover .wf-story-cover-k{font-size:12px;letter-spacing:.07em;font-weight:700}
+.wf-story-index{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(126px,100%),1fr));gap:7px;padding:4px 0}
+.wf-story-index button,.wf-story-filters button{font:inherit;font-size:14px;font-weight:700;min-height:44px;cursor:pointer;border:1px solid #D0D9D5;color:var(--cta);border-radius:9px;background:var(--hoja);padding:8px 10px;overflow-wrap:anywhere}
+.wf-story-index button:hover,.wf-story-filters button:hover{background:var(--v1)}
+.wf-story-layout{display:grid;gap:16px;align-items:start;min-width:0}
+.wf-story-panel{background:var(--hoja);border-radius:var(--r);padding:clamp(16px,2.4vw,26px);min-width:0;scroll-margin-top:90px;overflow-wrap:anywhere}
+.wf-story-panel-top{display:flex;gap:8px 16px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.wf-story-panel h2{font-size:25px!important;margin:0;color:var(--cta)}
+.wf-story-intro h3{font-size:24px;line-height:1.25;margin:14px 0 8px;letter-spacing:-.02em}
+.wf-story-prose{margin-top:12px;font-size:17px;line-height:1.7;color:var(--ink);white-space:pre-line}
+.wf-story-prose p{margin:0 0 1em}
+.wf-story-empty{margin:14px 0;color:var(--mute);font-size:15px;line-height:1.5}
+.wf-story-stages{margin:24px 0 10px;padding-top:16px;border-top:1px solid #D9DED9}
+.wf-story-stages h3{font-size:16px;margin:0 0 8px}
+.wf-story-stages ol{margin:0;padding:0;list-style:none;display:flex;flex-wrap:wrap;gap:8px}
+.wf-story-stages li{background:var(--v1);color:var(--v1t);border-radius:6px;padding:8px 12px;font-size:14px;font-weight:600}
+.wf-story-intro-actions{display:flex;align-items:center;flex-wrap:wrap;gap:6px 14px;margin-top:18px}
+.wf-story-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(118px,100%),1fr));gap:7px;margin:14px 0 20px}
+.wf-story-filters button[aria-pressed=true]{background:var(--cta);color:white;border-color:var(--cta)}
+.wf-story-filters small{font-size:12px;opacity:.85}
+.wf-story-day{margin:0 0 20px;min-width:0}
+.wf-story-day>h3{font:inherit;font-size:14px;font-weight:700;color:var(--mute);margin:0 0 3px;padding:0 0 6px;border-bottom:1px solid #D9DED9}
+.wf-story-day ul{list-style:none;margin:0;padding:0}
+.wf-story-day li+li{border-top:1px solid #E3E4DF}
+.wf-story-row{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;text-align:left;background:none;border:0;color:var(--ink);font:inherit;padding:12px 2px;min-height:64px;overflow-wrap:anywhere}
+button.wf-story-row{cursor:pointer}button.wf-story-row:hover{background:#EDF4F1}
+.wf-story-row>span:first-child{min-width:0;display:grid;gap:4px}
+.wf-story-row b{font-size:16px;line-height:1.34}
+.wf-story-row small{font-size:14px;color:var(--mute);line-height:1.4}
+.wf-story-kind{font-size:12px;font-weight:700;color:var(--cta)}
+.wf-story-status,.wf-story-change{font-size:12px!important;font-weight:600;color:var(--cta)!important}
+.wf-story-status{justify-self:start;background:var(--v1);border-radius:4px;padding:3px 7px;text-transform:capitalize}
+.wf-story-chevron{font-size:26px;color:var(--cta);flex:none}
+.wf-story :is(button,a):focus-visible,.wf-story-entry button:focus-visible,.wf-story-access:focus-visible{outline:2px solid var(--cta);outline-offset:3px}
+@media(min-width:950px){.wf-story-layout:has(.wf-story-intro){grid-template-columns:minmax(0,.9fr) minmax(0,1.3fr)}.wf-story-index{display:flex}.wf-story-index button{flex:1}}
+@media(max-width:420px){.wf-story-entry .btn{width:100%}.wf-story-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -1684,7 +1736,7 @@ const PEN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="c
 function applyMode(){if(FMETA.owner&&ME&&FMETA.ownerUid!==ME.uid&&W){FMETA.ownerUid=ME.uid;const{id:_i,owner:_o,...m}=FMETA;W.updateFolder(FID,m).catch(()=>{})}
  if(!$('#wfEdit')){document.body.insertAdjacentHTML('beforeend',`<button class="edsw" id="wfEdit" type="button" role="switch" aria-checked="false"><span class="edsw-l">Editar</span><span class="edsw-t"><i></i></span></button>`)}
  const b=$('#wfEdit');if(b){b.hidden=!ADM();b.setAttribute('aria-checked',String(EDITING()));b.classList.toggle('on',EDITING());b.title=EDITING()?'Modo editar encendido':'Modo editar apagado';b.setAttribute('aria-label',b.title)}
- const inTrip=!home&&!!$('#app>.hero')&&!$('#app .hist2,#app .first');if(b){if(!inTrip||VIEW==='ahora'||VIEW==='mas')b.hidden=true;const h=inTrip&&$('#vhead')||document.body;if(b.parentNode!==h)h.append(b)}
+ const inTrip=!home&&!!$('#app>.hero')&&!$('#app .hist2,#app .first');if(b){if(!inTrip||VIEW==='ahora'||VIEW==='mas'||VIEW==='viaje')b.hidden=true;const h=inTrip&&$('#vhead')||document.body;if(b.parentNode!==h)h.append(b)}
  document.body.classList.toggle('wf-ro',inTrip?!EDITING():!FADM());document.body.classList.toggle('wf-adm',ADM())}
 document.addEventListener('click',e=>{if(e.target.closest('#wfEdit')){setEdit(!EDITING());applyMode();toast(EDIT?'Ya puedes añadir y quitar cosas.':'Listo: solo consulta.');return}
  if(!document.body.classList.contains('wf-ro'))return;
@@ -2004,6 +2056,73 @@ document.addEventListener('click',e=>{const q=s=>e.target.closest(s);let b;
 },true);
 document.addEventListener('change',e=>{const c=e.target.closest('[data-pds]');if(c)PSEL[c.checked?'add':'delete'](c.dataset.pds)});
 
+/* ---------- Tu viaje: presentación editorial y resumen de los datos existentes ---------- */
+const wfStoryKinds=['all','flights','hotels','plans'];
+const wfStoryLabel=k=>({all:tx('Todo','All'),flights:tx('Vuelos','Flights'),hotels:tx('Alojamientos','Stays'),plans:tx('Planes','Plans')})[k];
+const wfStoryDate=d=>typeof d==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d)&&!isNaN(pd(d).getTime())&&iso(pd(d))===d?d:'';
+const wfStoryRange=t=>wfStoryDate(t.start)&&wfStoryDate(t.end)?fechas(t):wfStoryDate(t.start)?corta(t.start):wfStoryDate(t.end)?corta(t.end):tx('Fechas por definir','Dates to be planned');
+function wfStoryRows(t,O){
+ const rows=[],add=(k,o,date,time,title,parts)=>{
+  const d=wfStoryDate(date);
+  rows.push({k,id:o.id,date:d,time:String(time||''),title:String(title||''),detail:parts.filter(Boolean).join(' · '),status:o.status||'',changed:k==='flights'&&!!((o.depWas&&o.depWas!==o.dep)||(o.arrWas&&o.arrWas!==o.arr)),depWas:k==='flights'?o.depWas:'',arrWas:k==='flights'?o.arrWas:'',dep:k==='flights'?o.dep:'',arr:k==='flights'?o.arr:''});
+ };
+ if(!O.log)(t.flights||[]).forEach(f=>add('flights',f,f.date,f.dep,[f.from,f.to].filter(Boolean).join(' → ')||f.number||tx('Vuelo','Flight'),[f.airline,f.number&&f.number!==f.from&&f.number!==f.to&&!!(f.from||f.to)?f.number:'',f.dep?tx('Salida','Departure')+' '+f.dep:'',f.arr&&!f.est?tx('Llegada','Arrival')+' '+f.arr+((wfStoryDate(f.arrDate)&&f.arrDate!==f.date)?' · '+corta(f.arrDate):''):tx('Llegada sin confirmar','Arrival not confirmed')]));
+ if(!O.stay)(t.hotels||[]).forEach(h=>{const n=wfStoryDate(h.checkin)&&wfStoryDate(h.checkout)?nightsOf(h):0;add('hotels',h,h.checkin,'',h.name||tx('Alojamiento','Stay'),[h.city,wfStoryDate(h.checkin)?tx('Entrada','Check-in')+' '+corta(h.checkin):'',wfStoryDate(h.checkout)?tx('Salida','Check-out')+' '+corta(h.checkout):'',n>0?n+' '+tx(n===1?'noche':'noches',n===1?'night':'nights'):'',h.room,h.board])});
+ if(!O.cal)(t.events||[]).forEach(e=>add('events',e,e.date,e.time,e.title||tx('Actividad','Activity'),[e.place]));
+ if(!O.food)(t.restaurants||[]).filter(r=>r.date||['reservado','confirmado'].includes(r.status)).forEach(r=>add('restaurants',r,r.date,r.time,r.name||tx('Restaurante','Restaurant'),[r.city]));
+ return rows.sort((a,b)=>(a.date||'9999').localeCompare(b.date||'9999')||(a.time||'99').localeCompare(b.time||'99'));
+}
+const wfStoryGroup=r=>r.k==='events'||r.k==='restaurants'?'plans':r.k;
+const wfStorySelect=(rows,k)=>k==='all'?rows:rows.filter(r=>wfStoryGroup(r)===k);
+function wfStoryRowsHTML(rows,k){
+ const L=wfStorySelect(rows,k);
+ if(!L.length)return '<p class="wf-story-empty">'+tx('Todavía no hay elementos en este resumen.','There are no items in this overview yet.')+'</p>';
+ const groups=new Map();L.forEach(r=>{const key=r.date||'';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(r)});
+ const label=r=>({flights:tx('Vuelo','Flight'),hotels:tx('Alojamiento','Stay'),events:tx('Actividad','Activity'),restaurants:tx('Restaurante','Restaurant')})[r.k];
+ return [...groups].map(([d,R])=>`<section class="wf-story-day"><h3>${d?esc(corta(d)):tx('Sin fecha','No date yet')}</h3><ul>${R.map(r=>{
+  const inner=`<span class="wf-story-kind">${esc(label(r))}${r.time&&r.k!=='flights'?'<span data-noi18n> · '+esc(r.time)+'</span>':''}</span><b data-noi18n>${esc(r.title)}</b>${r.detail?'<small data-noi18n>'+esc(r.detail)+'</small>':''}${r.changed?'<small class="wf-story-change">'+tx('Horario modificado en la reserva guardada','Time changed in the saved booking')+(r.depWas&&r.depWas!==r.dep?' · '+tx('Antes','Previously')+' <del>'+esc(r.depWas)+'</del>':'')+(r.arrWas&&r.arrWas!==r.arr?' · <del>'+esc(r.arrWas)+'</del>':'')+'</small>':''}${r.status?'<span class="wf-story-status">'+esc(r.status)+'</span>':''}`;
+  return `<li>${r.id?`<button type="button" class="wf-story-row" data-ficha="${esc(r.k+'|'+r.id)}"><span>${inner}</span><span class="wf-story-chevron" aria-hidden="true">›</span></button>`:`<div class="wf-story-row"><span>${inner}</span></div>`}</li>`
+ }).join('')}</ul></section>`).join('');
+}
+function wfStoryEntry(t,compact=false){
+ const title=String(t.presentationTitle||'').trim(),body=String(t.presentationText||'').trim();
+ return compact?`<button type="button" class="wf-story-access" id="nowStoryLink" data-view="viaje"><span>${tx('Tu viaje','Your trip')}</span><span>${tx('Presentación y resumen','Introduction & overview')} <span aria-hidden="true">›</span></span></button>`:`<section class="av-s wf-story-entry"><div><h2>${tx('Tu viaje','Your trip')}</h2>${title?'<p data-noi18n><b>'+esc(title)+'</b></p>':''}${body?'<p class="wf-story-excerpt" data-noi18n>'+esc(body.replace(/\s+/g,' '))+'</p>':''}</div><button type="button" class="btn alt" data-view="viaje">${tx('Presentación y resumen','Introduction & overview')} <span aria-hidden="true">›</span></button></section>`;
+}
+function wfStoryHTML(t,k,O,canEdit){
+ if(!wfStoryKinds.includes(k))k='all';const rows=wfStoryRows(t,O),n=days(t).length;
+ const title=String(t.presentationTitle||t.subtitle||'').trim(),body=String(t.presentationText||'').trim(),cities=[...new Set((O.stay?[]:t.hotels||[]).slice().sort((a,b)=>String(a.checkin||'9999').localeCompare(String(b.checkin||'9999'))).map(h=>String(h.city||'').trim()).filter(Boolean))];
+ const intro=!!(title||body||cities.length||canEdit),photo=t.cover&&IMG(t.cover),ppl=PPL().length;
+ const info=[wfStoryRange(t),n?n+' '+tx(n===1?'día':'días',n===1?'day':'days'):'',ppl?ppl+' '+tx(ppl===1?'viajero':'viajeros',ppl===1?'traveller':'travellers'):''].filter(Boolean).join(' · ');
+ return `<div class="wrap wf-story">
+ <header class="wf-story-cover${photo?' foto':''}"><div class="av-bg">${photo?`<img src="${esc(photo)}" alt="" style="${focoDe(t)}">`:foldSVG(t.id)}</div><div class="wf-story-cover-text"><p class="wf-story-cover-k" data-noi18n>${esc(FOLDER_NAME)} · WAYFOLD TRAVEL</p><h1 data-noi18n>${esc(t.name||tx('Tu viaje','Your trip'))}</h1><p data-noi18n>${esc(info)}</p></div></header>
+ <nav class="wf-story-index" aria-label="${tx('Contenido de tu viaje','Your trip contents')}">${intro?`<button type="button" data-wf-story-jump="wfStoryIntro">${tx('Introducción','Introduction')}</button>`:''}<button type="button" data-wf-story-jump="wfStorySummary">${tx('Resumen','Overview')}</button>${!O.map?`<button type="button" data-wf-story-map>${tx('Mapa','Map')}</button>`:''}${!O.cal?`<button type="button" data-view="plan">${tx('Día a día','Day by day')}</button>`:''}</nav>
+ <div class="wf-story-layout">
+ ${intro?`<section class="wf-story-panel wf-story-intro" id="wfStoryIntro" aria-labelledby="wfStoryIntroTitle"><div class="wf-story-panel-top"><h2 id="wfStoryIntroTitle" tabindex="-1">${tx('Introducción','Introduction')}</h2>${canEdit?`<button type="button" class="av-l" data-wf-story-edit>${body||t.presentationTitle?tx('Editar','Edit'):tx('Añadir presentación','Add introduction')}</button>`:''}</div>${title?`<h3 data-noi18n>${esc(title)}</h3>`:''}${body?`<div class="wf-story-prose" data-noi18n>${body.split(/\n\s*\n/).map(p=>'<p>'+esc(p)+'</p>').join('')}</div>`:canEdit?`<p class="wf-story-empty">${tx('Escribe una introducción sobre el carácter del viaje y sus etapas. Solo se muestra si la guardas.','Write an introduction about the journey and its stages. It is only shown if you save it.')}</p>`:''}${cities.length?`<div class="wf-story-stages"><h3>${tx('Etapas guardadas','Saved stops')}</h3><ol>${cities.map(c=>'<li data-noi18n>'+esc(c)+'</li>').join('')}</ol></div>`:''}<div class="wf-story-intro-actions"><button type="button" class="btn alt" data-view="doc">${tx('Guías y documentos','Guides & documents')}</button><button type="button" class="av-l" data-view="info">${tx('Información práctica','Practical information')}</button></div></section>`:''}
+ <section class="wf-story-panel wf-story-summary" id="wfStorySummary" aria-labelledby="wfStorySummaryTitle"><div class="wf-story-panel-top"><h2 id="wfStorySummaryTitle" tabindex="-1">${tx('Resumen','Overview')}</h2><button type="button" class="av-l" data-ics>${tx('Exportar calendario','Export calendar')}</button></div>
+ <div class="wf-story-filters" role="group" aria-label="${tx('Filtrar resumen','Filter overview')}">${wfStoryKinds.map(f=>`<button type="button" data-wf-story-filter="${f}" aria-pressed="${f===k}">${wfStoryLabel(f)} <small>${wfStorySelect(rows,f).length}</small></button>`).join('')}</div>
+ <div id="wfStoryList" aria-live="polite">${wfStoryRowsHTML(rows,k)}</div></section></div></div>`;
+}
+let WFST={key:'',filter:'all'};
+const wfStoryCanEdit=()=>ADM()&&(!readOnly||useLocal);
+function wfStoryPaint(t){
+ const el=$('#viaje');if(!el)return;const key=FID+'|'+t.id;if(WFST.key!==key)WFST={key,filter:'all'};
+ el.innerHTML=wfStoryHTML(t,WFST.filter,OFFS(),wfStoryCanEdit());
+}
+function wfStoryEdit(){
+ const t=T();if(!t||!wfStoryCanEdit())return;
+ wfDlg(`<h3 tabindex="-1" autofocus>${tx('Presentación del viaje','Trip introduction')}</h3><form class="wfs-f" data-wf-storyform="${esc(t.id)}"><label>${tx('Título (opcional)','Title (optional)')}<input name="title" maxlength="160" value="${esc(t.presentationTitle||'')}"></label><label>${tx('Introducción (opcional)','Introduction (optional)')}<textarea name="body" maxlength="4000" rows="8">${esc(t.presentationText||'')}</textarea></label><div class="wfs-row" style="gap:8px"><button type="button" class="btn alt" data-dclose>${tx('Cancelar','Cancel')}</button><button type="submit" class="btn">${tx('Guardar','Save')}</button></div></form>`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wf-story-filter],[data-wf-story-jump],[data-wf-story-map],[data-wf-story-edit]');if(!b||VIEW!=='viaje')return;const t=T();if(!t)return;
+ if(b.hasAttribute('data-wf-story-edit')){wfStoryEdit();return}
+ if(b.hasAttribute('data-wf-story-map')&&!OFFS().map){LUGM='mapa';irA('lug');applyView();scrollTo(0,0);return}
+ if(b.dataset.wfStoryJump){const h=document.getElementById(b.dataset.wfStoryJump);if(h){h.scrollIntoView({block:'start'});h.querySelector('h2')?.focus({preventScroll:true})}return}
+ const k=b.dataset.wfStoryFilter;if(wfStoryKinds.includes(k)){WFST.filter=k;const el=$('#viaje');el.querySelectorAll('[data-wf-story-filter]').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.wfStoryFilter===k)));$('#wfStoryList').innerHTML=wfStoryRowsHTML(wfStoryRows(t,OFFS()),k)}
+});
+document.addEventListener('submit',e=>{const f=e.target.closest('[data-wf-storyform]');if(!f)return;e.preventDefault();const t=T();if(!t||t.id!==f.dataset.wfStoryform||!wfStoryCanEdit())return;
+ t.presentationTitle=f.elements.title.value.trim().slice(0,160);t.presentationText=f.elements.body.value.trim().slice(0,4000);save(t);wfD.close();wfStoryPaint(t);$('#viaje [data-wf-story-edit]')?.focus({preventScroll:true});toast(tx('Presentación actualizada','Introduction updated'));
+});
+/* ---------- fin de Tu viaje ---------- */
+
 /* ---------- portada compacta ---------- */
 const quienSoy=L=>L.find(m=>m.p&&ME&&m.p.uid===ME.uid)||L[0];
 function elencoHTML(t){if(t.coverCast==='no'||OFFS().stk)return '';const L=gente(),C=L.filter(m=>IMG(m.full));if(!C.length)return '';
@@ -2114,9 +2233,9 @@ function adaptaHTML(t,A){const sec=(h,x)=>`<section><h4>${h}</h4>${x}</section>`
  +sec(tx('Medicinas y melatonina','Medicines and melatonin'),`<p>${tx('Si tomas medicación a una hora fija, estás embarazada o tienes una enfermedad, pregunta antes a tu médico. Con la melatonina las fuentes no coinciden: el CDC la contempla en dosis bajas y la sanidad británica no la recomienda. Consúltalo en la farmacia.','If you take medicine at set times, are pregnant or have a health condition, ask your doctor first. Sources disagree on melatonin: the CDC considers low doses and the NHS does not recommend it. Ask a pharmacist.')}</p>`)
  +`<p class="meta">${tx('Consejos generales, no médicos. Las horas son orientativas, para quien suele dormir de 23:00 a 7:00.','General advice, not medical. Times are a guide for people who usually sleep from 23:00 to 7:00.')}</p><p class="adf">${tx('Fuentes','Sources')}: ${FUENTES.map(([n,u])=>`<a href="${u}" target="_blank" rel="noopener">${n}</a>`).join(' · ')}</p><button type="button" class="btn alt" data-dclose>${tx('Cerrar','Close')}</button></div>`}
 document.addEventListener('click',e=>{if(!e.target.closest('[data-adapta]'))return;const t=T(),A=t&&adapta(t);if(A){wfDlg(adaptaHTML(t,A));wfD.scrollTop=0}});
-function antesHTML(t){return `${portadaHTML(t,'antes')}${adaptaCard(t)}${listoCard(t)}${atajos(t,'antes')}${avisosHTML(t)}${vienenHTML(t)}<div class="av-g">${rutaHTML(t)}${porHacerHTML(t)}</div>`}
+function antesHTML(t){return `${portadaHTML(t,'antes')}${wfStoryEntry(t)}${adaptaCard(t)}${listoCard(t)}${atajos(t,'antes')}${avisosHTML(t)}${vienenHTML(t)}<div class="av-g">${rutaHTML(t)}${porHacerHTML(t)}</div>`}
 function saldarHTML(t){if(OFFS().split||!gastos(t).length)return '';const D=settle(balances(t));return `<section class="av-s"><div class="av-sh"><h2>Cuentas del grupo</h2></div><p>${D.length?`${D.length===1?'Queda 1 pago':`Quedan ${D.length} pagos`} por cerrar.`:'Está todo saldado.'}</p><button type="button" class="av-l" data-view="cue">Ver las cuentas</button></section>`}
-function despuesHTML(t){const n=(t.photos||[]).length;return `${portadaHTML(t,'despues')}${atajos(t,'despues')}<div class="av-g">${saldarHTML(t)}${OFFS().pics?'':`<section class="av-s"><div class="av-sh"><h2>Recuerdos</h2></div><p>${n?`${n} ${n===1?'foto guardada':'fotos guardadas'}.`:'Reunid aquí las fotos del viaje para el álbum.'}</p><button type="button" class="av-l" data-view="fot">${n?'Ver las fotos y el álbum':'Subir fotos'}</button></section>`}</div>${rutaHTML(t)}`}
+function despuesHTML(t){const n=(t.photos||[]).length;return `${portadaHTML(t,'despues')}${wfStoryEntry(t)}${atajos(t,'despues')}<div class="av-g">${saldarHTML(t)}${OFFS().pics?'':`<section class="av-s"><div class="av-sh"><h2>Recuerdos</h2></div><p>${n?`${n} ${n===1?'foto guardada':'fotos guardadas'}.`:'Reunid aquí las fotos del viaje para el álbum.'}</p><button type="button" class="av-l" data-view="fot">${n?'Ver las fotos y el álbum':'Subir fotos'}</button></section>`}</div>${rutaHTML(t)}`}
 /* ---------- La nota de la noche ----------
    Desde las 21:00, si hoy ya no queda nada con hora, «Ahora» enseña el día siguiente en una sola tarjeta. Pasada la
    medianoche y hasta las 6:00, el día que empieza. Si algo sale en menos de cuatro horas (un vuelo de madrugada), manda
@@ -2167,7 +2286,7 @@ function duranteHTML(t){const ds=days(t),now=tripNow(t),td=iso(todayT(t)),di=ds.
  const practical=`<div class="av-g av-he av-practical">${stopsHTML(t,td,true)}<div class="av-s av-tr">${trHTML(t)}${c$&&c$!=='EUR'?`<label class="nconv"><input type="number" inputmode="decimal" id="nowCv" placeholder="1000" aria-label="Importe en ${esc(c$)}"> ${esc(c$)} = <b id="nowCvO">–</b></label>`:''}${fr?`<div class="nfr"><span class="nlab">Frase del momento</span><b data-noi18n>${esc(fr[0])}</b><span>${esc(fr[1])}</span></div>`:''}</div></div>`;
  return `${nd?'':`<header class="av-now"><div><p class="av-k">Día ${di<0?ds.length:di+1} de ${ds.length} · <span data-noi18n>${esc(t.name)}</span></p><h1>${hh<6||hh>=21?'Buenas noches':hh<13?'Buenos días':'Buenas tardes'}${yo?`, <span data-noi18n>${esc(yo)}</span>`:''}</h1></div>${wfClocksHTML(t,fl)}
  ${cu?`<p class="av-w">${wmo(cu.weather_code)[0]} ${deg(cu.temperature_2m)}<span>${w?`${deg(w.lo)} a ${deg(w.hi)}`:''}</span></p>`:w?`<p class="av-w">${wmo(w.c)[0]} ${deg(w.lo)} a ${deg(w.hi)}</p>`:''}</header>`}
- <div class="av-g av-du"><div class="av-main">${nxt}${avisosHTML(t)}${fl?'':practical}</div><div class="av-side">${atajos(t,'durante')}
+ <div class="av-g av-du"><div class="av-main">${nxt}${avisosHTML(t)}${fl?'':practical}</div><div class="av-side">${atajos(t,'durante')}${wfStoryEntry(t,true)}
  ${nd&&!(nd!==td&&hoyQ.length)?'':`<section class="av-s"><div class="av-sh"><h2>${resto.length&&!nd?'Después':'Hoy'}</h2><button type="button" class="av-l" data-verdia="${td}">Día completo</button></div>${hoyQ.length?`<ol class="av-hoy">${hoyQ.map(x=>`<li><button type="button" data-ficha="${x.o.k}|${esc(x.o.o.id)}"><time>${esc(x.o.time||'—')}</time><span><b data-noi18n>${esc(x.o.title)}</b>${sub(x)?`<small>${esc(sub(x))}</small>`:''}${x.o.k==='restaurants'?pedirTop(x.o.o):''}</span></button></li>`).join('')}</ol>`:`<p class="meta">${nx&&nx.d===td?'No hay nada más apuntado para hoy.':'No queda nada más para hoy.'}</p>`}</section>`}
  ${h?`<section class="av-ho"><div><p class="av-k">Esta noche</p><button type="button" class="av-hn" data-ficha="hotels|${esc(h.id)}" data-noi18n>${esc(h.name)}</button></div><div class="av-bt">${dir?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${enc(dir)}" target="_blank" rel="noopener">Volver al hotel</a>`:''}<button type="button" class="btn alt" data-dest="hotels|${esc(h.id)}">Enseñar destino</button></div></section>`:''}${vienenHTML(t,true)}${fl?practical:''}</div></div>`}
 const ahoraHTML=t=>{const m=momento(t);return `<div class="wrap av ${m}">${m==='durante'&&!OFFS().now?duranteHTML(t):m==='despues'?despuesHTML(t):antesHTML(t)}</div>`};
@@ -2181,7 +2300,7 @@ function despega(t){if(momento(t)!=='durante'||localStorage.getItem('wf-to-'+t.i
 
 /* ---------- Más ---------- */
 function masHTML(t){const O=OFFS(),A=ADM(),f=(a,b,c)=>`<li><button type="button" ${a}><span><b>${b}</b>${c?`<small>${c}</small>`:''}</span>${CHEV}</button></li>`,g=(h,L)=>{const x=L.filter(Boolean).join('');return x?`<section class="av-s"><h2>${h}</h2><ul class="ma">${x}</ul></section>`:''};
- return `<div class="wrap av"><div class="av-g">${g('El viaje',[!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),adaptaVer(t)&&f('data-adapta','Adaptarse al destino','Sueño, luz y cambio de hora'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),f('data-view="doc"','Guías y documentos',O.docs?'Recomendaciones de quien ya ha ido':'Recomendaciones, pasaportes, billetes y seguros'),!O.food&&(t.restaurants||[]).length&&momento(t)!=='despues'&&f('data-pedir','Qué pedir','Platos para enseñar en cada restaurante'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
+ return `<div class="wrap av"><div class="av-g">${g('El viaje',[f('data-view="viaje"','Tu viaje','Presentación y resumen del viaje'),!O.now&&notaDia(t)&&f('data-nota','Nota de la noche',momento(t)==='antes'?'El primer día, de un vistazo':'El plan de mañana, de un vistazo'),adaptaVer(t)&&f('data-adapta','Adaptarse al destino','Sueño, luz y cambio de hora'),momento(t)!=='despues'&&f('data-listo','Listo para salir','Qué se abre sin cobertura'),!O.prep&&f('data-view="prep"','Preparativos','Pendientes y maleta'),f('data-view="doc"','Guías y documentos',O.docs?'Recomendaciones de quien ya ha ido':'Recomendaciones, pasaportes, billetes y seguros'),!O.food&&(t.restaurants||[]).length&&momento(t)!=='despues'&&f('data-pedir','Qué pedir','Platos para enseñar en cada restaurante'),!(O.money&&O.split)&&f('data-view="cue"','Cuentas','Presupuesto y gastos del grupo'),!O.pics&&f('data-view="fot"','Fotos','Álbum, stories y resumen'),f('data-view="info"','Información práctica','Contactos, frases y consejos')])}
  ${g('Compartir y llevar',[A&&f('data-share','Enlace para la familia','Solo lectura, sin reservas ni notas'),f('data-pdf','Descargar PDF','El dosier del viaje'),f('data-ics','Sincronizar con Calendario','Una copia del viaje, que no se actualiza sola')])}
  ${g('Ajustes',[A&&f('data-portada','Editar portada','Foto, encuadre y personajes'),A&&f('data-mtrip','Datos del viaje','Destino, fechas y consejos'),f('data-ajv','Ajustes del viaje','Permisos, quién viaja y secciones')])}</div></div>`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-ajv]'))setOpen('viaje')});
@@ -2204,7 +2323,7 @@ const VIEWS=[['ahora','Ahora',['ahora'],'<path d="M3.5 11 12 4l8.500 7M6 9.500V2
  ['res','Reservas',['stay','log','food'],'<path d="M4 7h16v3.500a1.800 1.800 0 0 0 0 3.500v3.500H4V14a1.800 1.800 0 0 0 0-3.500z"/><path d="M14.500 7.500v9" stroke-dasharray="2 2"/>'],
  ['lug','Explorar',['see','map'],'<path d="M12 21s-7-6.200-7-11.500a7 7 0 0 1 14 0C19 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/>'],
  ['mas','Más',['mas'],'<path d="M5.500 12h.01M12 12h.01M18.500 12h.01" stroke-width="2.800"/>'],
- ['prep','Preparativos',['prep'],'',1],['cue','Cuentas',['money','split'],'',1],['fot','Fotos',['pics'],'',1],['doc','Guías y documentos',['guias','docs'],'',1],['info','Información práctica',['cont','info','hist','tips'],'',1]];
+ ['prep','Preparativos',['prep'],'',1],['cue','Cuentas',['money','split'],'',1],['fot','Fotos',['pics'],'',1],['doc','Guías y documentos',['guias','docs'],'',1],['info','Información práctica',['cont','info','hist','tips'],'',1],['viaje','Tu viaje',['viaje'],'',1]];
 const vDe=k=>VIEWS.find(x=>x[0]===k);
 /* Durante un viaje se entra por Ahora; quien haya apagado «Abrir Ahora solo» entra por el itinerario */
 const raizV=t=>t&&momento(t)==='durante'&&(!FPREF('autonow')||offOf(t).now)?'plan':'ahora';
@@ -2215,17 +2334,18 @@ window.addEventListener('popstate',e=>{VIEW=(e.state||{}).wfv||null},true);
 function pickDay(t){const ds=days(t),td=iso(todayT(t));return ds.includes(td)?td:(ds.find(d=>d>=td)||ds[0])}
 function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  if(home||!t||!app.querySelector('.hero')){if(bar)bar.remove();document.body.classList.remove('wfv');try{applyMode()}catch(e){}return}
- document.body.classList.add('wfv');const OFF=OFFS(),hay=x=>x[0]==='ahora'||x[0]==='mas'||x[0]==='info'||x[2].some(id=>!OFF[id]);
+ document.body.classList.add('wfv');const OFF=OFFS(),hay=x=>x[0]==='ahora'||x[0]==='mas'||x[0]==='info'||x[0]==='viaje'||x[2].some(id=>!OFF[id]);
  if(!VIEW||!vDe(VIEW)||!hay(vDe(VIEW)))VIEW=raizV(t);const v=vDe(VIEW),show=new Set(v[2].filter(id=>!OFF[id]));
  if(!bar){bar=document.createElement('nav');bar.id='vbar';bar.className='vbar';bar.setAttribute('aria-label','Secciones del viaje');document.body.appendChild(bar)}
  bar.innerHTML=`<div class="vbar-in">${VIEWS.filter(x=>!x[4]&&hay(x)).map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW||k==='mas'&&!!v[4]}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
  let vh=$('#vhead');if(!vh){vh=document.createElement('div');vh.id='vhead';vh.className='vhead';app.insertBefore(vh,app.firstChild)}
- for(const id of ['ahora','mas'])if(!$('#'+id)){const s=document.createElement('section');s.id=id;s.className='band';vh.after(s)}
+ for(const id of ['ahora','mas','viaje'])if(!$('#'+id)){const s=document.createElement('section');s.id=id;s.className='band';vh.after(s)}
  const ed=$('#wfEdit');if(ed)document.body.append(ed);
  vh.dataset.v=VIEW;vh.innerHTML=`${v[4]?`<button type="button" class="av-l vh-b" data-view="mas">Más</button>`:`<span class="vh-k" data-noi18n>${esc(t.name||'Viaje')} · ${esc(fechas(t))}</span>`}<h2>${esc(v[1])}</h2>`;
- [...app.children].forEach(el=>{if(el===vh){el.hidden=VIEW==='ahora';return}if(el.classList.contains('hero')||el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id);const h=el.querySelector(':scope>.wrap>.sh h2,:scope>.wrap>h2');if(h)h.classList.toggle('wf-dup',h.textContent.trim()===v[1])});
+ [...app.children].forEach(el=>{if(el===vh){el.hidden=VIEW==='ahora'||VIEW==='viaje';return}if(el.classList.contains('hero')||el.classList.contains('nav')){el.hidden=true;return}el.hidden=!show.has(el.id);const h=el.querySelector(':scope>.wrap>.sh h2,:scope>.wrap>h2');if(h)h.classList.toggle('wf-dup',h.textContent.trim()===v[1])});
  if(VIEW==='ahora'){$('#ahora')._h='';nowPaint();despega(t);if(momento(t)==='antes'&&!LSB)listoMira(t)}
  if(VIEW==='mas')$('#mas').innerHTML=masHTML(t);
+ if(VIEW==='viaje')wfStoryPaint(t);
  if(VIEW==='plan'){const c=$('#cal'),w=$('#wx');if(c&&w)c.after(w);if(!DAYSEL||!days(t).includes(DAYSEL))DAYSEL=pickDay(t);document.querySelectorAll('#cal .day').forEach(d=>d.hidden=d.id!=='d'+DAYSEL);document.querySelectorAll('#cal .wd').forEach(b=>b.setAttribute('aria-current',String(b.dataset.go==='d'+DAYSEL)));
   const wk=$('#cal .week'),on=wk&&wk.querySelector('[aria-current=true]');if(on)wk.scrollLeft=on.offsetLeft-wk.offsetLeft-wk.clientWidth/2+on.offsetWidth/2;wxVacio();adaptaDias(t)}
  applyMode();resPaint(t,OFF);lugPaint(t);mstPaint();if(VIEW==='lug'){osmFill(t);if(LUGM==='mapa'&&typeof rmFit==='function')setTimeout(()=>{try{rmFit();drawMap()}catch(e){}},30)}}
