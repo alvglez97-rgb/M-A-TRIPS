@@ -837,10 +837,17 @@ body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-wi
  .av-du .av-nx{min-height:240px}
  .av-du .av-nx .av-t{padding:65px 24px 23px}
  .av-du .av-nx .av-chip{left:24px;top:18px}
- .av.durante .av-he{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .av-du .av-practical{grid-template-columns:minmax(0,1fr)}
+}
+@media(max-width:739px){
+ .av-du>.av-main,.av-du>.av-side{display:contents}
+ .av-du>.av-side>*{order:1}
+ .av-du .av-practical{order:2}
 }
 @media(max-width:420px){
  .av.durante .av-now{padding:16px}
+ .av-clockset:has(.av-clk+.av-clk){width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+ .av-clockset .av-clk small{overflow-wrap:anywhere}
  .av-clockset{gap:10px 16px}
  .av-clockset .av-clk+.av-clk{padding-left:16px}
  .av-du .av-nx .av-t{padding-left:16px;padding-right:16px}
@@ -2145,13 +2152,12 @@ function duranteHTML(t){const ds=days(t),now=tripNow(t),td=iso(todayT(t)),di=ds.
  if(fl)nxt=wfFlightHTML(fl)+(nx?nxt:'');
  const dir=h&&(ll(h)||h.address||h.name);
  if(nd)nxt=notaHTML(t,nd,'h1');
+ const practical=`<div class="av-g av-he av-practical">${stopsHTML(t,td,true)}<div class="av-s av-tr">${trHTML(t)}${c$&&c$!=='EUR'?`<label class="nconv"><input type="number" inputmode="decimal" id="nowCv" placeholder="1000" aria-label="Importe en ${esc(c$)}"> ${esc(c$)} = <b id="nowCvO">–</b></label>`:''}${fr?`<div class="nfr"><span class="nlab">Frase del momento</span><b data-noi18n>${esc(fr[0])}</b><span>${esc(fr[1])}</span></div>`:''}</div></div>`;
  return `${nd?'':`<header class="av-now"><div><p class="av-k">Día ${di<0?ds.length:di+1} de ${ds.length} · <span data-noi18n>${esc(t.name)}</span></p><h1>${hh<6||hh>=21?'Buenas noches':hh<13?'Buenos días':'Buenas tardes'}${yo?`, <span data-noi18n>${esc(yo)}</span>`:''}</h1></div>${wfClocksHTML(t,fl)}
  ${cu?`<p class="av-w">${wmo(cu.weather_code)[0]} ${deg(cu.temperature_2m)}<span>${w?`${deg(w.lo)} a ${deg(w.hi)}`:''}</span></p>`:w?`<p class="av-w">${wmo(w.c)[0]} ${deg(w.lo)} a ${deg(w.hi)}</p>`:''}</header>`}
- <div class="av-g av-du"><div class="av-main">${nxt}${avisosHTML(t)}</div><div class="av-side">${atajos(t,'durante')}
+ <div class="av-g av-du"><div class="av-main">${nxt}${avisosHTML(t)}${fl?'':practical}</div><div class="av-side">${atajos(t,'durante')}
  ${nd&&!(nd!==td&&hoyQ.length)?'':`<section class="av-s"><div class="av-sh"><h2>${resto.length&&!nd?'Después':'Hoy'}</h2><button type="button" class="av-l" data-verdia="${td}">Día completo</button></div>${hoyQ.length?`<ol class="av-hoy">${hoyQ.map(x=>`<li><button type="button" data-ficha="${x.o.k}|${esc(x.o.o.id)}"><time>${esc(x.o.time||'—')}</time><span><b data-noi18n>${esc(x.o.title)}</b>${sub(x)?`<small>${esc(sub(x))}</small>`:''}${x.o.k==='restaurants'?pedirTop(x.o.o):''}</span></button></li>`).join('')}</ol>`:`<p class="meta">${nx&&nx.d===td?'No hay nada más apuntado para hoy.':'No queda nada más para hoy.'}</p>`}</section>`}
- ${h?`<section class="av-ho"><div><p class="av-k">Esta noche</p><button type="button" class="av-hn" data-ficha="hotels|${esc(h.id)}" data-noi18n>${esc(h.name)}</button></div><div class="av-bt">${dir?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${enc(dir)}" target="_blank" rel="noopener">Volver al hotel</a>`:''}<button type="button" class="btn alt" data-dest="hotels|${esc(h.id)}">Enseñar destino</button></div></section>`:''}</div></div>
- ${vienenHTML(t,true)}
- <div class="av-g av-he">${stopsHTML(t,td,true)}<div class="av-s av-tr">${trHTML(t)}${c$&&c$!=='EUR'?`<label class="nconv"><input type="number" inputmode="decimal" id="nowCv" placeholder="1000" aria-label="Importe en ${esc(c$)}"> ${esc(c$)} = <b id="nowCvO">–</b></label>`:''}${fr?`<div class="nfr"><span class="nlab">Frase del momento</span><b data-noi18n>${esc(fr[0])}</b><span>${esc(fr[1])}</span></div>`:''}</div></div>`}
+ ${h?`<section class="av-ho"><div><p class="av-k">Esta noche</p><button type="button" class="av-hn" data-ficha="hotels|${esc(h.id)}" data-noi18n>${esc(h.name)}</button></div><div class="av-bt">${dir?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${enc(dir)}" target="_blank" rel="noopener">Volver al hotel</a>`:''}<button type="button" class="btn alt" data-dest="hotels|${esc(h.id)}">Enseñar destino</button></div></section>`:''}${vienenHTML(t,true)}${fl?practical:''}</div></div>`}
 const ahoraHTML=t=>{const m=momento(t);return `<div class="wrap av ${m}">${m==='durante'&&!OFFS().now?duranteHTML(t):m==='despues'?despuesHTML(t):antesHTML(t)}</div>`};
 function nowPaint(){const el=$('#ahora'),t=T();if(!el||!t||VIEW!=='ahora')return;const v=($('#nowCv')||{}).value,f=document.activeElement&&el.contains(document.activeElement)?document.activeElement.id:'';
  const h=ahoraHTML(t);if(el._h===h)return;el._h=h;el.innerHTML=h;if(v&&$('#nowCv')){$('#nowCv').value=v;nowCv()}if(f&&document.getElementById(f))document.getElementById(f).focus({preventScroll:true})}
