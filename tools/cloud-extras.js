@@ -225,6 +225,7 @@ function newTripOpen(){const P=(FMETA.people||[]);
  <div class="wfs-2"><label>Desde<input type="date" name="start" required></label><label>Hasta<input type="date" name="end" required></label></div>
  ${P.length?`<fieldset class="wfs-who"><legend>¿Quién viaja?</legend>${P.map((p,i)=>`<label><input type="checkbox" name="who" value="${esc(p.name)}" checked><span>${esc(p.name)}</span></label>`).join('')}</fieldset>`:''}
  <label>Lema (opcional)<input name="subtitle" maxlength="80" placeholder="Pasteis de nata y tranvías"></label>
+ ${wfWelcomeFields({})}
  <p class="wfs-msg" id="ntMsg" role="alert"></p>
  <div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Crear viaje</button></div></form>`);
  const f=$('#ntf');f.start.addEventListener('change',()=>{if(!f.end.value||f.end.value<f.start.value)f.end.value=f.start.value});f.name.focus()}
@@ -232,15 +233,15 @@ function addTrip(t){t.off=t.off||{};if(ME){t.creator=ME.uid;t.roles=Object.assig
 document.addEventListener('click',e=>{if(e.target.closest('#newTrip,[data-newtrip]')){e.stopImmediatePropagation();e.preventDefault();newTripOpen()}},true);
 document.addEventListener('submit',e=>{if(e.target.id==='ntf'){e.preventDefault();const f=e.target;if(f.end.value<f.start.value){$('#ntMsg').textContent=L10('La vuelta no puede ser antes de la ida.');return}
   const who=[...f.querySelectorAll('[name=who]:checked')].map(x=>x.value);const name=f.name.value.trim();
-  addTrip({id:slug(name,f.start.value),name,start:f.start.value,end:f.end.value,subtitle:f.subtitle.value.trim(),travellers:who.join(', ').replace(/, ([^,]*)$/,' y $1'),events:[],flights:[],hotels:[],restaurants:[],places:[],photos:[]});wfD.close();toast(L10('Viaje creado. Empieza por los vuelos o el alojamiento en Reservas.'))}
+  addTrip({id:slug(name,f.start.value),name,start:f.start.value,end:f.end.value,subtitle:f.subtitle.value.trim(),...wfWelcomeRead(f),travellers:who.join(', ').replace(/, ([^,]*)$/,' y $1'),events:[],flights:[],hotels:[],restaurants:[],places:[],photos:[]});wfD.close();toast(L10('Viaje creado. Empieza por los vuelos o el alojamiento en Reservas.'))}
  if(e.target.id==='dupf'){e.preventDefault();const f=e.target,src=trips[f.dataset.src];if(!src)return;const t=dupTrip(src,f.name.value.trim(),f.start.value);addTrip(t);wfD.close();toast(L10('Viaje duplicado con las fechas nuevas.'))}});
 function shiftDates(o,delta){if(Array.isArray(o))return o.map(x=>shiftDates(x,delta));if(o&&typeof o==='object'){const r={};for(const k in o)r[k]=shiftDates(o[k],delta);return r}
  if(typeof o==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(o)){const d=pd(o);d.setDate(d.getDate()+delta);return iso(d)}return o}
-function dupTrip(src,name,start){const c=JSON.parse(JSON.stringify(src));c.off={...offOf(src)};['share','photos','diary','cover','sample'].forEach(k=>delete c[k]);if(c.deco)delete c.deco.days;
+function dupTrip(src,name,start){const c=JSON.parse(JSON.stringify(src));c.off={...offOf(src)};['share','photos','diary','cover','sample','welcomeReason','welcomeContext','welcomeTitle','welcomeText'].forEach(k=>delete c[k]);if(c.deco)delete c.deco.days;
  ['todos','packing'].forEach(k=>(c[k]||[]).forEach(x=>{x.done=false}));(c.flights||[]).forEach(x=>{delete x.conf;delete x.depWas;delete x.arrWas});(c.hotels||[]).forEach(x=>{delete x.conf;delete x.room});
  const delta=start&&src.start?Math.round((pd(start)-pd(src.start))/864e5):0;const t=delta?shiftDates(c,delta):c;t.name=name||src.name;t.id=slug(t.name,t.start);if(t.budget){(t.budget.items||[]).forEach(x=>{delete x.paid})}return t}
 function dupOpen(id){const t=trips[id];if(!t)return;
- wfDlg(`<h3>Duplicar «${esc(t.name||'Viaje')}»</h3><p class="meta">Se copia todo el plan (vuelos, alojamiento, planes y sitios) y se mueven las fechas. No se copian fotos, diario, localizadores ni números de reserva.</p>
+ wfDlg(`<h3>Duplicar «${esc(t.name||'Viaje')}»</h3><p class="meta">Se copia todo el plan (vuelos, alojamiento, planes y sitios) y se mueven las fechas. No se copian fotos, diario, bienvenida personal, localizadores ni números de reserva.</p>
  <form id="dupf" class="wfs-f" data-src="${esc(id)}"><label>Nombre<input name="name" required value="${esc(t.name||'')}"></label><label>Nueva fecha de ida<input type="date" name="start" value="${esc(t.start||'')}" required></label>
  <div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Duplicar</button></div></form>`)}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-tdup]');if(b){e.stopPropagation();dupOpen(b.dataset.tdup)}},true);
@@ -489,7 +490,7 @@ const PEN='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="c
 function applyMode(){if(FMETA.owner&&ME&&FMETA.ownerUid!==ME.uid&&W){FMETA.ownerUid=ME.uid;const{id:_i,owner:_o,...m}=FMETA;W.updateFolder(FID,m).catch(()=>{})}
  if(!$('#wfEdit')){document.body.insertAdjacentHTML('beforeend',`<button class="edsw" id="wfEdit" type="button" role="switch" aria-checked="false"><span class="edsw-l">Editar</span><span class="edsw-t"><i></i></span></button>`)}
  const b=$('#wfEdit');if(b){b.hidden=!ADM();b.setAttribute('aria-checked',String(EDITING()));b.classList.toggle('on',EDITING());b.title=EDITING()?'Modo editar encendido':'Modo editar apagado';b.setAttribute('aria-label',b.title)}
- const inTrip=!home&&!!$('#app>.hero')&&!$('#app .hist2,#app .first');if(b){if(!inTrip||VIEW==='ahora'||VIEW==='mas')b.hidden=true;const h=inTrip&&$('#vhead')||document.body;if(b.parentNode!==h)h.append(b)}
+ const inTrip=!home&&!!$('#app>.hero')&&!$('#app .hist2,#app .first');if(b){if(!inTrip||VIEW==='ahora'||VIEW==='mas'||VIEW==='viaje')b.hidden=true;const h=inTrip&&$('#vhead')||document.body;if(b.parentNode!==h)h.append(b)}
  document.body.classList.toggle('wf-ro',inTrip?!EDITING():!FADM());document.body.classList.toggle('wf-adm',ADM())}
 document.addEventListener('click',e=>{if(e.target.closest('#wfEdit')){setEdit(!EDITING());applyMode();toast(EDIT?'Ya puedes añadir y quitar cosas.':'Listo: solo consulta.');return}
  if(!document.body.classList.contains('wf-ro'))return;
@@ -619,7 +620,12 @@ function stopsOf(t,d){return ((t.dayPlaces||{})[d]||[]).map(([k,id])=>{const o=(
 function stopsHTML(t,hd,inTrip){const L=stopsOf(t,hd);const go=o=>{const u=typeof mapsFor==='function'?mapsFor(t,o):'';return u?`<a class="nbtn" href="${esc(u)}" target="_blank" rel="noopener">Cómo llegar ›</a>`:''};
  return `<div class="nstops"><span class="nlab">${inTrip?'Hoy vamos a':'El primer día vamos a'}</span>${L.map(({k,o})=>`<div class="nstop"><b>${k==='restaurants'?'🍽️':k==='hotels'?'🏨':'📍'} ${esc(o.name)}</b><div class="nrow">${go(o)}<button type="button" class="nbtn" data-dest="${k}|${esc(o.id)}">Enseñar destino</button>${ADM()?`<button type="button" class="nbtn nx" data-dpx="${k}|${esc(o.id)}" aria-label="Quitar">×</button>`:''}</div></div>`).join('')}${ADM()?`<button type="button" class="nbtn nadd" data-dpadd="${hd}">+ ${L.length?'Otro sitio':'Elegir los sitios de hoy'}</button>`:L.length?'':'<p class="meta">Todavía no hay sitios elegidos.</p>'}</div>`}
 /* Sin traductor propio: enviaba lo escrito a un servicio externo. El enlace abre Google Translate con los idiomas puestos y sin ningún texto. */
-function trHTML(t){const L=natOf(t);if(!L||L[0]==='es')return '';return `<div class="ntr"><span class="nlab">Traducir · español → ${esc(L[2])}</span><div class="nrow"><a class="nbtn" href="https://translate.google.com/?sl=es&tl=${L[0]==='zh'?'zh-CN':L[0]}&op=translate" target="_blank" rel="noopener">Abrir Google Translate ›</a></div><p class="nsub">Se abre fuera de Wayfold. Lo que escribas allí lo recibe Google.</p></div>`}
+function trHTML(t){
+ const L=natOf(t),lang=L&&L[0]!=='es'?(L[0]==='zh'?'zh-CN':L[0]):'',url=(from,to)=>'https://translate.google.com/?sl='+encodeURIComponent(from)+'&tl='+encodeURIComponent(to)+'&op=translate';
+ const link=(id,from,to,label,secondary=false)=>`<a id="${id}" class="nbtn wf-tr-link${secondary?' wf-tr-back':''}" href="${esc(url(from,to))}" target="_blank" rel="noopener noreferrer">${esc(label)}</a>`;
+ const labels=lang?` ${link('nowTranslateOut','es',lang,tx('Traducir al '+L[2],'Translate from Spanish'))}${link('nowTranslateBack',lang,'es',tx('Traducir al español','Translate into Spanish'),true)}`:link('nowTranslateOpen','auto','es',tx('Abrir traductor','Open translator'));
+ return `<section class="ntr wf-translate" aria-labelledby="nowTranslateTitle"><h2 id="nowTranslateTitle" class="nlab">${tx('Traductor','Translator')}</h2><div class="nrow">${labels}</div><p class="nsub">${tx('Se abre Google Translate en otra pestaña. Escribe o utiliza la voz allí; Wayfold no envía texto de tu viaje.','Google Translate opens in another tab. Type or use voice there; Wayfold does not send your trip text.')}</p></section>`
+}
 let dpD=null;
 function dpOpen(d){const t=T();if(!t)return;const cur=new Set(((t.dayPlaces||{})[d]||[]).map(x=>x.join('|')));const all=[...(t.places||[]).filter(p=>!isAirport(p)).map(o=>['places',o]),...(t.restaurants||[]).map(o=>['restaurants',o]),...(t.hotels||[]).map(o=>['hotels',o])];
  const h=`<h3>Sitios del ${esc(fmt(d))}</h3><p class="meta">Marca a dónde vais ese día. Saldrán en «Ahora» con el botón para el taxista.</p><div class="dp-l">${all.map(([k,o])=>`<label class="wfs-sw"><input type="checkbox" data-dp="${k}|${esc(o.id)}" data-day="${d}"${cur.has(k+'|'+o.id)?' checked':''}><span><b>${k==='restaurants'?'🍽️':k==='hotels'?'🏨':'📍'} ${esc(o.name)}</b>${o.city?`<small>${esc(o.city)}</small>`:''}</span></label>`).join('')||'<p class="meta">Añade antes lugares o restaurantes al viaje.</p>'}</div><div class="first-b" style="margin-top:14px"><button type="button" class="btn" data-dclose>Hecho</button></div>`;
