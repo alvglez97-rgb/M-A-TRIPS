@@ -16,8 +16,8 @@ assert.match(render,/Una ocasión especial/);assert.match(render,/Que disfrutéi
 assert.ok(render.indexOf('id="wfWelcome"')<render.indexOf('id="wfStoryIntro"'));
 assert.doesNotMatch(render,/PRIVATE-|data-wf-welcome-edit/);assert.match(a.wfStoryHTML(t,'all',{},true),/data-wf-welcome-edit/);
 assert.doesNotMatch(a.wfStoryHTML(t,'all',{hist:true},false),/HISTORY-DETAIL|FACT-DETAIL/);
-assert.doesNotMatch(a.wfStoryHTML(empty,'all',{},false),/id="wfWelcome"|data-wf-welcome-edit/);
-assert.match(a.wfStoryHTML(empty,'all',{},true),/Escribir bienvenida/);
+assert.match(a.wfStoryHTML(empty,'all',{},false),/id="wfWelcome"/);assert.doesNotMatch(a.wfStoryHTML(empty,'all',{},false),/data-wf-welcome-edit/);
+assert.match(a.wfStoryHTML(empty,'all',{},true),/Personalizar bienvenida/);
 assert.doesNotMatch(a.wfWelcomeHTML({...empty,welcomeTitle:'Un título aislado'},false),/Un título/);
 assert.match(a.wfStoryEntry(t),/Una ocasión especial/);assert.doesNotMatch(a.wfStoryEntry(t),/PRIVATE-CONTEXT/);
 assert.equal(JSON.stringify(t),initial);
@@ -28,7 +28,7 @@ const p=a.wfWelcomePrompt(t,t);assert.match(p,/Familia/);assert.match(p,/PRIVATE
 assert.doesNotMatch(a.wfWelcomePrompt(t,t,true),/PRIVATE-CONTEXT|PRIVATE-BOOKING/);
 assert.doesNotMatch(a.wfWelcomeHTML({...t,welcomeTitle:'<script>bad</script>',welcomeText:'<img src=x onerror=alert(1)>'},false),/<script>|<img src=x/);
 assert.doesNotMatch(JSON.stringify(a.shareClean(t)),/welcomeReason|welcomeContext|welcomeTitle|welcomeText|PRIVATE-CONTEXT|Una ocasión especial/);
-const dup=a.dupTrip(t,'Otro viaje',t.start);for(const field of ['welcomeReason','welcomeContext','welcomeTitle','welcomeText'])assert.ok(!(field in dup));
+const dup=a.dupTrip(t,'Otro viaje',t.start);for(const field of ['welcomeReason','welcomeContext','welcomeTitle','welcomeText','presentationTitle','presentationText'])assert.ok(!(field in dup));
 assert.match(creation,/\$\{wfWelcomeFields\(\{\}\)\}/);assert.match(creation,/\.\.\.wfWelcomeRead\(f\)/);
 assert.match(html,/if\(e\.target\.elements\.welcomeReason\)Object\.assign\(data,wfWelcomeRead\(e\.target\)\)/);
 assert.match(html,/t\.id!==f\.dataset\.wfWelcomeform\|\|!wfStoryCanEdit\(\)/);

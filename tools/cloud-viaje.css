@@ -156,3 +156,11 @@ body.wfv{padding-bottom:calc(84px + env(safe-area-inset-bottom))}
 body.wfv #bname{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 @media(max-width:299px){.av-q{grid-template-columns:1fr}.av-q button{min-height:56px}.av-c{display:none}.av-h .av-t{max-width:none}.vbar-in button span{font-size:10px!important}}
 @media(max-width:359px){.top .faces{display:none}.av-go{padding:10px 16px!important;white-space:nowrap}.av-q button{font-size:13px}.av-h h1{font-size:36px}.av-c>img{height:96px}.fi-d>div{grid-template-columns:1fr;gap:0}}
+
+/* Five primary sections; practical tools are a separate labelled header action. */
+.wf-tools-btn{display:inline-flex;align-items:center;justify-content:center;gap:5px;border:0;border-radius:8px;background:transparent;color:var(--ink);font:inherit;font-size:12px;font-weight:700;min-height:44px;min-width:44px;padding:5px 8px;cursor:pointer;flex:none}
+.wf-tools-btn[aria-current=true]{background:var(--v1);color:var(--v1t)}
+.wf-tools-btn:focus-visible{outline:2px solid var(--cta);outline-offset:2px}
+@media(max-width:699px){body.wfv .top .brand{min-width:0;max-width:100%;flex:1;overflow:hidden}body.wfv .top .faces{display:none}.wf-tools-btn{flex-direction:column;font-size:10px;gap:2px;padding:2px 6px}body.wfv .top{gap:7px}.vbar-in button span{font-size:12px!important;white-space:nowrap}}
+@media(min-width:1024px) and (max-width:1350px){body.wfv .vbar{left:50%}.vbar-in{gap:16px}.vbar-in button span{font-size:14px!important}body.wfv .top .brand{max-width:calc(50vw - 315px);min-width:0;overflow:hidden}.top .faces{display:none}.wf-tools-btn{padding:4px 6px}}
+@media(min-width:1351px){body.wfv .vbar{left:48%}.vbar-in{gap:23px}.wf-tools-btn{padding:4px 8px}}

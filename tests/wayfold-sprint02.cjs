@@ -20,8 +20,8 @@ assert.match(h,/data-ficha="flights\|f1"/);assert.match(h,/data-ficha="hotels\|h
 assert.match(h,/data-wf-story-edit/);assert.match(h,/data-ics/);assert.match(h,/data-wf-story-map/);assert.match(h,/data-view="plan"/);assert.doesNotMatch(h,/PRIVATE-|Sugerencia sin reservar/);
 assert.equal(JSON.stringify(t),initial,'render must not mutate trip');
 const old={id:'old',name:'Viaje antiguo'};
-assert.doesNotMatch(a.wfStoryHTML(old,'all',{},false),/data-wf-story-edit|wfStoryIntro|Invalid Date|NaN|undefined/);
-assert.match(a.wfStoryHTML(old,'all',{},true),/Añadir presentación/);
+assert.doesNotMatch(a.wfStoryHTML(old,'all',{},false),/data-wf-story-edit|Invalid Date|NaN|undefined/);
+assert.match(a.wfStoryHTML(old,'all',{},true),/Preparar historia y destinos/);
 assert.match(a.wfStoryHTML(old,'all',{},false),/Fechas por definir/);
 const hidden=a.wfStoryHTML(t,'all',{log:true,stay:true,cal:true,food:true,map:true},false);
 assert.doesNotMatch(hidden,/data-ficha=|data-wf-story-map|data-view="plan"|data-wf-story-edit/);
@@ -30,15 +30,15 @@ assert.doesNotMatch(a.wfStoryRowsHTML(rows,'flights'),/data-ficha="hotels\|/);
 const changed={...t,flights:[{...t.flights[0],dep:'21:00'}]};
 assert.match(a.wfStoryHTML(changed,'flights',{},false),/21:00/);
 assert.match(a.wfStoryEntry(t,true),/id="nowStoryLink" data-view="viaje"/);
-assert.match(html,/\['viaje','Tu viaje',\['viaje'\],'',1\]/);
+assert.match(html,/const VIEWS=\[\['viaje','Mi viaje',\['viaje'\]/);
 assert.match(html,/for\(const id of \['ahora','mas','viaje'\]\)/);
 assert.match(html,/if\(VIEW==='viaje'\)wfStoryPaint\(t\)/);
 assert.match(html,/body\.wfv \.av-now,\.nowov,\.nav \.nowb\{background:var\(--cta/);
-assert.match(html,/t\.presentationTitle=f\.elements\.title\.value\.trim\(\)\.slice\(0,160\);t\.presentationText=f\.elements\.body\.value\.trim\(\)\.slice\(0,4000\);save\(t\)/);
+assert.match(html,/t\.presentationTitle=f\.elements\.title\.value\.trim\(\)\.slice\(0,160\);t\.presentationText=f\.elements\.body\.value\.trim\(\)\.slice\(0,12000\);save\(t\)/);
 if(process.env.WF_FIXTURES){
  const dir=process.env.WF_FIXTURES,css=html.match(/<style>([\s\S]*?)<\/style>/)[1],story=cut('const wfStoryKinds=','/* ---------- fin de Tu viaje ---------- */');
  const header='<!doctype html><html lang="es"><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Wayfold · Sprint 02 · Vista de prueba</title><style>'+css+'\n.testbar{display:flex;justify-content:space-between;align-items:center;padding:12px 5%;font-size:13px;border-bottom:1px solid #D4DBD8;color:#10444B;background:#FFFEFB}.testbar b{font-size:20px;letter-spacing:-.04em}.testnotice{font-size:12px;color:#52706e;margin:12px 5% 0}.band{padding-top:16px!important}.wf-story{max-width:1220px!important}.wf-story-cover{background:#893C21}.wfsd{z-index:100}.wf-story-index button{touch-action:manipulation}</style><body class="wfv" style="--wfg:#893C21"><header class="testbar"><b>wayfold.</b><span>TRAVEL · Vista de prueba</span></header><p class="testnotice">Datos ficticios · no se modifican viajes reales.</p><main id="viaje" class="band">';
- const nav='<nav class="vbar"><div class="vbar-in">'+['Ahora','Itinerario','Reservas','Explorar','Más'].map((l,i)=>'<button type="button" aria-current="'+(i===4)+'" data-demo-nav="'+l+'"><span>'+l+'</span></button>').join('')+'</div></nav>';
+ const nav='<nav class="vbar"><div class="vbar-in">'+['Mi viaje','Hoy','Itinerario','Reservas','Explorar'].map((l,i)=>'<button type="button" aria-current="'+(i===0)+'" data-demo-nav="'+l+'"><span>'+l+'</span></button>').join('')+'</div></nav>';
  // Render with the real formatters, filters and editor; off-network, with an in-memory trip only.
  const deps=[line('const esc='),cut('const MES=','const today='),line('const nightsOf='),line('const corta='),line('const fechas='),line('const tx=(es,en)')].join('\n');
  const stub='const EN=false,PPL=()=>[{},{}],FOLDER_NAME="Club de ejemplo",IMG=k=>"",focoDe=()=>"",foldSVG=()=>'+JSON.stringify(c.foldSVG())+';const $=s=>document.querySelector(s),FID="demo",OFFS=()=>({}),ADM=()=>true,readOnly=false,useLocal=true;let VIEW="viaje",LUGM="lista",wfD=null,trip='+JSON.stringify(t)+';const T=()=>trip,save=()=>{},toast=m=>{},wfDlg=h=>{if(!wfD){wfD=document.createElement("dialog");wfD.className="wfsd";document.body.appendChild(wfD);wfD.addEventListener("click",e=>{if(e.target.closest("[data-dclose]"))wfD.close()})}wfD.innerHTML="<div class=wfs>"+h+"</div>";wfD.showModal()},irA=v=>{},applyView=()=>{},scrollTo=()=>{};';

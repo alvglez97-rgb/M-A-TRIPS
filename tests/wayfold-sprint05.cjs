@@ -1,0 +1,17 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const html=fs.readFileSync(path.join(__dirname,'../f/index.html'),'utf8');
+const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j>i,a);return html.slice(i,j)};
+const line=a=>html.split('\n').find(l=>l.startsWith(a));
+const c=vm.createContext({EN:false,Date,Intl,PPL:()=>[],FOLDER_NAME:'Test',IMG:()=>'',focoDe:()=>'',foldSVG:()=>'',momento:t=>t.phase,FPREF:()=>true,offOf:()=>({})});
+vm.runInContext([line('const esc='),cut('const MES=','const today='),line('const nightsOf='),line('const corta='),line('const fechas='),line('const tx=(es,en)'),cut('const wfStoryKinds=','let WFST='),cut('const VIEWS=','let VIEW=')].join('\n')+'\nthis.api={VIEWS,raizV,wfStoryHTML,wfDefaultWelcome,wfEditorialRead,wfEditorialFields,wfWelcomePrompt};',c);
+const a=c.api, t={id:'test',name:'Islandia',welcomeReason:'familia',welcomeContext:'PRIVATE-FAMILY-BRIEF',phase:'antes'};
+assert.deepEqual(Array.from(a.VIEWS.filter(x=>!x[4]),x=>x[1]),['Mi viaje','Hoy','Itinerario','Reservas','Explorar']);
+assert.equal(a.raizV(t),'viaje');assert.equal(a.raizV({...t,phase:'durante'}),'ahora');assert.equal(a.raizV({...t,phase:'despues'}),'viaje');
+assert.equal(a.wfDefaultWelcome(t).title,'Bienvenidos a Islandia');assert.match(a.wfDefaultWelcome(t).body,/familia/);
+const h=a.wfStoryHTML(t,'all',{},false);assert.match(h,/Bienvenidos a Islandia|Historia y destinos/);assert.doesNotMatch(h,/PRIVATE-FAMILY-BRIEF/);assert.match(h,/<details class="wf-full-summary">/);
+assert.match(a.wfStoryHTML({...t,welcomeText:'Carta aprobada'},'all',{},false),/Carta aprobada/);
+assert.match(a.wfStoryHTML({...t,presentationText:'HISTORIA\n\nContenido comprobado'},'all',{},true),/<h4 class="wf-editorial-chapter">HISTORIA/);
+assert.match(a.wfEditorialFields(),/maxlength="12000"/);assert.match(a.wfEditorialRead({elements:{presentationText:{value:'x'.repeat(13000)}}}).presentationText,/^x{12000}$/);
+const prompt=a.wfWelcomePrompt({...t,places:[{name:'Reikiavik'}]},t,true);assert.match(prompt,/Reikiavik/);assert.doesNotMatch(prompt,/PRIVATE-FAMILY-BRIEF/);
+assert.match(html,/wfWelcomeFields\(\{\}\)\}.*wfEditorialFields\(\)/);assert.match(html,/\.\.\.wfEditorialRead\(f\)/);assert.match(html,/wfTools/);
+console.log('PASS: navigation, trip lifecycle, editable local welcome, private brief, chapters, expanded research field and default summary disclosure.');

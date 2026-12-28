@@ -151,3 +151,16 @@ button.wf-story-row{cursor:pointer}button.wf-story-row:hover{background:#EDF4F1}
 .wf-transfer-metrics span{padding:6px 10px;border:1px solid #D4DBD8;border-radius:6px;background:var(--hoja);font-weight:700;font-size:14px}
 .wf-transfer-card p{margin:8px 0;white-space:pre-line;font-size:15px;line-height:1.55}.wf-transfer-card p.meta{font-size:13px;margin:6px 0;color:var(--mute)}
 .wf-transfer-card p b,.wf-transfer-card p span{display:block}
+
+/* Sprint 05 — editorial book and concise overview. Preserve full, filtered summary on demand. */
+.wf-story-layout{grid-template-columns:minmax(0,1fr)!important}
+.wf-story-intro>.wf-story-panel-top,.wf-story-intro>h3,.wf-story-intro>.wf-story-prose,.wf-story-intro>.wf-destination,.wf-story-intro>.wf-story-stages,.wf-story-intro>.wf-story-intro-actions,.wf-story-intro>.wf-story-empty{max-width:760px;margin-left:auto;margin-right:auto}
+.wf-story-intro>.wf-story-prose{font-size:clamp(17px,1.8vw,20px);line-height:1.75}
+.wf-editorial-chapter{font:inherit;font-weight:700;font-size:clamp(19px,2.1vw,25px);line-height:1.35;color:var(--cta);margin:1.8em 0 .7em;letter-spacing:-.02em}
+.wf-story-quick{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wf-story-quick>.btn{flex:1 1 150px;justify-content:center;text-align:center}
+.wf-full-summary{border-top:1px solid var(--line);margin-top:16px;padding-top:10px}
+.wf-full-summary>summary,.wf-new-editorial>summary{cursor:pointer;min-height:44px;padding:12px 0;font-weight:700;color:var(--cta)}
+.wf-new-editorial{padding:10px 12px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.wf-new-editorial>label{margin-top:12px;display:grid;gap:6px}
+.wf-new-editorial textarea{width:100%;max-width:100%;box-sizing:border-box}
