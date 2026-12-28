@@ -1,0 +1,25 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+// Synthetic data only. Checks shared itinerary/booking transfer views, no new booking data.
+const html=fs.readFileSync(path.join(__dirname,'../f/index.html'),'utf8');
+const cut=(a,b)=>{const i=html.indexOf(a),j=html.indexOf(b,i);assert(i>=0&&j>i,a);return html.slice(i,j)};const line=a=>html.split('\n').find(l=>l.startsWith(a));
+const handlers=[],nodes=new Map();const make=()=>({hidden:false,innerHTML:'',appendChild(n){nodes.set(n.id,n)},querySelectorAll(){return[]},remove(){nodes.delete(this.id)}});
+for(const id of ['app','vhead','log','stay','food'])nodes.set(id,make());
+const doc={addEventListener(k,f){handlers.push({k,f})},createElement:()=>make()};const session={};
+const c=vm.createContext({EN:false,Date,Intl,document:doc,window:{scrollTo(){}},sessionStorage:{getItem:k=>session[k],setItem:(k,v)=>(session[k]=v)},$:s=>nodes.get(s.slice(1)),wfStoryCanEdit:()=>true,hImgs:()=>[],vt:f=>f(),applyView:()=>{},irA:v=>{c.VIEW=v},openEd:()=>{},home:false,VIEW:'res',T:()=>trip,OFFS:()=>({})});
+vm.runInContext([line('const esc='),line('const enc='),line('const gmdir='),cut('const MES=','const today='),line('const corta='),line('const tx=(es,en)'),line('const wfStoryDate='),cut('const WF_TRANSFER_MODES=','function ficha(k,id)'),cut('let RSEG=','/* ---------- mapas:')].join('\n')+'\nthis.api={wfTransferRows,wfTransferListHTML,resPaint,setSeg:s=>RSEG=s,getSeg:()=>RSEG};',c);
+const a=c.api, transfer={id:'tr1',kind:'traslado',title:'Estación a alojamiento',route:'Estación de ejemplo > Hotel de ejemplo',date:'2027-01-15',time:'09:40',transferMode:'walking',transferDuration:'8–10 min',transferDistance:'750 m',transferExit:'Salida norte',transferTip:'Consejo privado',status:'sugerencia'},trip={events:[{...transfer,id:'later',date:'2027-01-17'},{kind:'actividad',title:'Visita'},{...transfer,id:'unknown',date:'',time:''},transfer],hotels:[],flights:[],restaurants:[]};
+const original=JSON.stringify(trip);
+assert.deepEqual(Array.from(a.wfTransferRows(trip),x=>x.id),['tr1','later','unknown']);
+assert.deepEqual(Array.from(a.wfTransferRows(trip,{},'2027-01-15'),x=>x.id),['tr1']);
+assert.equal(a.wfTransferRows(trip,{cal:true}).length,0);
+const h=a.wfTransferListHTML(trip,{},true);assert.match(h,/Todos los traslados/);assert.match(h,/data-ficha="events\|tr1"/);assert.match(h,/travelmode=walking/);assert.match(h,/8–10 min/);assert.match(h,/Salida norte/);assert.match(h,/Estimación guardada/);assert.match(h,/Fecha por definir/);assert.match(h,/data-wf-add-transfer/);assert.doesNotMatch(h,/Consejo privado/);
+const daily=a.wfTransferListHTML(trip,{},false,'2027-01-15');assert.match(daily,/Traslados de hoy/);assert.match(daily,/data-wf-transfers/);assert.doesNotMatch(daily,/later|unknown|data-wf-add-transfer/);
+assert.equal(a.wfTransferListHTML(trip,{},false,'2027-01-16'),'');assert.equal(a.wfTransferListHTML(trip,{cal:true},true),'');
+assert.doesNotMatch(a.wfTransferListHTML(trip,{},false),/data-wf-add-transfer/);assert.match(a.wfTransferListHTML({}, {},true),/Añadir mi primer traslado/);
+assert.doesNotMatch(a.wfTransferListHTML({events:[{...transfer,route:'A',transferExit:'<img src=x onerror=alert(1)>'}]}),/href=|<img src=/);
+assert.equal(JSON.stringify(trip),original);
+a.setSeg('transfer');a.resPaint(trip,{});assert.equal(nodes.get('wfTransfers').hidden,false);assert.equal(nodes.get('log').hidden,true);assert.match(nodes.get('rseg').innerHTML,/data-rseg="transfer" aria-pressed="true">Traslados <small>3/);
+a.setSeg('transfer');a.resPaint(trip,{cal:true});assert.equal(nodes.get('wfTransfers').hidden,true);assert.doesNotMatch(nodes.get('rseg').innerHTML,/data-rseg="transfer"/);assert.notEqual(a.getSeg(),'transfer');
+a.setSeg('transfer');a.resPaint(trip,{});c.VIEW='plan';a.resPaint(trip,{});assert.equal(nodes.get('wfTransfers').hidden,true);assert.equal(nodes.has('rseg'),false);
+assert.match(html,/wfTransferListHTML\(t,OFFS\(\),false,td\)/);assert.match(html,/data-wf-transfers/);
+console.log('PASS: shared transfer list, ordering, today filter, map mode, empty states, section visibility, viewer/editor access, escaping and nonmutation.');
