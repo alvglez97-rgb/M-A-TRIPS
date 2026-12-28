@@ -564,18 +564,27 @@ async function stkGen(t,say){const th=albKey(t),A=ALB[th],B=CASTB(),F=CASTF();co
 
 /* ---------- reservas por secciones (vuelos, hoteles, restaurantes) sin hoteles repetidos ---------- */
 let RSEG=sessionStorage.getItem('wf-rseg')||'hot';
-function resPaint(t,OFF){const log=$('#log'),stay=$('#stay'),food=$('#food');let bar=$('#rseg');
- if(VIEW!=='res'){if(bar)bar.remove();return}
+function resPaint(t,OFF){const log=$('#log'),stay=$('#stay'),food=$('#food');let bar=$('#rseg'),mob=$('#wfTransfers');
+ if(VIEW!=='res'){if(bar)bar.remove();if(mob)mob.hidden=true;return}
+ const options=[['fly',!OFF.log],['hot',!OFF.stay],['food',!OFF.food],['transfer',!OFF.cal]];
+ if(!options.some(([k,v])=>v&&k===RSEG))RSEG=options.find(([k,v])=>v)?.[0]||'hot';
+ const transfers=wfTransferRows(t,OFF);
+ if(!mob){mob=document.createElement('section');mob.id='wfTransfers';mob.className='band';$('#app').appendChild(mob)}
+ mob.hidden=RSEG!=='transfer'||!!OFF.cal;
+ if(!mob.hidden)mob.innerHTML=`<div class="wrap wf-transfer-wrap">${wfTransferListHTML(t,OFF,wfStoryCanEdit())}</div>`;
  const nf=(t.flights||[]).length,nh=(t.hotels||[]).length,nr=(t.restaurants||[]).length;
  if(!bar){bar=document.createElement('div');bar.id='rseg';bar.className='vseg rseg';$('#vhead').appendChild(bar)}
- bar.innerHTML=[['fly','Vuelos',nf],['hot','Hoteles',nh],['food','Restaurantes',nr]].filter(x=>x[0]!=='food'||!OFF.food).map(([k,l,n])=>`<button type="button" data-rseg="${k}" aria-pressed="${k===RSEG}">${l} <small>${n}</small></button>`).join('')+(OFF.docs?'':'<button type="button" class="rs-doc" data-view="doc">Documentos</button>');
- if(stay)stay.hidden=RSEG!=='hot';if(food)food.hidden=RSEG!=='food'||!!OFF.food;
- if(log){log.hidden=RSEG==='food';const cols=log.querySelectorAll(':scope>.wrap>div');if(cols[0])cols[0].hidden=RSEG!=='fly';if(cols[1])cols[1].hidden=RSEG!=='hot';
+ bar.innerHTML=[['fly','Vuelos',nf],['hot','Hoteles',nh],['transfer','Traslados',transfers.length],['food','Restaurantes',nr]].filter(x=>options.some(([k,v])=>k===x[0]&&v)).map(([k,l,n])=>`<button type="button" data-rseg="${k}" aria-pressed="${k===RSEG}">${l} <small>${n}</small></button>`).join('')+(OFF.docs?'':'<button type="button" class="rs-doc" data-view="doc">Documentos</button>');
+ if(stay)stay.hidden=RSEG!=='hot'||!!OFF.stay;if(food)food.hidden=RSEG!=='food'||!!OFF.food;
+ if(log){log.hidden=RSEG==='food'||RSEG==='transfer'||!!OFF.log;const cols=log.querySelectorAll(':scope>.wrap>div');if(cols[0])cols[0].hidden=RSEG!=='fly';if(cols[1])cols[1].hidden=RSEG!=='hot';
   const hs=(t.hotels||[]).filter(h=>hImgs(h).length),ids=new Set(hs.map(h=>h.id));
   if(cols[1])cols[1].querySelectorAll('.pass[data-k=hotels]').forEach(p=>{const w=p.closest('.cw');if(w)w.hidden=ids.has(p.dataset.id)});
   if(cols[1]&&hs.length){const h2=cols[1].querySelector('h2');if(h2)h2.textContent=hs.length===(t.hotels||[]).length?'Añadir alojamiento':'Otros alojamientos'}}
  if(stay){const hs=(t.hotels||[]).filter(h=>hImgs(h).length);stay.querySelectorAll(':scope>section.stay').forEach((s,i)=>{if(!hs[i]||s.querySelector('[data-dest]'))return;const tx=s.querySelector('.stay-text');tx&&tx.insertAdjacentHTML('beforeend',`<div class="nrow"><button type="button" class="btn alt" data-k="hotels" data-id="${esc(hs[i].id)}">Abrir ficha</button><button type="button" class="btn alt" data-dest="hotels|${esc(hs[i].id)}">Enseñar destino</button></div>`)})}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rseg]');if(!b)return;RSEG=b.dataset.rseg;sessionStorage.setItem('wf-rseg',RSEG);vt(()=>{applyView();window.scrollTo(0,0)},'fwd')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rseg],[data-wf-transfers],[data-wf-add-transfer]');if(!b)return;const t=T(),O=OFFS();if(!t||home)return;
+ if(b.hasAttribute('data-wf-add-transfer')){if(!O.cal&&wfStoryCanEdit())openEd('events',null,{kind:'traslado',date:t.start||''});return}
+ if(b.hasAttribute('data-wf-transfers')&&O.cal)return;
+ RSEG=b.dataset.rseg||'transfer';sessionStorage.setItem('wf-rseg',RSEG);vt(()=>{if(VIEW!=='res')irA('res');applyView();window.scrollTo(0,0)},'fwd')});
 
 /* ---------- mapas: buscar en OpenStreetMap la ubicación de lo que no la tenga ---------- */
 let geoBusy=false;const geoDone=new Set();

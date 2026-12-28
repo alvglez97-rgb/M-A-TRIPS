@@ -966,6 +966,24 @@ button.wf-story-row{cursor:pointer}button.wf-story-row:hover{background:#EDF4F1}
 .wf-new-editorial{padding:10px 12px;border:1px solid var(--line);border-radius:12px;min-width:0}
 .wf-new-editorial>label{margin-top:12px;display:grid;gap:6px}
 .wf-new-editorial textarea{width:100%;max-width:100%;box-sizing:border-box}
+
+/* Shared mobility, readable and actionable at phone, tablet and desktop widths. */
+.wf-transfer-wrap{max-width:980px;margin-inline:auto}
+.wf-mobility{min-width:0;overflow-wrap:anywhere}
+.wf-mobility-list{padding:0;list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:12px;margin:16px 0 0}
+.av-main .wf-mobility-list{grid-template-columns:1fr}
+.wf-mobility-card{background:var(--hoja);border:1px solid var(--line);border-radius:12px;padding:clamp(14px,2.4vw,20px);min-width:0;display:flex;flex-direction:column;align-items:stretch}
+.wf-mobility-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px;flex-wrap:wrap}
+.wf-mobility-date{color:var(--mute);font-size:13px;font-weight:600}
+.wf-mobility-card h3{margin:8px 0 5px;font-size:19px;color:var(--cta);line-height:1.35}
+.wf-mobility-route{margin:0;color:var(--ink);font-size:15px;line-height:1.45}
+.wf-mobility-card .wf-transfer-metrics{margin:10px 0 4px}
+.wf-mobility-card .meta{margin:4px 0 8px}
+.wf-mobility-meet{font-size:14px;line-height:1.45;margin:8px 0 12px}.wf-mobility-meet b,.wf-mobility-meet span{display:block}
+.wf-mobility-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:auto;padding-top:12px}
+.wf-mobility-actions .btn{flex:1 1 124px;min-height:44px;text-align:center;justify-content:center}
+.wf-mobility .wf-story-panel-top .av-l{min-height:44px}
+@media(max-width:480px){.rseg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.rseg button{min-height:44px;min-width:0;word-break:normal;overflow-wrap:anywhere}.rseg .rs-doc{grid-column:1/-1;justify-self:start}}
 </style>
 </head>
 <body>
@@ -980,7 +998,7 @@ button.wf-story-row{cursor:pointer}button.wf-story-row:hover{background:#EDF4F1}
 <script>
 {
 /* Carpeta de Wayfold. SEALED=true cuando el viaje se publica cifrado con la llave de la carpeta (lo cambia tools/seal.mjs) */
-(()=>{const B='04ca03934199',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
+(()=>{const B='ef295f4f2c4e',k='wf-build-reload';fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'}).then(r=>r.text()).then(t=>{const m=t.match(/const B='([0-9a-f]{12})'/);if(m&&m[1]!==B&&sessionStorage.getItem(k)!==m[1]){sessionStorage.setItem(k,m[1]);location.reload()}}).catch(()=>{})})();
 const FID=new URLSearchParams(location.search).get('c')||'',FOLDER='wf-'+FID,SEALED=false;let FOLDER_NAME='Wayfold',FMETA={},W=null,IC=null,RAW={};
 const PEOPLE=()=>FMETA.cast||FMETA.people||[];const WHO=()=>FMETA.who||(FMETA.people||[]).map(p=>p.name).join(', ').replace(/, ([^,]*)$/,' y $1');
 const pn=t=>{const P=PEOPLE();return String(t).replace(/Maria/g,(P[0]||{}).name||'').replace(/Alvaro/g,(P[1]||{}).name||'')};
@@ -1865,18 +1883,27 @@ async function stkGen(t,say){const th=albKey(t),A=ALB[th],B=CASTB(),F=CASTF();co
 
 /* ---------- reservas por secciones (vuelos, hoteles, restaurantes) sin hoteles repetidos ---------- */
 let RSEG=sessionStorage.getItem('wf-rseg')||'hot';
-function resPaint(t,OFF){const log=$('#log'),stay=$('#stay'),food=$('#food');let bar=$('#rseg');
- if(VIEW!=='res'){if(bar)bar.remove();return}
+function resPaint(t,OFF){const log=$('#log'),stay=$('#stay'),food=$('#food');let bar=$('#rseg'),mob=$('#wfTransfers');
+ if(VIEW!=='res'){if(bar)bar.remove();if(mob)mob.hidden=true;return}
+ const options=[['fly',!OFF.log],['hot',!OFF.stay],['food',!OFF.food],['transfer',!OFF.cal]];
+ if(!options.some(([k,v])=>v&&k===RSEG))RSEG=options.find(([k,v])=>v)?.[0]||'hot';
+ const transfers=wfTransferRows(t,OFF);
+ if(!mob){mob=document.createElement('section');mob.id='wfTransfers';mob.className='band';$('#app').appendChild(mob)}
+ mob.hidden=RSEG!=='transfer'||!!OFF.cal;
+ if(!mob.hidden)mob.innerHTML=`<div class="wrap wf-transfer-wrap">${wfTransferListHTML(t,OFF,wfStoryCanEdit())}</div>`;
  const nf=(t.flights||[]).length,nh=(t.hotels||[]).length,nr=(t.restaurants||[]).length;
  if(!bar){bar=document.createElement('div');bar.id='rseg';bar.className='vseg rseg';$('#vhead').appendChild(bar)}
- bar.innerHTML=[['fly','Vuelos',nf],['hot','Hoteles',nh],['food','Restaurantes',nr]].filter(x=>x[0]!=='food'||!OFF.food).map(([k,l,n])=>`<button type="button" data-rseg="${k}" aria-pressed="${k===RSEG}">${l} <small>${n}</small></button>`).join('')+(OFF.docs?'':'<button type="button" class="rs-doc" data-view="doc">Documentos</button>');
- if(stay)stay.hidden=RSEG!=='hot';if(food)food.hidden=RSEG!=='food'||!!OFF.food;
- if(log){log.hidden=RSEG==='food';const cols=log.querySelectorAll(':scope>.wrap>div');if(cols[0])cols[0].hidden=RSEG!=='fly';if(cols[1])cols[1].hidden=RSEG!=='hot';
+ bar.innerHTML=[['fly','Vuelos',nf],['hot','Hoteles',nh],['transfer','Traslados',transfers.length],['food','Restaurantes',nr]].filter(x=>options.some(([k,v])=>k===x[0]&&v)).map(([k,l,n])=>`<button type="button" data-rseg="${k}" aria-pressed="${k===RSEG}">${l} <small>${n}</small></button>`).join('')+(OFF.docs?'':'<button type="button" class="rs-doc" data-view="doc">Documentos</button>');
+ if(stay)stay.hidden=RSEG!=='hot'||!!OFF.stay;if(food)food.hidden=RSEG!=='food'||!!OFF.food;
+ if(log){log.hidden=RSEG==='food'||RSEG==='transfer'||!!OFF.log;const cols=log.querySelectorAll(':scope>.wrap>div');if(cols[0])cols[0].hidden=RSEG!=='fly';if(cols[1])cols[1].hidden=RSEG!=='hot';
   const hs=(t.hotels||[]).filter(h=>hImgs(h).length),ids=new Set(hs.map(h=>h.id));
   if(cols[1])cols[1].querySelectorAll('.pass[data-k=hotels]').forEach(p=>{const w=p.closest('.cw');if(w)w.hidden=ids.has(p.dataset.id)});
   if(cols[1]&&hs.length){const h2=cols[1].querySelector('h2');if(h2)h2.textContent=hs.length===(t.hotels||[]).length?'Añadir alojamiento':'Otros alojamientos'}}
  if(stay){const hs=(t.hotels||[]).filter(h=>hImgs(h).length);stay.querySelectorAll(':scope>section.stay').forEach((s,i)=>{if(!hs[i]||s.querySelector('[data-dest]'))return;const tx=s.querySelector('.stay-text');tx&&tx.insertAdjacentHTML('beforeend',`<div class="nrow"><button type="button" class="btn alt" data-k="hotels" data-id="${esc(hs[i].id)}">Abrir ficha</button><button type="button" class="btn alt" data-dest="hotels|${esc(hs[i].id)}">Enseñar destino</button></div>`)})}}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-rseg]');if(!b)return;RSEG=b.dataset.rseg;sessionStorage.setItem('wf-rseg',RSEG);vt(()=>{applyView();window.scrollTo(0,0)},'fwd')});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-rseg],[data-wf-transfers],[data-wf-add-transfer]');if(!b)return;const t=T(),O=OFFS();if(!t||home)return;
+ if(b.hasAttribute('data-wf-add-transfer')){if(!O.cal&&wfStoryCanEdit())openEd('events',null,{kind:'traslado',date:t.start||''});return}
+ if(b.hasAttribute('data-wf-transfers')&&O.cal)return;
+ RSEG=b.dataset.rseg||'transfer';sessionStorage.setItem('wf-rseg',RSEG);vt(()=>{if(VIEW!=='res')irA('res');applyView();window.scrollTo(0,0)},'fwd')});
 
 /* ---------- mapas: buscar en OpenStreetMap la ubicación de lo que no la tenga ---------- */
 let geoBusy=false;const geoDone=new Set();
@@ -2103,6 +2130,21 @@ document.addEventListener('change',e=>{
  f.hidden=f.disabled=e.target.value!=='traslado';
 });
 
+/* Traslados guardados: the same events as the itinerary, not duplicate bookings. */
+function wfTransferRows(t,O={},day=''){
+ if(O.cal)return [];
+ const list=(Array.isArray(t.events)?t.events:[]).filter(o=>o&&o.kind==='traslado'&&(!day||o.date===day));
+ return list.slice().sort((a,b)=>(wfStoryDate(a.date)||'9999').localeCompare(wfStoryDate(b.date)||'9999')||(String(a.time||'99')).localeCompare(String(b.time||'99')));
+}
+function wfTransferListHTML(t,O={},canEdit=false,day=''){
+ if(O.cal)return '';
+ const rows=wfTransferRows(t,O,day);
+ if(day&&!rows.length)return '';
+ const title=day?tx('Traslados de hoy','Today’s transfers'):tx('Todos los traslados','All transfers');
+ const group=(o)=>{const route=String(o.route||'').split('>').map(x=>x.trim()).filter(Boolean),link=route.length>=2?wfTransferMap(o,route):'',mode=WF_TRANSFER_MODES.find(x=>x[0]===o.transferMode),info=[mode?tx(mode[1],mode[2]):'',o.transferDuration,o.transferDistance].filter(Boolean),d=wfStoryDate(o.date);
+  return `<li class="wf-mobility-card"><div class="wf-mobility-top"><span class="wf-mobility-date">${d?esc(corta(d)):tx('Fecha por definir','Date to be planned')}${o.time?' · '+esc(o.time):''}</span>${o.status?`<span class="wf-story-status">${esc(o.status)}</span>`:''}</div><h3 data-noi18n>${esc(o.title||tx('Traslado','Transfer'))}</h3>${route.length>=2?`<p class="wf-mobility-route" data-noi18n>${route.map(esc).join(' → ')}</p>`:o.place?`<p class="wf-mobility-route" data-noi18n>${esc(o.place)}</p>`:''}${info.length?`<div class="wf-transfer-metrics">${info.map(x=>'<span data-noi18n>'+esc(x)+'</span>').join('')}</div>`:''}${o.transferDuration||o.transferDistance?`<p class="meta">${tx('Estimación guardada · puede variar','Saved estimate · may vary')}</p>`:''}${o.transferExit?`<p class="wf-mobility-meet"><b>${tx('Punto de encuentro / salida','Meeting point / exit')}</b><span data-noi18n>${esc(o.transferExit)}</span></p>`:''}<div class="wf-mobility-actions">${link?`<a class="btn" href="${esc(link)}" target="_blank" rel="noopener noreferrer">${tx('Cómo llegar','Directions')}</a>`:''}${o.id?`<button type="button" class="btn alt" data-ficha="events|${esc(o.id)}">${tx('Ver detalles','View details')}</button>`:''}</div></li>`;};
+ return `<section class="av-s wf-mobility" aria-label="${title}"><div class="wf-story-panel-top"><h2>${title}</h2>${canEdit&&!day?`<button type="button" class="av-l" data-wf-add-transfer>${tx('Añadir traslado','Add transfer')}</button>`:''}${day?`<button type="button" class="av-l" data-wf-transfers>${tx('Ver todos','View all')}</button>`:''}</div>${rows.length?`<ul class="wf-mobility-list">${rows.map(group).join('')}</ul>`:`<p class="meta">${tx('Guarda aquí cómo vais de un sitio a otro: trenes, taxis, autobuses, traslados privados o a pie. Lo que añadas también aparecerá en el itinerario.','Save how you get from place to place: trains, taxis, buses, private transfers or walking. Added transfers also appear in your itinerary.')}</p>${canEdit?`<button type="button" class="btn" data-wf-add-transfer>${tx('Añadir mi primer traslado','Add my first transfer')}</button>`:''}`}</section>`;
+}
 function ficha(k,id){const t=T(),o=t&&(t[k]||[]).find(x=>x.id===id);if(!o)return;if(!FICHA||FICHA[1]!==id)PED=null;FICHA=[k,id];const x=destino(t,k,id),im=fichaFoto(t,k,o),dia=k==='places'?enDia(t,o):null;
  const it={k,o,title:o.title||o.name||''},l=itemLink(t,it),R=[];const fila=(a,b,c)=>b&&R.push(`<div><dt>${a}</dt><dd${c||''}>${b}</dd></div>`);
  if(k==='flights'){fila('Salida',esc(cuando(o.date,o.dep))+(o.from?' · '+esc(o.from):''));fila('Llegada',esc([o.arr&&o.date&&llegaEl(o)!==o.date?cuando(llegaEl(o)):'',o.arr&&horaL(o)].filter(Boolean).join(' · '))+(o.to?' · '+esc(o.to):''));fila('Vuelo',esc([o.airline,o.number].filter(Boolean).join(' ')));if(o.dep||o.arr)R.push('<p class="meta">Cada hora es la del aeropuerto que la acompaña.</p>')}
@@ -2253,7 +2295,7 @@ function wfStoryHTML(t,k,O,canEdit){
  <div class="wf-story-layout">
  ${intro?`<section class="wf-story-panel wf-story-intro" id="wfStoryIntro" aria-labelledby="wfStoryIntroTitle"><div class="wf-story-panel-top"><h2 id="wfStoryIntroTitle" tabindex="-1">${tx('Historia y destinos','History & destinations')}</h2>${canEdit?`<button type="button" class="av-l" data-wf-story-edit>${body||t.presentationTitle?tx('Editar','Edit'):tx('Preparar historia y destinos','Prepare history & destinations')}</button>`:''}</div>${title?`<h3 data-noi18n>${esc(title)}</h3>`:''}${body?`<div class="wf-story-prose" data-noi18n>${wfStoryProse(body)}</div>`:canEdit?`<p class="wf-story-empty">${tx('Añade la historia del destino y una descripción de cada etapa. Puedes preparar una solicitud de investigación para tu IA y guardar el relato que apruebes.','Add destination history and a description of each stop. Prepare a research request for your AI and save the story you approve.')}</p>`:''}${!body&&!cultural&&!canEdit?'<p class="wf-story-empty">'+tx('La guía del destino aún está por completar.','The destination guide is not complete yet.')+'</p>':''}${cultural}${cities.length?`<div class="wf-story-stages"><h3>${tx('Etapas guardadas','Saved stops')}</h3><ol>${cities.map(c=>'<li data-noi18n>'+esc(c)+'</li>').join('')}</ol></div>`:''}<div class="wf-story-intro-actions"><button type="button" class="btn alt" data-view="doc">${tx('Guías y documentos','Guides & documents')}</button><button type="button" class="av-l" data-view="info">${tx('Información práctica','Practical information')}</button></div></section>`:''}
  <section class="wf-story-panel wf-story-summary" id="wfStorySummary" aria-labelledby="wfStorySummaryTitle"><div class="wf-story-panel-top"><h2 id="wfStorySummaryTitle" tabindex="-1">${tx('Resumen','Overview')}</h2><div class="wf-transfer-actions">${canEdit&&!O.cal?`<button type="button" class="av-l" data-wf-transfer-new>${tx('Añadir traslado','Add transfer')}</button>`:''}<button type="button" class="av-l" data-ics>${tx('Exportar calendario','Export calendar')}</button></div></div>
- <div class="wf-story-quick">${!O.cal?`<button type="button" class="btn alt" data-view="plan">${tx('Ver itinerario','View itinerary')}</button>`:''}${(!O.log||!O.stay||!O.food)?`<button type="button" class="btn alt" data-view="res">${tx('Ver reservas','View bookings')}</button>`:''}${!O.map?`<button type="button" class="btn alt" data-wf-story-map>${tx('Ver mapa','View map')}</button>`:''}</div>
+ <div class="wf-story-quick">${!O.cal?`<button type="button" class="btn alt" data-view="plan">${tx('Ver itinerario','View itinerary')}</button><button type="button" class="btn alt" data-wf-transfers>${tx('Ver traslados','View transfers')}</button>`:''}${(!O.log||!O.stay||!O.food)?`<button type="button" class="btn alt" data-view="res">${tx('Ver reservas','View bookings')}</button>`:''}${!O.map?`<button type="button" class="btn alt" data-wf-story-map>${tx('Ver mapa','View map')}</button>`:''}</div>
  <details class="wf-full-summary"><summary>${tx('Resumen detallado','Detailed overview')} · ${rows.length}</summary><div class="wf-story-filters" role="group" aria-label="${tx('Filtrar resumen','Filter overview')}">${wfStoryKinds.map(f=>`<button type="button" data-wf-story-filter="${f}" aria-pressed="${f===k}">${wfStoryLabel(f)} <small>${wfStorySelect(rows,f).length}</small></button>`).join('')}</div>
  <div id="wfStoryList" aria-live="polite">${wfStoryRowsHTML(rows,k)}</div></details></section></div>${wfTokyoTransferHTML(t,O,canEdit)}</div>`;
 }
@@ -2461,7 +2503,7 @@ function duranteHTML(t){const ds=days(t),now=tripNow(t),td=iso(todayT(t)),di=ds.
  const practical=`<div class="av-g av-he av-practical">${stopsHTML(t,td,true)}<div class="av-s av-tr">${trHTML(t)}${c$&&c$!=='EUR'?`<label class="nconv"><input type="number" inputmode="decimal" id="nowCv" placeholder="1000" aria-label="Importe en ${esc(c$)}"> ${esc(c$)} = <b id="nowCvO">–</b></label>`:''}${fr?`<div class="nfr"><span class="nlab">Frase del momento</span><b data-noi18n>${esc(fr[0])}</b><span>${esc(fr[1])}</span></div>`:''}</div></div>`;
  return `${nd?'':`<header class="av-now"><div><p class="av-k">Día ${di<0?ds.length:di+1} de ${ds.length} · <span data-noi18n>${esc(t.name)}</span></p><h1>${hh<6||hh>=21?'Buenas noches':hh<13?'Buenos días':'Buenas tardes'}${yo?`, <span data-noi18n>${esc(yo)}</span>`:''}</h1></div>${wfClocksHTML(t,fl)}
  ${cu?`<p class="av-w">${wmo(cu.weather_code)[0]} ${deg(cu.temperature_2m)}<span>${w?`${deg(w.lo)} a ${deg(w.hi)}`:''}</span></p>`:w?`<p class="av-w">${wmo(w.c)[0]} ${deg(w.lo)} a ${deg(w.hi)}</p>`:''}</header>`}
- <div class="av-g av-du"><div class="av-main">${nxt}${avisosHTML(t)}${wfTokyoTransfer(t,OFFS())?.date===td?wfTokyoTransferHTML(t,OFFS(),wfStoryCanEdit()):''}${fl?'':practical}</div><div class="av-side">${atajos(t,'durante')}
+ <div class="av-g av-du"><div class="av-main">${nxt}${avisosHTML(t)}${wfTransferListHTML(t,OFFS(),false,td)}${wfTokyoTransfer(t,OFFS())?.date===td?wfTokyoTransferHTML(t,OFFS(),wfStoryCanEdit()):''}${fl?'':practical}</div><div class="av-side">${atajos(t,'durante')}
  ${nd&&!(nd!==td&&hoyQ.length)?'':`<section class="av-s"><div class="av-sh"><h2>${resto.length&&!nd?'Después':'Hoy'}</h2><button type="button" class="av-l" data-verdia="${td}">Día completo</button></div>${hoyQ.length?`<ol class="av-hoy">${hoyQ.map(x=>`<li><button type="button" data-ficha="${x.o.k}|${esc(x.o.o.id)}"><time>${esc(x.o.time||'—')}</time><span><b data-noi18n>${esc(x.o.title)}</b>${sub(x)?`<small>${esc(sub(x))}</small>`:''}${x.o.k==='restaurants'?pedirTop(x.o.o):''}</span></button></li>`).join('')}</ol>`:`<p class="meta">${nx&&nx.d===td?'No hay nada más apuntado para hoy.':'No queda nada más para hoy.'}</p>`}</section>`}
  ${h?`<section class="av-ho"><div><p class="av-k">Esta noche</p><button type="button" class="av-hn" data-ficha="hotels|${esc(h.id)}" data-noi18n>${esc(h.name)}</button></div><div class="av-bt">${dir?`<a class="btn" href="https://www.google.com/maps/dir/?api=1&destination=${enc(dir)}" target="_blank" rel="noopener">Volver al hotel</a>`:''}<button type="button" class="btn alt" data-dest="hotels|${esc(h.id)}">Enseñar destino</button></div></section>`:''}${vienenHTML(t,true)}${fl?practical:''}</div></div>`}
 const ahoraHTML=t=>{const m=momento(t);return `<div class="wrap av ${m}">${m==='durante'&&!OFFS().now?duranteHTML(t):m==='despues'?despuesHTML(t):antesHTML(t)}</div>`};
@@ -2511,7 +2553,7 @@ function pickDay(t){const ds=days(t),td=iso(todayT(t));return ds.includes(td)?td
 function applyView(){const app=$('#app'),t=T();let bar=$('#vbar');
  if(home||!t||!app.querySelector('.hero')){if(bar)bar.remove();$('#wfTools')?.remove();document.body.classList.remove('wfv');try{applyMode()}catch(e){}return}
  if(WF_VIEW_TRIP&&WF_VIEW_TRIP!==t.id){VIEW=null;DAYSEL=null}WF_VIEW_TRIP=t.id;
- document.body.classList.add('wfv');const OFF=OFFS(),hay=x=>x[0]==='ahora'||x[0]==='mas'||x[0]==='info'||x[0]==='viaje'||x[2].some(id=>!OFF[id]);
+ document.body.classList.add('wfv');const OFF=OFFS(),hay=x=>x[0]==='ahora'||x[0]==='mas'||x[0]==='info'||x[0]==='viaje'||x[0]==='res'&&!OFF.cal||x[2].some(id=>!OFF[id]);
  if(!VIEW||!vDe(VIEW)||!hay(vDe(VIEW)))VIEW=raizV(t);const v=vDe(VIEW),show=new Set(v[2].filter(id=>!OFF[id]));
  if(!bar){bar=document.createElement('nav');bar.id='vbar';bar.className='vbar';bar.setAttribute('aria-label','Secciones del viaje');document.body.appendChild(bar)}
  bar.innerHTML=`<div class="vbar-in">${VIEWS.filter(x=>!x[4]&&hay(x)).map(([k,l,,ic])=>`<button type="button" data-view="${k}" aria-current="${k===VIEW||k==='res'&&VIEW==='doc'}"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ic}</svg><span>${l}</span></button>`).join('')}</div>`;
