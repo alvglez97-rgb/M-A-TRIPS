@@ -217,6 +217,102 @@ document.addEventListener('click',async e=>{
  const n=e.target.closest('[data-shnat]');if(n){try{await navigator.share({title:t.name||'Viaje',text:(t.name||'Nuestro viaje')+' · Wayfold',url:n.dataset.shnat})}catch(err){}return}
 });
 
+/* ---------- Diseña tu viaje: borrador local, revisión y creación explícita ---------- */
+function wfDesignDates(start,end){
+ if(!start||!end||wfImportValue('date','date',start)!==start||wfImportValue('date','date',end)!==end||end<start)return [];
+ const first=Date.parse(start+'T00:00:00Z'),last=Date.parse(end+'T00:00:00Z'),n=(last-first)/864e5+1;
+ return n<=60?Array.from({length:n},(_,i)=>new Date(first+i*864e5).toISOString().slice(0,10)):[];
+}
+const wfDesignCanCreate=()=>FADM()&&(!readOnly||useLocal);
+const wfDesignKinds=[['flights','Vuelo'],['hotels','Alojamiento'],['restaurants','Restaurante']];
+const wfDesignPaces=[['calma','Con calma'],['equilibrado','Equilibrado'],['intenso','Aprovechar el día']];
+function wfDesignReservation(d,kind,values){
+ if(!WF_IMPORT_FIELDS[kind])return {error:'Tipo de reserva no válido.'};
+ const o={status:'pendiente'};
+ for(const [key,label,type,,req] of WF_IMPORT_FIELDS[kind]){
+  const raw=String(values[key]||''),v=wfImportValue(key,type,raw);
+  if(!v&&(req||raw.trim()))return {error:'Revisa: '+label};if(v)o[key]=v;
+ }
+ if(kind==='hotels'&&o.checkout<=o.checkin)return {error:'La salida debe ser posterior a la entrada.'};
+ if(kind==='flights'&&o.from===o.to)return {error:'Comprueba los aeropuertos.'};
+ const date=kind==='hotels'?o.checkin:o.date;
+ if(date<d.start||date>d.end||(kind==='hotels'&&o.checkout>d.end))return {error:'Las fechas no coinciden con el viaje.'};
+ if(wfImportFindDuplicate(d,kind,o))return {error:'Ya has añadido una reserva similar.'};
+ return {value:o};
+}
+function wfDesignRows(d){
+ return wfDesignDates(d.start,d.end).map(date=>{
+  const items=[];
+  (d.flights||[]).filter(x=>x.date===date).forEach(x=>items.push({kind:'flights',title:x.number+' · '+x.from+' → '+x.to,time:x.dep||''}));
+  (d.hotels||[]).filter(x=>x.checkin===date||x.checkout===date).forEach(x=>items.push({kind:'hotels',title:x.name+' · '+(x.checkin===date?'Entrada':'Salida')}));
+  (d.restaurants||[]).filter(x=>x.date===date).forEach(x=>items.push({kind:'restaurants',title:x.name,time:x.time}));
+  return {date,items};
+ });
+}
+function wfDesignIdeas(d){
+ const rows=wfDesignRows(d);
+ return rows.filter(r=>!r.items.length).map(r=>{
+  const title=r.date===d.start?'Llegada y orientación':r.date===d.end?'Últimos momentos y regreso':({calma:'Un día sin prisas',equilibrado:'Descubrimientos y tiempo libre',intenso:'Un día para explorar'})[d.pace]||'Tiempo para explorar';
+  return {date:r.date,title,kind:'actividad',status:'sugerencia',notes:'Idea de organización, sin lugar ni horario asignados. Personaliza este día.'};
+ });
+}
+function wfDesignTrip(d,id,withIdeas){
+ const out={id,name:d.name,start:d.start,end:d.end,arrivalCountry:d.arrivalCountry||'',subtitle:'',travellers:d.who.join(', ').replace(/, ([^,]*)$/,' y $1'),welcomeReason:d.welcomeReason||'',welcomeContext:d.welcomeContext||'',events:withIdeas?wfDesignIdeas(d).map(x=>({...x,id:uid()})):[],flights:[],hotels:[],restaurants:[],places:[],photos:[]};
+ for(const [kind] of wfDesignKinds)out[kind]=(d[kind]||[]).map(x=>({...x,id:uid()}));
+ return out;
+}
+function wfDesignOpen(){
+ if(!wfDesignCanCreate()){toast('Solo los administradores de la carpeta pueden crear viajes.');return}
+ const people=(FMETA.people||[]).map(p=>p.name),d={name:'',arrivalCountry:'',start:'',end:'',who:[...people],welcomeReason:'',welcomeContext:'',pace:'equilibrado',flights:[],hotels:[],restaurants:[]};
+ let committing=false,ideas=true;
+ const heading=(step,title,body)=>`<p class="meta">Diseña tu viaje · Paso ${step} de 3</p><h3 tabindex="-1" autofocus>${title}</h3><p class="meta">${body}</p>`;
+ const val=k=>esc(d[k]||'');
+ const msg=(f,s)=>{f.querySelector('[role="alert"]').textContent=s};
+ const err='<p class="wfs-msg" role="alert"></p>';
+ const close='<button type="button" class="btn alt" data-dclose>Cancelar</button>';
+ const back='<button type="button" class="btn alt" data-design-back>Volver</button>';
+ function details(){
+  wfDlg(heading(1,'Cuéntanos tu viaje','El viaje empieza antes de salir.')+`<form class="wfs-f" data-wf-design><label>Destino<input name="name" required maxlength="60" value="${val('name')}" placeholder="¿A dónde vais?"></label><label>País de entrada (opcional)<input name="arrivalCountry" maxlength="100" value="${val('arrivalCountry')}"></label><div class="wfs-2"><label>Desde<input type="date" name="start" value="${val('start')}" required></label><label>Hasta<input type="date" name="end" value="${val('end')}" required></label></div>${people.length?`<fieldset class="wfs-who"><legend>¿Quién viaja?</legend>${people.map(n=>`<label><input type="checkbox" name="who" value="${esc(n)}"${d.who.includes(n)?' checked':''}><span>${esc(n)}</span></label>`).join('')}</fieldset>`:''}${wfWelcomeFields(d)}<label>¿A qué ritmo os gusta viajar?<select name="pace">${wfDesignPaces.map(([k,l])=>`<option value="${k}"${d.pace===k?' selected':''}>${l}</option>`).join('')}</select></label>${err}<button type="submit" class="btn">Continuar</button>${close}<button type="button" class="btn alt" data-design-manual>Prefiero crearlo manualmente</button></form>`);
+  const f=wfD.querySelector('[data-wf-design]');
+  f.elements.start.addEventListener('change',()=>{if(!f.elements.end.value||f.elements.end.value<f.elements.start.value)f.elements.end.value=f.elements.start.value});
+  f.onsubmit=e=>{e.preventDefault();const get=k=>String(f.elements[k].value||'').trim(),start=get('start'),end=get('end'),name=get('name');
+   if(!name||!wfDesignDates(start,end).length){msg(f,'Indica un destino y fechas válidas (hasta 60 días).');return}
+   if(wfDesignKinds.some(([k])=>d[k].some(o=>{const a=k==='hotels'?o.checkin:o.date;return a<start||a>end||(k==='hotels'&&o.checkout>end)}))){msg(f,'Hay reservas fuera de las nuevas fechas. Ajusta el intervalo o restaura las fechas anteriores para revisar las reservas.');return}
+   Object.assign(d,{name,start,end,arrivalCountry:get('arrivalCountry'),who:[...f.querySelectorAll('[name=who]:checked')].map(x=>x.value),pace:get('pace'),...wfWelcomeRead(f)});reservations()
+  };
+  f.querySelector('[data-design-manual]').onclick=()=>{if((d.name||sinGuardar(wfD))&&!confirm('¿Descartar este borrador y crearlo manualmente?'))return;newTripOpen()};
+ }
+ function reservations(kind='flights',values={},warnings=[]){
+  const list=wfDesignKinds.flatMap(([k,l])=>d[k].map((o,i)=>`<li><strong>${esc(l+' · '+(o.name||o.number))}</strong> · ${esc(o.date||o.checkin)} <button type="button" class="btn alt" data-design-remove="${k}|${i}">Quitar</button></li>`)).join('');
+  wfDlg(heading(2,'Lo que ya tienes','Añade tus reservas o empieza desde cero. Podrás importar documentos desde el viaje.')+`<form class="wfs-f" data-wf-design>${list?`<ul>${list}</ul>`:'<p class="meta">Todavía no has añadido reservas.</p>'}<label>Tipo de reserva<select name="kind">${wfDesignKinds.map(([k,l])=>`<option value="${k}"${k===kind?' selected':''}>${l}</option>`).join('')}</select></label><details><summary>Pegar texto de una confirmación (opcional)</summary><label>Texto de una reserva<textarea name="raw" maxlength="16000" rows="4" data-noi18n placeholder="Vuelo: IB 123&#10;Fecha: 2027-03-21&#10;Origen: MAD&#10;Destino: NRT"></textarea></label><p class="meta">Solo se reconocen campos etiquetados. No incluyas pasaportes, localizadores ni tarjetas.</p><button type="button" class="btn alt" data-design-parse>Rellenar campos</button></details>${warnings.length?`<p class="wfs-msg" role="status">Revisa los campos no reconocidos: ${esc(warnings.join(', '))}.</p>`:''}${WF_IMPORT_FIELDS[kind].map(([key,label,type,,req])=>`<label>${esc(label)}${req?' *':''}<input name="${key}" type="${type}" value="${esc(values[key]||'')}"${type==='text'?' maxlength="240"':''} data-noi18n></label>`).join('')}${err}<button type="submit" class="btn alt">Añadir reserva</button><button type="button" class="btn" data-design-next>Ver mi borrador</button>${back}${close}</form>`);
+  const f=wfD.querySelector('[data-wf-design]'),get=()=>Object.fromEntries(WF_IMPORT_FIELDS[kind].map(([key])=>[key,f.elements[key].value]));
+  const pending=()=>Object.values(get()).some(x=>x.trim())||f.elements.raw.value.trim();
+  f.elements.kind.onchange=()=>{if(pending()&&!confirm('¿Cambiar de tipo y descartar los datos aún no añadidos?')){f.elements.kind.value=kind;return}reservations(f.elements.kind.value)};
+  f.querySelector('[data-design-parse]').onclick=()=>{if(!f.elements.raw.value.trim()){msg(f,'Pega el texto de una reserva.');return}const p=wfImportParse(kind,f.elements.raw.value),current=get();for(const k of Object.keys(p.values))current[k]=p.values[k];reservations(kind,current,p.warnings)};
+  f.onsubmit=e=>{e.preventDefault();const r=wfDesignReservation(d,kind,get());if(r.error){msg(f,r.error);return}d[kind].push(r.value);reservations(kind)};
+  f.querySelectorAll('[data-design-remove]').forEach(b=>b.onclick=()=>{const [k,i]=b.dataset.designRemove.split('|');if(f.elements.raw.value.trim()&&!confirm('¿Quitar la reserva y descartar el texto sin procesar?'))return;d[k].splice(Number(i),1);reservations(kind,get())});
+  f.querySelector('[data-design-next]').onclick=()=>{if(pending()){msg(f,'Añade la reserva o borra los campos antes de continuar.');return}review()};
+  f.querySelector('[data-design-back]').onclick=()=>{if(!pending()||confirm('¿Volver y descartar los datos aún no añadidos?'))details()};
+ }
+ function review(){
+  const rows=wfDesignRows(d),ideaRows=wfDesignIdeas(d),byDay=new Map(ideaRows.map(x=>[x.date,x.title]));
+  wfDlg(heading(3,'Tu viaje, preparado','Revisa el borrador. Las reservas añadidas siguen pendientes de comprobación; las ideas no son reservas.')+`<form class="wfs-f" data-wf-design><div><h4 data-noi18n>${esc(d.name)}</h4><p class="meta" data-noi18n>${esc(d.start+' — '+d.end)} · ${rows.length} día(s)${d.who.length?' · '+esc(d.who.join(', ')):''}</p></div><label><input type="checkbox" name="ideas"${ideas?' checked':''}> Añadir ideas generales a los días sin planes</label><div style="max-height:45vh;overflow:auto" aria-label="Resumen por días">${rows.map((r,i)=>`<section style="padding:10px 0;border-bottom:1px solid var(--line,#ddd)"><strong>Día ${i+1} · ${esc(r.date)}</strong>${r.items.length?`<ul>${r.items.map(x=>`<li data-noi18n>${esc(x.title)}${x.time?' · '+esc(x.time):''} · Pendiente</li>`).join('')}</ul>`:`<p class="meta" data-design-idea>${ideas?esc(byDay.get(r.date)||'')+' · Idea':'Por planificar'}</p>`}</section>`).join('')}</div><p class="meta">Después podrás personalizar la bienvenida, añadir una historia del destino, importar reservas y completar el itinerario. No se realizarán reservas ni pagos.</p>${err}<button type="submit" class="btn">Crear mi viaje</button>${back}${close}</form>`);
+  const f=wfD.querySelector('[data-wf-design]');
+  f.elements.ideas.onchange=()=>{ideas=f.elements.ideas.checked;review()};
+  f.querySelector('[data-design-back]').onclick=()=>reservations();
+  f.onsubmit=e=>{e.preventDefault();if(committing)return;if(!wfDesignCanCreate()){msg(f,'Ya no tienes permiso para crear viajes.');return}if(!wfDesignDates(d.start,d.end).length){msg(f,'Revisa las fechas.');return}committing=true;f.querySelector('[type=submit]').disabled=true;const t=wfDesignTrip(d,slug(d.name,d.start),ideas);addTrip(t);wfD.close();toast('Viaje creado. Ya puedes completar tu cuaderno.')};
+ }
+ details();
+ const guard=e=>{if(!wfD.querySelector('[data-wf-design]')||committing)return;
+  if(e.type==='cancel'||e.target===wfD||e.target.closest('[data-dclose]')){
+   if((d.name||sinGuardar(wfD))&&!confirm('¿Salir y descartar el borrador del viaje?')){e.preventDefault();e.stopImmediatePropagation()}
+  }
+ };
+ const cleanup=()=>{wfD.removeEventListener('click',guard,true);wfD.removeEventListener('cancel',guard,true)};
+ wfD.addEventListener('click',guard,true);wfD.addEventListener('cancel',guard,true);wfD.addEventListener('close',cleanup,{once:true});
+}
+/* ---------- fin de Diseña tu viaje ---------- */
+
 /* ---------- nuevo viaje guiado, viaje de ejemplo y duplicar ---------- */
 const slug=(n,s)=>((n||'viaje').toLowerCase().normalize('NFD').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'viaje')+'-'+(s||'').slice(0,4)+'-'+Math.random().toString(36).slice(2,6);
 function newTripOpen(){const P=(FMETA.people||[]);
@@ -230,7 +326,7 @@ function newTripOpen(){const P=(FMETA.people||[]);
  <div class="wfs-row" style="justify-content:space-between"><button type="button" class="btn alt" data-dclose>Cancelar</button><button type="submit" class="btn">Crear viaje</button></div></form>`);
  const f=$('#ntf');f.start.addEventListener('change',()=>{if(!f.end.value||f.end.value<f.start.value)f.end.value=f.start.value});f.name.focus()}
 function addTrip(t){t.off=t.off||{};if(ME){t.creator=ME.uid;t.roles=Object.assign({},t.roles||{});delete t.roles[ME.uid]}trips[t.id]=t;cur=t.id;home=false;location.hash=t.id;save(t);VIEW='viaje';setEdit(true);render();window.scrollTo(0,0)}
-document.addEventListener('click',e=>{if(e.target.closest('#newTrip,[data-newtrip]')){e.stopImmediatePropagation();e.preventDefault();newTripOpen()}},true);
+document.addEventListener('click',e=>{if(e.target.closest('#newTrip,[data-newtrip]')){e.stopImmediatePropagation();e.preventDefault();wfDesignOpen()}},true);
 document.addEventListener('submit',e=>{if(e.target.id==='ntf'){e.preventDefault();const f=e.target;if(f.end.value<f.start.value){$('#ntMsg').textContent=L10('La vuelta no puede ser antes de la ida.');return}
   const who=[...f.querySelectorAll('[name=who]:checked')].map(x=>x.value);const name=f.name.value.trim();
   addTrip({id:slug(name,f.start.value),name,start:f.start.value,end:f.end.value,subtitle:f.subtitle.value.trim(),...wfWelcomeRead(f),...wfEditorialRead(f),travellers:who.join(', ').replace(/, ([^,]*)$/,' y $1'),events:[],flights:[],hotels:[],restaurants:[],places:[],photos:[]});wfD.close();toast(L10('Viaje creado. Personaliza Mi viaje o añade tus reservas.'))}
