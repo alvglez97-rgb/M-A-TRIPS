@@ -581,7 +581,16 @@ function wfImportParse(kind,raw){
  const fields=WF_IMPORT_FIELDS[kind]||[],lines=String(raw||'').slice(0,16000).split(/\r?\n/),values={},warnings=[];
  for(const [key,label,type,aliases] of fields){
   const seen=[];let invalid=false;
-  for(const line of lines){const m=line.match(/^\s*([^:]{1,60}):\s*(.+?)\s*$/);if(!m||!aliases.includes(wfImportNorm(m[1])))continue;const v=wfImportValue(key,type,m[2]);if(v)seen.push(v);else invalid=true}
+  for(let i=0;i<lines.length;i++){
+   const line=lines[i],m=line.match(/^\s*([^:]{1,60}):\s*(.+?)\s*$/);let value;
+   if(m&&aliases.includes(wfImportNorm(m[1])))value=m[2];
+   else if(aliases.includes(wfImportNorm(line.replace(/:\s*$/,'')))){
+    const next=String(lines[i+1]||'').trim();
+    const knownLabel=fields.some(f=>f[3].includes(wfImportNorm(next.replace(/:\s*$/,''))));
+    if(next&&!knownLabel&&(!next.includes(':')||type==='time'&&/^\d{1,2}:\d{2}$/.test(next)))value=next;
+   }
+   if(value===undefined)continue;const v=wfImportValue(key,type,value);if(v)seen.push(v);else invalid=true
+  }
   const unique=[...new Set(seen)];if(unique.length>1||invalid){warnings.push(label);values[key]=''}else if(unique.length===1)values[key]=unique[0];
  }
  return {values,warnings};
@@ -593,17 +602,35 @@ function wfImportAllowed(kind){const off=OFFS();return wfStoryCanEdit()&&({fligh
 function wfImportOptions(){return [['flights','Vuelo'],['hotels','Hotel'],['restaurants','Restaurante']].filter(([k])=>wfImportAllowed(k))}
 function wfImportOpen(){
  const t=T(),opts=wfImportOptions();if(!t||!opts.length)return;
- wfDlg(`<h3 tabindex="-1" autofocus>Importar reserva</h3><p class="meta">Pega el texto de una confirmación o abre un archivo de texto (.txt). Wayfold propone los campos que reconoce; tú decides qué guardar. Una reserva cada vez.</p><form class="wfs-f" data-wf-import="${esc(t.id)}"><label>Tipo de reserva<select name="kind">${opts.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label><label>Texto de la reserva<textarea name="raw" rows="7" maxlength="16000" placeholder="Hotel: Ejemplo&#10;Entrada: 2027-03-21&#10;Salida: 2027-03-24" data-noi18n></textarea></label><label>Abrir un archivo .txt (opcional)<input type="file" name="file" accept=".txt,text/plain"></label><p class="meta">El texto se analiza en este dispositivo; no se envía ni guarda. No incluyas pasaportes, tarjetas, contraseñas ni localizadores. Se admiten fechas AAAA-MM-DD y DD/MM/AAAA y horas de 24 horas. El formato PDF o imagen todavía no se admite directamente.</p><p class="wfs-msg" data-imsg role="status"></p><button type="submit" class="btn">Revisar datos</button><button type="button" class="btn alt" data-dclose>Cancelar</button></form>`);
+ wfDlg(`<h3 tabindex="-1" autofocus>Importar reserva</h3><p class="meta">Abre un PDF de confirmación, un archivo de texto (.txt) o pega el texto de una reserva. Wayfold propone los campos que reconoce; tú decides qué guardar. Una reserva cada vez.</p><form class="wfs-f" data-wf-import="${esc(t.id)}"><label>Tipo de reserva<select name="kind">${opts.map(([k,l])=>`<option value="${k}">${l}</option>`).join('')}</select></label><label>Texto de la reserva<textarea name="raw" rows="7" maxlength="16000" placeholder="Hotel: Ejemplo&#10;Entrada: 2027-03-21&#10;Salida: 2027-03-24" data-noi18n></textarea></label><label>Abrir PDF o archivo .txt<input type="file" name="file" accept=".pdf,application/pdf,.txt,text/plain"></label><p class="meta">El PDF o texto se analiza en este dispositivo. Solo se guardan los datos revisados, no el archivo original. Utiliza confirmaciones sin pasaportes, tarjetas ni contraseñas. PDF de texto seleccionable: hasta 10 MB y 20 páginas. Los escaneos necesitan OCR. Fechas AAAA-MM-DD o DD/MM/AAAA y horas de 24 horas.</p><p class="wfs-msg" data-imsg role="status"></p><button type="submit" class="btn">Revisar datos</button><button type="button" class="btn alt" data-dclose>Cancelar</button></form>`);
+ const owner=wfD.querySelector('[data-wf-import]');wfD.addEventListener('close',()=>{if(wfImportReadJob&&wfImportReadJob.form===owner)wfImportReadJob.abort()},{once:true});
 }
 function wfImportReview(t,kind,p){
  const fields=WF_IMPORT_FIELDS[kind];if(!fields||!wfImportAllowed(kind))return;
  wfDlg(`<h3 tabindex="-1" autofocus>Revisa tu reserva</h3><p class="meta">Confirma las fechas, los horarios locales y el resto de datos. Los campos no detectados se dejan vacíos; la reserva se añadirá como pendiente, no como confirmada.</p>${p.warnings.length?`<p role="alert" class="wfs-msg">Datos ambiguos o no reconocidos: ${esc(p.warnings.join(', '))}. Complétalos según la confirmación original.</p>`:''}<form class="wfs-f" data-wf-import-review="${esc(t.id)}" data-kind="${kind}">${fields.map(([key,label,type,,req])=>`<label>${label}<input name="${key}" type="${type}" value="${esc(p.values[key]||'')}"${req?' required':''}${type==='text'?' maxlength="240"':''} data-noi18n></label>`).join('')}<p class="wfs-msg" data-imsg role="alert"></p><button type="submit" class="btn">Añadir al viaje</button><button type="button" class="btn alt" data-dclose>Cancelar</button></form>`);
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-wf-import-open]'))wfImportOpen()});
-document.addEventListener('change',async e=>{const f=e.target.closest('[data-wf-import]');if(!f||e.target.name!=='file')return;const file=e.target.files&&e.target.files[0],m=f.querySelector('[data-imsg]');if(!file)return;if(!/\.txt$/i.test(file.name)||file.size>64000){m.textContent='Elige un archivo .txt de hasta 64 KB.';e.target.value='';return}try{const txt=await file.text();if(!f.isConnected||!wfD.open)return;if(txt.includes('\0')||txt.length>16000){m.textContent='Texto no válido o demasiado largo (máximo 16.000 caracteres).';return}f.elements.raw.value=txt;m.textContent='Texto listo para revisar.'}catch(_){m.textContent='No se pudo leer el archivo. Pega el texto de la reserva.'}finally{e.target.value=''}});
+let wfImportReadJob=null;
+document.addEventListener('click',e=>{if(wfImportReadJob&&e.target.closest('[data-dclose]'))wfImportReadJob.abort()});
+document.addEventListener('change',async e=>{
+ const f=e.target.closest('[data-wf-import]');if(!f||e.target.name!=='file')return;const input=e.target,file=input.files&&input.files[0],m=f.querySelector('[data-imsg]'),review=f.querySelector('[type=submit]');if(!file)return;
+ const pdf=/\.pdf$/i.test(file.name),plain=/\.txt$/i.test(file.name);
+ if(!pdf&&!plain){m.textContent='Elige un PDF o archivo .txt.';input.value='';return}
+ if(file.size>(pdf?10485760:64000)||!file.size){m.textContent=pdf?'PDF vacío o superior a 10 MB.':'Archivo de texto vacío o superior a 64 KB.';input.value='';return}
+ if(wfImportReadJob)wfImportReadJob.abort();const job=new AbortController();job.form=f;wfImportReadJob=job;input.disabled=true;review.disabled=true;f.elements.raw.readOnly=true;
+ const active=()=>f.isConnected&&wfD.open&&wfImportReadJob===job&&!job.signal.aborted;
+ try{
+  m.textContent=pdf?'Leyendo PDF en tu dispositivo…':'Leyendo texto…';let txt,info='';
+  if(pdf){const {readReservationPDF}=await import('../shared/pdf-import.mjs?v=1');if(!active())return;const result=await readReservationPDF(new Uint8Array(await file.arrayBuffer()),{signal:job.signal,onProgress:(i,n)=>{if(active())m.textContent='Leyendo página '+i+' de '+n+'…'}});txt=result.text;info='PDF leído: '+result.pages+' página(s). '+(result.blankPages?result.blankPages+' sin texto seleccionable; comprueba el original. ':'')}
+  else txt=await file.text();
+  if(!active())return;if(txt.includes('\0')||txt.length>16000){m.textContent='Texto no válido o demasiado largo (máximo 16.000 caracteres).';return}
+  f.elements.raw.value=txt;m.textContent=info+'Comprueba que solo contiene una reserva y pulsa Revisar datos.';
+ }catch(err){if(active())m.textContent=pdf&&err instanceof Error&&/^(El |No se |Este PDF|La lectura|Lectura)/.test(err.message)?err.message:'No se pudo leer el archivo. Pega el texto o introduce los datos manualmente.'}
+ finally{if(wfImportReadJob===job)wfImportReadJob=null;input.value='';input.disabled=false;review.disabled=false;f.elements.raw.readOnly=false}
+});
 document.addEventListener('submit',e=>{
  const f=e.target,t=T(),kind=f.elements?.kind?.value||f.dataset.kind,msg=f.querySelector('[data-imsg]');
- if(f.hasAttribute('data-wf-import')){e.preventDefault();if(!t||t.id!==f.dataset.wfImport||!wfImportAllowed(kind))return;const raw=f.elements.raw.value;if(!raw.trim()){msg.textContent='Pega el texto de tu reserva para continuar.';return}wfImportReview(t,kind,wfImportParse(kind,raw));return}
+ if(f.hasAttribute('data-wf-import')){e.preventDefault();if(f.querySelector('[type=submit]')?.disabled)return;if(!t||t.id!==f.dataset.wfImport||!wfImportAllowed(kind))return;const raw=f.elements.raw.value;if(!raw.trim()){msg.textContent='Pega el texto de tu reserva para continuar.';return}wfImportReview(t,kind,wfImportParse(kind,raw));return}
  if(!f.hasAttribute('data-wf-import-review'))return;e.preventDefault();if(!t||t.id!==f.dataset.wfImportReview||!wfImportAllowed(kind))return;
  const o={status:'pendiente'};for(const [key,label,type,,req] of WF_IMPORT_FIELDS[kind]){const raw=f.elements[key].value,v=wfImportValue(key,type,raw);if(!v&&(req||raw)){msg.textContent='Revisa: '+label;return}if(v)o[key]=v}
  if(kind==='hotels'&&o.checkout<=o.checkin){msg.textContent='La salida debe ser posterior a la entrada.';return}
