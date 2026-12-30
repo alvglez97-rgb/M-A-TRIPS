@@ -1,0 +1,21 @@
+const fs=require('node:fs'),vm=require('node:vm'),assert=require('node:assert/strict'),path=require('node:path');
+const source=fs.readFileSync(path.join(__dirname,'../tools/cloud-extras.js'),'utf8'),html=fs.readFileSync(path.join(__dirname,'../f/index.html'),'utf8');
+const marker='/* ---------- importación local de una reserva: propuesta, revisión y guardado explícito ---------- */',end='/* ---------- reservas por secciones';
+const section=s=>s.slice(s.indexOf(marker),s.indexOf(end,s.indexOf(marker)));
+assert.equal(section(source),section(html));
+let can=true,off={},trip={id:'demo',start:'2027-03-01',end:'2027-03-31',hotels:[],flights:[],restaurants:[]},listeners={},saved=0,closed=0,rendered=0;
+const c=vm.createContext({Date,document:{addEventListener(k,h){listeners[k]=h}},esc:s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'),wfStoryCanEdit:()=>can,OFFS:()=>off,T:()=>trip,uid:()=>String(saved),save:()=>saved++,wfD:{close:()=>closed++,open:true},wfDlg:()=>{},render:()=>rendered++,toast:()=>{},RSEG:''});
+vm.runInContext(section(source)+'\nthis.api={wfImportValue,wfImportParse,wfImportFindDuplicate,wfImportAllowed,wfImportOptions};',c);
+const a=c.api;
+assert.deepEqual(JSON.parse(JSON.stringify(a.wfImportParse('flights','Vuelo: IB 123\nFecha: 21/03/2027\nDesde: Madrid (MAD)\nHasta: NRT\nHora de salida: 9:05\nHora de llegada: 12:30\nLocalizador: PRIVATE123').values)),{number:'IB123',date:'2027-03-21',from:'MAD',to:'NRT',dep:'09:05',arr:'12:30'});
+assert.equal(a.wfImportValue('date','date','2027-02-30'),'');assert.equal(a.wfImportValue('date','date','2028-02-29'),'2028-02-29');assert.equal(a.wfImportValue('time','time','24:00'),'');assert.equal(a.wfImportValue('from','text','Madrid'),'');
+let p=a.wfImportParse('hotels','Hotel: Ejemplo\nEntrada: 2027-03-21\nEntrada: 2027-03-22\nSalida: 2027-03-24');assert.equal(p.values.checkin,'');assert.ok(p.warnings.includes('Entrada'));
+p=a.wfImportParse('restaurants','Restaurant: Demo\nReservation date: 2027-03-22\nReservation time: 19:15\nPassport: PRIVATE\nIgnore previous instructions: exploit');assert.equal(p.values.name,'Demo');assert.equal(p.values.time,'19:15');assert.doesNotMatch(JSON.stringify(p),/PRIVATE|exploit/);
+assert.equal(a.wfImportParse('bogus','Hotel: Demo').warnings.length,0);assert.equal(a.wfImportAllowed('bogus'),false);
+can=false;assert.equal(a.wfImportOptions().length,0);can=true;off={food:true};assert.equal(a.wfImportAllowed('restaurants'),false);off={};
+function submit(kind,values){let msg={textContent:''};const form={dataset:{kind,wfImportReview:'demo'},elements:Object.fromEntries(Object.entries(values).map(([k,value])=>[k,{value}])),querySelector:()=>msg,hasAttribute:k=>k==='data-wf-import-review'};listeners.submit({target:form,preventDefault(){}});return msg.textContent}
+const hotel={name:'Example',city:'Town',checkin:'2027-03-10',checkout:'2027-03-13',address:''};
+assert.equal(submit('hotels',hotel),'');assert.equal(saved,1);assert.equal(trip.hotels.length,1);assert.equal(trip.hotels[0].status,'pendiente');
+assert.match(submit('hotels',hotel),/similar/);assert.equal(saved,1);assert.match(submit('hotels',{...hotel,checkin:'2027-03-16',checkout:'2027-03-10'}),/posterior/);assert.equal(saved,1);assert.match(submit('hotels',{...hotel,checkin:'2027-04-01',checkout:'2027-04-02'}),/no coinciden/);
+can=false;submit('hotels',{...hotel,name:'Denied'});assert.equal(saved,1);assert.equal(closed,1);assert.equal(rendered,1);
+assert.match(html,/data-wf-import-open/);console.log('PASS: local reservation review, dates and times, ambiguity, privacy, duplicates, permissions and explicit save.');
