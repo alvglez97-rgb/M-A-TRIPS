@@ -35,5 +35,5 @@ await assert.rejects(()=>readReservationPDF(new Uint8Array(PDF_LIMITS.bytes+1)),
 await assert.rejects(async()=>readReservationPDF(await make([[]])),/No se ha encontrado texto seleccionable/);
 await assert.rejects(async()=>readReservationPDF(await make(Array.from({length:21},()=>['Hotel: Example']))),/20 páginas/);
 const abort=new AbortController();abort.abort();await assert.rejects(async()=>readReservationPDF(await make([['Hotel: Example']]),{signal:abort.signal}),/cancelada/);
-assert.match(html,/accept="\.pdf,application\/pdf,\.txt,text\/plain"/);assert.match(html,/import\('\.\.\/shared\/pdf-import\.mjs\?v=1'\)/);
+assert.match(html,/accept="\.pdf,application\/pdf,\.jpg/);assert.match(html,/import\('\.\.\/shared\/pdf-import\.mjs\?v=2'\)/);
 console.log('PASS: actual PDFs (hotel, flight, restaurant), page progress, ambiguity, blank pages, invalid/oversized PDF, cancellation and no private identifiers in extracted fields.');

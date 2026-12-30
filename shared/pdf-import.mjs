@@ -17,7 +17,7 @@ export function pdfItemsToText(items) {
   flush();
   return lines.join('\n');
 }
-export async function readReservationPDF(bytes, { onProgress = () => {}, signal } = {}) {
+export async function readReservationPDF(bytes, { onProgress = () => {}, recognizePage, signal } = {}) {
   if (!(bytes instanceof Uint8Array) || !bytes.length || bytes.length > PDF_LIMITS.bytes) throw new Error('Elige un PDF de hasta 10 MB.');
   if (!new TextDecoder().decode(bytes.subarray(0, 1024)).includes('%PDF-')) throw new Error('El archivo no es un PDF válido.');
   if (signal?.aborted) throw new Error('Lectura cancelada.');
@@ -26,8 +26,8 @@ export async function readReservationPDF(bytes, { onProgress = () => {}, signal 
   const task = pdfjs.getDocument({ data: bytes, isEvalSupported: false, enableXfa: false, disableFontFace: true, useSystemFonts: false, useWasm: false, useWorkerFetch: false, stopAtErrors: true });
   const abort = () => { stopped = true; task.destroy().catch(() => {}); };
   signal?.addEventListener('abort', abort, { once: true });
-  const timer = setTimeout(() => { timedOut = true; abort(); }, PDF_LIMITS.timeout);
-  const parts = []; let chars = 0, blankPages = 0;
+  const timer = setTimeout(() => { timedOut = true; abort(); }, recognizePage ? 180000 : PDF_LIMITS.timeout);
+  const parts = []; let chars = 0, blankPages = 0, ocrPages = 0, ocrLowConfidence = false;
   try {
     const doc = await task.promise;
     if (doc.numPages > PDF_LIMITS.pages) throw new Error('El PDF supera las 20 páginas. Separa las páginas de esta reserva e inténtalo de nuevo.');
@@ -35,7 +35,15 @@ export async function readReservationPDF(bytes, { onProgress = () => {}, signal 
       if (stopped) throw new Error('Lectura cancelada.');
       const page = await doc.getPage(i);
       const tc = await page.getTextContent({ includeMarkedContent: false });
-      const text = pdfItemsToText(tc.items);
+      let text = pdfItemsToText(tc.items);
+      if (!text.trim() && recognizePage) {
+        if (ocrPages >= 5) throw new Error('El PDF supera el límite de 5 páginas escaneadas. Separa una reserva e inténtalo de nuevo.');
+        ocrPages++;
+        const result = await recognizePage(page, i, doc.numPages);
+        if (stopped || signal?.aborted) throw new Error('Lectura cancelada.');
+        text = String(result?.text || '').trim();
+        if (text && Number(result?.confidence || 0) < 80) ocrLowConfidence = true;
+      }
       if (!text.trim()) blankPages++;
       else {
         chars += text.length + 1;
@@ -45,15 +53,15 @@ export async function readReservationPDF(bytes, { onProgress = () => {}, signal 
       page.cleanup();
       onProgress(i, doc.numPages);
     }
-    if (!parts.length) throw new Error('No se ha encontrado texto seleccionable. Puede ser un PDF escaneado: utiliza OCR por tu cuenta o escribe los datos manualmente.');
-    return { text: parts.join('\n'), pages: doc.numPages, blankPages };
+    if (!parts.length) throw new Error(recognizePage ? 'No se ha reconocido texto. Prueba con un documento más nítido o escribe los datos manualmente.' : 'No se ha encontrado texto seleccionable. Puede ser un PDF escaneado: activa OCR o escribe los datos manualmente.');
+    return { text: parts.join('\n'), pages: doc.numPages, blankPages, ocrPages, ocrLowConfidence };
   } catch (err) {
     if (timedOut) throw new Error('La lectura ha tardado demasiado. Prueba con un PDF más pequeño o introduce los datos manualmente.');
     if (signal?.aborted || stopped) throw new Error('Lectura cancelada.');
     if (err?.name === 'PasswordException') throw new Error('Este PDF está protegido con contraseña. Usa una copia desbloqueada o introduce los datos manualmente.');
     if (err?.name === 'InvalidPDFException') throw new Error('No se pudo abrir el PDF. Comprueba que el archivo no esté dañado.');
     // Errors from PDF.js can contain document content; do not display or record their details.
-    if (err?.name === 'Error' && /^(El PDF|No se ha encontrado)/.test(err.message || '')) throw err;
+    if (err?.name === 'Error' && /^(El PDF|No se ha encontrado|El OCR|El documento|No se ha reconocido)/.test(err.message || '')) throw err;
     throw new Error('No se pudo leer el texto del PDF. Prueba con una confirmación de texto seleccionable o introduce los datos manualmente.');
   } finally {
     clearTimeout(timer);
